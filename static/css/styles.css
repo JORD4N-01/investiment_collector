@@ -1,0 +1,9 @@
+/*
+  CSS mínimo.
+  A maior parte do layout está no Tailwind (via CDN) nesta fase inicial.
+  Este arquivo existe para ajustes globais sem poluir templates.
+*/
+
+html {
+  scroll-behavior: smooth;
+}

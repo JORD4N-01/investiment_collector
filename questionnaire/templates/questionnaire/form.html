@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Questionário · Sistema Inteligente de Recomendação de Investimentos{% endblock %}
+
+{% block content %}
+  <section class="mx-auto max-w-3xl">
+    <h1 class="text-2xl font-semibold text-slate-900">Questionário</h1>
+    <p class="mt-2 text-sm text-slate-600">Responda para calcular seu perfil de investidor (regra fictícia no MVP).</p>
+
+    <div class="mt-6 rounded-3xl border border-slate-200 bg-white p-6">
+      <form method="post" class="space-y-5">
+        {% csrf_token %}
+
+        <div>
+          <label class="text-sm font-medium text-slate-700" for="goal">Objetivo de investimento</label>
+          <select id="goal" name="goal" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2">
+            <option value="reserva">Reserva de emergência</option>
+            <option value="crescimento">Crescimento de patrimônio</option>
+            <option value="renda">Gerar renda</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-sm font-medium text-slate-700" for="risk">Tolerância a risco</label>
+          <select id="risk" name="risk" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2">
+            <option value="baixa">Baixa</option>
+            <option value="media" selected>Média</option>
+            <option value="alta">Alta</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-sm font-medium text-slate-700" for="horizon">Prazo</label>
+          <select id="horizon" name="horizon" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2">
+            <option value="curto">Curto (até 1 ano)</option>
+            <option value="medio" selected>Médio (1 a 3 anos)</option>
+            <option value="longo">Longo (3+ anos)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-sm font-medium text-slate-700" for="experience">Experiência</label>
+          <select id="experience" name="experience" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2">
+            <option value="baixa">Baixa</option>
+            <option value="media" selected>Média</option>
+            <option value="alta">Alta</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <button class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700" type="submit">
+            Calcular perfil
+          </button>
+          <a class="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center text-sm font-semibold text-slate-800 hover:bg-slate-50" href="{% url 'dashboard:index' %}">
+            Ir para o dashboard
+          </a>
+        </div>
+      </form>
+
+      {% if result %}
+        <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+          <div class="text-xs font-semibold text-slate-500">Resultado</div>
+          <div class="mt-1 text-lg font-semibold text-slate-900">Perfil: {{ result.profile }}</div>
+          <p class="mt-2 text-sm text-slate-600">
+            Este cálculo é uma simulação inicial para validar interface. Próximo passo: persistir perfil no usuário e alimentar gráficos.
+          </p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

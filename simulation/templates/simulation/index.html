@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Simulação · Sistema Inteligente de Recomendação de Investimentos{% endblock %}
+
+{% block content %}
+  <section class="mx-auto max-w-3xl">
+    <h1 class="text-2xl font-semibold text-slate-900">Simulação</h1>
+    <p class="mt-2 text-sm text-slate-600">Simulador com valores e taxas fictícias (apenas para interface).</p>
+
+    <div class="mt-6 rounded-3xl border border-slate-200 bg-white p-6">
+      <form method="post" class="grid gap-4 sm:grid-cols-3">
+        {% csrf_token %}
+        <div class="sm:col-span-2">
+          <label class="text-sm font-medium text-slate-700" for="amount">Valor</label>
+          <input id="amount" name="amount" type="text" placeholder="Ex.: 1000" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2" />
+        </div>
+        <div>
+          <label class="text-sm font-medium text-slate-700" for="investment_type">Tipo</label>
+          <select id="investment_type" name="investment_type" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2">
+            <option value="renda_fixa">Renda fixa</option>
+            <option value="fundos">Fundos</option>
+            <option value="acoes">Ações</option>
+          </select>
+        </div>
+        <div class="sm:col-span-3">
+          <button class="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700" type="submit">
+            Simular
+          </button>
+        </div>
+      </form>
+
+      {% if result %}
+        <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+          <div class="text-xs font-semibold text-slate-500">Resultado (fictício)</div>
+          <div class="mt-2 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
+            <div><span class="text-slate-500">Valor informado:</span> R$ {{ result.amount|floatformat:2 }}</div>
+            <div><span class="text-slate-500">Taxa anual:</span> {{ result.annual_rate|floatformat:2 }}</div>
+            <div class="sm:col-span-2"><span class="text-slate-500">Projeção (1 ano):</span> <span class="font-semibold text-slate-900">R$ {{ result.projected|floatformat:2 }}</span></div>
+          </div>
+          <p class="mt-3 text-xs text-slate-500">Valores ilustrativos. Não é recomendação financeira.</p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

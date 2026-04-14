@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat · Sistema Inteligente de Recomendação de Investimentos{% endblock %}
+
+{% block content %}
+  <section class="mx-auto max-w-4xl">
+    <h1 class="text-2xl font-semibold text-slate-900">Chat com IA (simulado)</h1>
+    <p class="mt-2 text-sm text-slate-600">Interface do chat para validar UX antes de integrar IA real.</p>
+
+    <div class="mt-6 h-[70vh]">
+      {% include 'chat/_sidebar.html' %}
+    </div>
+  </section>
+{% endblock %}
