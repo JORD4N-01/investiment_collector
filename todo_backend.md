@@ -1,7 +1,7 @@
 # ⚙️ TODO — Backend
 > **Plataforma de Educação Financeira**  
 > **Prazo:** 06 de maio de 2026 · **Início:** 13 de abril de 2026  
-> **Stack:** Python · Django · PostgreSQL · Anthropic API
+> **Stack:** Python · Django · PostgreSQL · Dados Abertos CVM · (opcional) Anthropic API
 
 ---
 
@@ -34,11 +34,25 @@
   django
   python-dotenv
   anthropic
+  requests (ou httpx)
+  pandas (opcional, para parsing rápido)
   django-allauth (para Google OAuth)
   whitenoise (para arquivos estáticos em produção)
   gunicorn
   psycopg2-binary
   ```
+
+### Integração CVM (dados abertos)
+- [ ] Definir a estratégia de consumo dos dados (download de arquivos/datasets CVM)
+- [ ] Criar módulo `cvm/` (ou app `cvm_data`) para:
+  - [ ] download + cache local
+  - [ ] parsing/normalização (CSV/ZIP)
+  - [ ] versionamento do layout (caso a CVM altere colunas)
+- [ ] Criar comandos `manage.py` (idempotentes) para sincronização:
+  - [ ] base de fundos + classes/subclasses
+  - [ ] INF_DIARIO_FI por período
+  - [ ] CARTEIRA_FI por competência
+- [ ] Definir política de atualização (ex.: diária para INF_DIARIO_FI; mensal para CARTEIRA_FI)
 
 ### Modelos do banco de dados
 - [ ] Modelo `PerfilInvestidor`
@@ -87,6 +101,10 @@
   conteudo (TextField)
   criado_em (DateTimeField)
   ```
+- [ ] Modelos para dados CVM (mínimo necessário para o MVP)
+  - [ ] `Fundo` (identificação + classificação por classe/subclasse)
+  - [ ] `FundoInformeDiario` (data, valor da cota, patrimônio líquido, etc.)
+  - [ ] `FundoCarteira` (competência, composição e percentuais)
 - [ ] Executar `makemigrations` e `migrate`
 - [ ] Criar fixtures com perguntas e opções do questionário (dados iniciais)
 - [ ] Registrar modelos no `admin.py`
@@ -137,6 +155,15 @@ Todos os endpoints retornam JSON e requerem autenticação.
   ```json
   Response: { "perfil": "moderado", "investimentos": [...], "alocacao": {...} }
   ```
+- [ ] `GET /api/fundos/` — lista fundos (com filtros por classe/subclasse)
+  ```json
+  Response: { "count": 123, "results": [{"cnpj": "...", "nome": "...", "classe": "...", "subclasse": "..."}] }
+  ```
+- [ ] `GET /api/fundos/{cnpj}/` — detalhe do fundo (inclui classificação e campos básicos)
+- [ ] `GET /api/fundos/{cnpj}/historico/` — série temporal (INF_DIARIO_FI)
+  - parâmetros sugeridos: `inicio`, `fim`
+- [ ] `GET /api/fundos/{cnpj}/carteira/` — composição (CARTEIRA_FI)
+  - parâmetro sugerido: `competencia`
 - [ ] `POST /api/simulador/` — recebe parâmetros, calcula e salva simulação
   ```json
   Request: { "valor_inicial": 1000, "aporte_mensal": 200, "prazo_meses": 24, "tipo": "cdi" }
@@ -151,19 +178,14 @@ Todos os endpoints retornam JSON e requerem autenticação.
 - [ ] Configurar `CORS` se frontend e backend rodarem em portas diferentes
 
 ### Lógica do Simulador
-- [ ] Implementar cálculo de juros compostos em `core/simulador.py`
-  - [ ] Renda fixa (ex: CDI 100%, Tesouro Selic)
-  - [ ] Renda variável (retorno médio histórico + volatilidade simplificada)
-  - [ ] Fundos mistos
-- [ ] Retornar evolução mês a mês (array para o gráfico)
+- [ ] Implementar simulação educativa com base em dados históricos
+  - [ ] Derivar retornos a partir do **INF_DIARIO_FI** (ex.: variação de cota)
+  - [ ] Retornar evolução no tempo (array para o gráfico)
 - [ ] Salvar simulação no modelo `SimulacaoInvestimento`
 
 ### Dados de Investimentos
-- [ ] Criar `core/dados_investimentos.py` com dicionário estático de investimentos por perfil
-  - [ ] Conservador: Tesouro Selic, CDB, Poupança, LCI/LCA
-  - [ ] Moderado: Tesouro IPCA, Fundos Multimercado, FIIs
-  - [ ] Arrojado: Ações, ETFs, Fundos de Ações, BDRs
-- [ ] Incluir descrição, risco, rentabilidade histórica e prazo mínimo recomendado por tipo
+- [ ] Derivar “universo de investimentos” a partir da base de **Fundos + Classe/Subclasse**
+- [ ] (Opcional) manter um mapeamento educativo perfil → classes/subclasses permitidas
 
 ### Integração com IA (Anthropic)
 - [ ] Configurar chave da API Anthropic no `.env`
@@ -173,6 +195,7 @@ Todos os endpoints retornam JSON e requerem autenticação.
   - [ ] Contextualizado com o perfil do usuário
   - [ ] Não dar recomendações financeiras reais
   - [ ] Redirecionar dúvidas práticas para um assessor
+- [ ] Incluir contexto do fundo (classe/subclasse) e resumos (histórico/carteira) nas respostas
 - [ ] Salvar interações em `HistoricoChat`
 - [ ] Limitar histórico enviado à API (últimas 10 mensagens)
 - [ ] Tratar erros de rate limit e timeout da API

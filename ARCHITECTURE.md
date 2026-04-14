@@ -52,4 +52,28 @@ Exemplos:
 
 ## Observação
 
-As regras do perfil e as taxas de simulação são **fictícias** e existem apenas para validar fluxo/UX do MVP.
+As regras de perfil e a forma de simulação podem começar simplificadas, mas a base de dados do sistema pode ser real.
+
+## Integração com Dados Abertos da CVM
+
+O sistema vai usar os datasets da CVM como fonte primária de dados.
+
+### Datasets
+
+- **Fundos de Investimento + Classes/Subclasses de Cotas** (base do sistema)
+- **INF_DIARIO_FI** (histórico diário: cota e patrimônio)
+- **CARTEIRA_FI** (composição e percentuais)
+
+### Abordagem sugerida (simples e evolutiva)
+
+- **Camada de integração (adapters/clients)**: módulo dedicado para baixar/ler arquivos da CVM e normalizar campos.
+- **Ingestão incremental**: comandos `manage.py` (ex.: `cvm_sync_*`) para importar/atualizar dados por período.
+- **Persistência/caching**: armazenar o necessário no banco (e/ou cache) para evitar downloads repetidos e melhorar o tempo de resposta.
+- **Selectors**: ler do banco/caches e montar o contexto do dashboard, simulação e explicações.
+- **Services**: regras de negócio (ex.: métricas derivadas, agregações e validações de domínio).
+
+### Princípios
+
+- Tratar CVM como **fonte externa instável**: lidar com indisponibilidade, arquivos grandes e mudanças de layout.
+- Preferir **idempotência** na ingestão: reprocessar períodos sem duplicar dados.
+- Manter o MVP funcional mesmo que a ingestão falhe (graceful degradation).

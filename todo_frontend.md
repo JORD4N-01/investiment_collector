@@ -21,7 +21,7 @@
 - [ ] Criar `base.html` com layout base (navbar, footer, bloco de conteúdo)
 - [ ] Importar fontes e definir paleta de cores no CSS global
 - [ ] Configurar Chart.js via CDN
-- [ ] Criar arquivo `mock-data.js` com dados simulados para desenvolvimento
+- [ ] Criar `mock-data.js` como **fonte principal inicial** (CVM-like) para desenvolvimento
 
 ### Landing Page
 - [x] Estrutura e hero section
@@ -72,10 +72,12 @@
   - [ ] Header com nome do usuário e perfil atual
   - [ ] Área de conteúdo principal (gráficos)
   - [ ] Sidebar direita (assistente IA)
-- [ ] Gráficos por perfil com dados mockados:
+- [ ] Gráficos por perfil com dados **mockados** (CVM-like):
   - [ ] Gráfico de alocação recomendada (pizza/donut — Chart.js)
   - [ ] Gráfico de evolução patrimonial (linha — Chart.js)
   - [ ] Gráfico comparativo risco x retorno (barra — Chart.js)
+- [ ] Listagem/seleção de fundos (mock) com filtros por **classe/subclasse**
+- [ ] Exibir composição do fundo (mock inspirado em CARTEIRA_FI) em formato resumido (percentuais principais)
 - [ ] Cards de resumo (rentabilidade estimada, risco, prazo recomendado)
 - [ ] Filtros de visualização (ex: curto/médio/longo prazo)
 - [ ] Responsividade mobile (sidebar colapsável)
@@ -90,7 +92,8 @@
 - [ ] Estilo de bolhas de mensagem (usuário vs assistente)
 - [ ] Indicador de "digitando..." (loading)
 - [ ] Botão para colapsar/expandir sidebar
-- [ ] Integração com endpoint `/api/assistente/` (semana 3)
+- [ ] Resposta do assistente **simulada no frontend** (sem endpoint)
+  - [ ] Usar contexto do fundo selecionado (cnpj/classe/subclasse) para personalizar a resposta
 
 ### Simulador
 - [ ] Tela do simulador (`/simulador`)
@@ -104,23 +107,18 @@
     - [ ] Gráfico de evolução ao longo do tempo (linha — Chart.js)
   - [ ] Aviso claro: *"Simulação educativa. Não representa rentabilidade real."*
   - [ ] Botão "Salvar simulação"
-- [ ] Lógica de cálculo no frontend com dados mock (validar com backend depois)
+  - [ ] Lógica de simulação no frontend com dados **mockados** (série temporal inspirada no INF_DIARIO_FI)
 - [ ] Responsividade mobile
 
 ---
 
 ## 🔗 SEMANA 3 — Integração, Polimento e Deploy (29 abr–6 mai)
 
-### Integração com Backend
-- [ ] Substituir todos os `mock-data.js` por chamadas reais à API
-- [ ] Autenticação: conectar fluxo de login ao backend
-- [ ] Questionário: enviar respostas via `POST /api/questionario/`
-- [ ] Resultado: buscar perfil via `GET /api/perfil/`
-- [ ] Dashboard: buscar dados de investimentos via `GET /api/investimentos/`
-- [ ] Simulador: enviar parâmetros via `POST /api/simulador/`
-- [ ] Assistente IA: conectar chatbox via `POST /api/assistente/`
-- [ ] Tratar erros de API (mensagens amigáveis ao usuário)
-- [ ] Tratar estados de loading em todas as chamadas
+### Integração com Backend (futuro)
+- [ ] Substituir `mock-data.js` por chamadas reais à API (quando backend estiver pronto)
+- [ ] Conectar autenticação e persistência (quando existir)
+- [ ] Conectar questionário/perfil/dashboard/simulador/assistente à API
+- [ ] Tratar erros e estados de loading das chamadas
 
 ### Histórico
 - [ ] Tela de histórico (`/historico`)
