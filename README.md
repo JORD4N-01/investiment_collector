@@ -23,6 +23,14 @@ Base (MVP) de um sistema web para identificar perfil de investidor, exibir um da
 - `chat`: interface do chat com IA (simulado)
 - `simulation`: simulador (valores fictícios)
 
+Além da separação por apps, o código segue um padrão de **views finas** + camadas:
+
+- `forms.py`: validação/normalização de entrada
+- `services.py`: regras e cálculos (lógica)
+- `selectors.py`: leitura/montagem de dados (queries/contexto)
+
+Detalhes em: `ARCHITECTURE.md`.
+
 ---
 
 ## 🗺️ Rotas (MVP)
