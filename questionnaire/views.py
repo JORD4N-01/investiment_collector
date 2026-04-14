@@ -18,6 +18,8 @@ def questionnaire_view(request):
 		else:
 			profile = 'Conservador'
 
+		request.session['investor_profile'] = profile
+
 		result = {
 			'profile': profile,
 		}
