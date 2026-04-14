@@ -10,6 +10,8 @@ Base (MVP) de um sistema web para identificar perfil de investidor, exibir um da
 
 Este projeto vai utilizar **Dados Abertos da Comissão de Valores Mobiliários (CVM)** como base do sistema.
 
+> Nota de implementação: no **frontend/MVP inicial**, os dados podem ser **mockados (CVM-like)** para validar telas e fluxo. A sincronização/ingestão real dos datasets fica como etapa posterior.
+
 ### ✅ Datasets (obrigatórios/importantes)
 
 1) **Base do sistema (OBRIGATÓRIO)** — *Fundos de Investimento + Classes e Subclasses de Cotas*
@@ -70,8 +72,8 @@ Detalhes em: `ARCHITECTURE.md`.
 1. Acesse o **Questionário** em `/questionario/`.
 2. Envie o formulário para calcular um perfil (ex.: Conservador/Moderado/Arrojado).
 3. O perfil é salvo em **session** e exibido no **Dashboard** em `/dashboard/`.
-4. O dashboard usa a base de fundos (CVM) para compor listagens e contexto.
-5. Os gráficos e a simulação educativa podem usar o **INF_DIARIO_FI** (histórico) como fonte.
+4. O dashboard usa uma base de fundos (inicialmente **mock**, depois CVM) para compor listagens e contexto.
+5. Os gráficos e a simulação educativa usam séries históricas (inicialmente **mock**, depois **INF_DIARIO_FI**).
 6. O chat pode funcionar com mensagens fixas + resposta simulada (JS) no MVP, evoluindo para respostas baseadas nos dados.
 
 ---
