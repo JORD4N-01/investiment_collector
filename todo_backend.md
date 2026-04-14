@@ -1,0 +1,242 @@
+# ⚙️ TODO — Backend
+> **Plataforma de Educação Financeira**  
+> **Prazo:** 06 de maio de 2026 · **Início:** 13 de abril de 2026  
+> **Stack:** Python · Django · PostgreSQL · Anthropic API
+
+---
+
+## 🗂 Legenda
+- `[ ]` A fazer
+- `[x]` Concluído
+- `[~]` Em andamento
+- `[!]` Prioritário / bloqueante
+
+---
+
+## ⚙️ SEMANA 1 — Setup, Modelos e Autenticação (13–20 abr)
+
+### Setup inicial
+- [ ] Criar projeto Django (`django-admin startproject investiq`)
+- [ ] Criar app principal (`python manage.py startapp core`)
+- [ ] Configurar ambiente virtual (`venv`) e `requirements.txt`
+- [ ] Configurar `settings.py`:
+  - [ ] `INSTALLED_APPS`
+  - [ ] `TEMPLATES` apontando para `/templates`
+  - [ ] `STATIC_URL` e `STATICFILES_DIRS`
+  - [ ] Banco de dados (SQLite para dev)
+  - [ ] `LANGUAGE_CODE = 'pt-br'` e `TIME_ZONE = 'America/Manaus'`
+- [ ] Criar arquivo `.env` com variáveis sensíveis
+- [ ] Instalar e configurar `python-dotenv`
+- [ ] Adicionar `.env` e `db.sqlite3` ao `.gitignore`
+- [ ] Criar repositório Git e primeiro commit
+- [ ] Instalar dependências base:
+  ```
+  django
+  python-dotenv
+  anthropic
+  django-allauth (para Google OAuth)
+  whitenoise (para arquivos estáticos em produção)
+  gunicorn
+  psycopg2-binary
+  ```
+
+### Modelos do banco de dados
+- [ ] Modelo `PerfilInvestidor`
+  ```
+  usuario (OneToOne → User)
+  tipo (conservador | moderado | arrojado)
+  score (IntegerField)
+  criado_em (DateTimeField)
+  atualizado_em (DateTimeField)
+  ```
+- [ ] Modelo `Pergunta`
+  ```
+  texto (CharField)
+  categoria (objetivo | risco | horizonte | experiencia)
+  ordem (IntegerField)
+  ativa (BooleanField)
+  ```
+- [ ] Modelo `Opcao`
+  ```
+  pergunta (ForeignKey → Pergunta)
+  texto (CharField)
+  pontuacao (IntegerField)
+  ```
+- [ ] Modelo `RespostaQuestionario`
+  ```
+  usuario (ForeignKey → User)
+  pergunta (ForeignKey → Pergunta)
+  opcao (ForeignKey → Opcao)
+  respondido_em (DateTimeField)
+  ```
+- [ ] Modelo `SimulacaoInvestimento`
+  ```
+  usuario (ForeignKey → User)
+  valor_inicial (DecimalField)
+  aporte_mensal (DecimalField)
+  prazo_meses (IntegerField)
+  tipo_investimento (CharField)
+  taxa_anual (DecimalField)
+  valor_final (DecimalField)
+  criado_em (DateTimeField)
+  ```
+- [ ] Modelo `HistoricoChat`
+  ```
+  usuario (ForeignKey → User)
+  role (user | assistant)
+  conteudo (TextField)
+  criado_em (DateTimeField)
+  ```
+- [ ] Executar `makemigrations` e `migrate`
+- [ ] Criar fixtures com perguntas e opções do questionário (dados iniciais)
+- [ ] Registrar modelos no `admin.py`
+
+### Autenticação
+- [ ] Configurar `django-allauth` para autenticação Google
+  - [ ] Criar app no Google Cloud Console (OAuth credentials)
+  - [ ] Configurar `SOCIALACCOUNT_PROVIDERS` no `settings.py`
+  - [ ] Configurar URLs do allauth
+- [ ] Alternativa: autenticação padrão Django (e-mail + senha) como fallback
+- [ ] View de login (`/login`)
+- [ ] View de cadastro (`/registro`)
+- [ ] View de logout
+- [ ] Redirecionar para `/questionario` após primeiro login
+- [ ] Redirecionar para `/dashboard` nos logins seguintes (se já tiver perfil)
+- [ ] Decorator `@login_required` configurado como padrão nas views protegidas
+
+### Dados do Questionário
+- [ ] Definir as 10 perguntas do questionário com opções e pontuações
+- [ ] Criar fixture `perguntas.json` com os dados
+- [ ] Carregar fixture: `python manage.py loaddata perguntas`
+
+---
+
+## 🧠 SEMANA 2 — Lógica de Negócio e Endpoints (21–28 abr)
+
+### Algoritmo de Classificação
+- [ ] Implementar `calcular_score(respostas)` em `core/services.py`
+  - [ ] Somar pontuação das opções escolhidas
+  - [ ] Definir faixas: 0–30 = Conservador · 31–60 = Moderado · 61+ = Arrojado
+- [ ] Implementar `classificar_perfil(score)` → retorna tipo do perfil
+- [ ] Salvar resultado em `PerfilInvestidor`
+- [ ] Testar algoritmo com diferentes combinações de respostas
+
+### Endpoints da API (JSON)
+Todos os endpoints retornam JSON e requerem autenticação.
+
+- [ ] `POST /api/questionario/` — recebe respostas, calcula perfil, salva e retorna resultado
+  ```json
+  Request: { "respostas": [{"pergunta_id": 1, "opcao_id": 3}, ...] }
+  Response: { "perfil": "moderado", "score": 45, "descricao": "..." }
+  ```
+- [ ] `GET /api/perfil/` — retorna perfil do usuário logado
+  ```json
+  Response: { "tipo": "moderado", "score": 45, "criado_em": "..." }
+  ```
+- [ ] `GET /api/investimentos/` — retorna tipos de investimento por perfil
+  ```json
+  Response: { "perfil": "moderado", "investimentos": [...], "alocacao": {...} }
+  ```
+- [ ] `POST /api/simulador/` — recebe parâmetros, calcula e salva simulação
+  ```json
+  Request: { "valor_inicial": 1000, "aporte_mensal": 200, "prazo_meses": 24, "tipo": "cdi" }
+  Response: { "valor_final": 1587.23, "juros_acumulados": 387.23, "evolucao": [...] }
+  ```
+- [ ] `GET /api/simulacoes/` — retorna histórico de simulações do usuário
+- [ ] `POST /api/assistente/` — recebe mensagem, retorna resposta da IA
+  ```json
+  Request: { "mensagem": "O que é CDI?", "historico": [...] }
+  Response: { "resposta": "CDI é..." }
+  ```
+- [ ] Configurar `CORS` se frontend e backend rodarem em portas diferentes
+
+### Lógica do Simulador
+- [ ] Implementar cálculo de juros compostos em `core/simulador.py`
+  - [ ] Renda fixa (ex: CDI 100%, Tesouro Selic)
+  - [ ] Renda variável (retorno médio histórico + volatilidade simplificada)
+  - [ ] Fundos mistos
+- [ ] Retornar evolução mês a mês (array para o gráfico)
+- [ ] Salvar simulação no modelo `SimulacaoInvestimento`
+
+### Dados de Investimentos
+- [ ] Criar `core/dados_investimentos.py` com dicionário estático de investimentos por perfil
+  - [ ] Conservador: Tesouro Selic, CDB, Poupança, LCI/LCA
+  - [ ] Moderado: Tesouro IPCA, Fundos Multimercado, FIIs
+  - [ ] Arrojado: Ações, ETFs, Fundos de Ações, BDRs
+- [ ] Incluir descrição, risco, rentabilidade histórica e prazo mínimo recomendado por tipo
+
+### Integração com IA (Anthropic)
+- [ ] Configurar chave da API Anthropic no `.env`
+- [ ] Criar `core/assistente.py` com função `gerar_resposta(mensagem, historico, perfil_usuario)`
+- [ ] Definir system prompt educativo:
+  - [ ] Foco em explicações simples e didáticas
+  - [ ] Contextualizado com o perfil do usuário
+  - [ ] Não dar recomendações financeiras reais
+  - [ ] Redirecionar dúvidas práticas para um assessor
+- [ ] Salvar interações em `HistoricoChat`
+- [ ] Limitar histórico enviado à API (últimas 10 mensagens)
+- [ ] Tratar erros de rate limit e timeout da API
+
+---
+
+## 🚀 SEMANA 3 — Integração, Testes e Deploy (29 abr–6 mai)
+
+### Integração com Frontend
+- [ ] Verificar que todos os endpoints retornam o formato acordado em `contrato.md`
+- [ ] Testar cada endpoint com os dados reais do frontend
+- [ ] Ajustar serialização de datas e decimais (formato JSON)
+- [ ] Tratar erros e retornar mensagens claras (400, 401, 404, 500)
+- [ ] Validar CSRF nos endpoints (ou usar `@csrf_exempt` com JWT)
+
+### Views e Templates
+- [ ] View da landing page (`/`) — serve `index.html`
+- [ ] View do login (`/login`)
+- [ ] View do cadastro (`/registro`)
+- [ ] View do questionário (`/questionario`) — requer login
+- [ ] View do resultado (`/resultado`) — requer login + perfil
+- [ ] View do dashboard (`/dashboard`) — requer login + perfil
+- [ ] View do simulador (`/simulador`) — requer login
+- [ ] View do histórico (`/historico`) — requer login
+- [ ] Configurar `urls.py` com todas as rotas
+
+### Segurança
+- [ ] Garantir que todas as views protegidas exigem login
+- [ ] Garantir que usuário só acessa seus próprios dados
+- [ ] Configurar `SECRET_KEY` via variável de ambiente
+- [ ] Configurar `ALLOWED_HOSTS` para produção
+- [ ] Configurar `DEBUG = False` em produção
+
+### Testes
+- [ ] Testar algoritmo de scoring com casos extremos
+- [ ] Testar endpoint do questionário (completo, incompleto, inválido)
+- [ ] Testar simulador com valores zerados e extremos
+- [ ] Testar assistente IA (resposta normal, timeout, erro de API)
+- [ ] Testar fluxo completo autenticado de ponta a ponta
+
+### Deploy
+- [ ] Escolher plataforma: **Railway** (recomendado) ou Render
+- [ ] Configurar PostgreSQL em produção
+- [ ] Configurar variáveis de ambiente na plataforma:
+  ```
+  SECRET_KEY
+  DEBUG=False
+  DATABASE_URL
+  ANTHROPIC_API_KEY
+  GOOGLE_CLIENT_ID
+  GOOGLE_CLIENT_SECRET
+  ALLOWED_HOSTS
+  ```
+- [ ] Configurar `whitenoise` para servir arquivos estáticos
+- [ ] Executar `collectstatic`
+- [ ] Executar migrações em produção
+- [ ] Carregar fixtures em produção (`loaddata perguntas`)
+- [ ] Testar sistema completo na URL pública
+- [ ] Configurar domínio (opcional)
+
+---
+
+## 📌 Notas
+- Manter `contrato.md` atualizado sempre que um endpoint mudar
+- Usar `JsonResponse` ou `rest_framework` para retornar JSON
+- Admin Django (`/admin`) é útil para gerenciar perguntas e ver dados sem interface
+- A IA nunca toma decisões — apenas explica dados já calculados pelo algoritmo
