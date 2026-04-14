@@ -1,3 +1,6 @@
 from django.shortcuts import render
 
-# Create your views here.
+
+def home(request):
+	"""Landing page do sistema."""
+	return render(request, 'core/home.html')
