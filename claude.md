@@ -13,6 +13,9 @@ Importante: **não é recomendação financeira**.
 
 ## Decisões registradas
 - **2026-04-15**: Integração com LLM (Anthropic/Claude) **adiada**. O assistente deve funcionar com **mock data / respostas mock** por enquanto.
+- **2026-04-15**: Banco padrão definido como **PostgreSQL** (dev e produção) via `DATABASE_URL`.
+- **2026-04-15**: Criado `contrato.md` para alinhar formatos JSON entre backend e frontend.
+- **2026-04-15**: Documentação automática de API habilitada via **DRF + drf-spectacular** (Swagger/OpenAPI).
 
 ## Apps (Django)
 - `core`: páginas gerais/landing
@@ -37,15 +40,20 @@ Escopo atual:
   - texto educativo e genérico
   - sem recomendações financeiras
 
-Sugestão de contrato (quando existir endpoint):
+Contrato (definido):
 - `POST /api/assistente/`
-  - Request: `{ "mensagem": "...", "historico": [...] }`
+  - Request: `{ "mensagem": "...", "historico": [...], "contexto": {...} }`
   - Response: `{ "resposta": "..." }`
 
 Persistência (quando implementado): salvar histórico em `HistoricoChat`.
 
 ## Dados CVM
-No MVP:
+Datasets alvo (CVM):
+- Base do sistema (obrigatório): **Fundos + Classes/Subclasses de Cotas**
+- Histórico/rentabilidade (obrigatório): **INF_DIARIO_FI**
+- Composição da carteira (importante): **CARTEIRA_FI**
+
+No MVP inicial:
 - telas e fluxos podem usar **dados mockados (CVM-like)**
 - ingestão/sincronização real fica para etapa posterior
 
@@ -56,11 +64,19 @@ Windows (PowerShell):
 - migrar: `python manage.py migrate`
 - rodar: `python manage.py runserver 127.0.0.1:8000`
 
+Docs (Swagger/OpenAPI):
+- Swagger UI: `http://127.0.0.1:8000/api/docs/`
+- Schema OpenAPI: `http://127.0.0.1:8000/api/schema/`
+
+Arquivos úteis:
+- `.env.example` (template de variáveis)
+- `.gitignore` (inclui `.env`, `*.sqlite3`, `__pycache__`, etc.)
+
 ## Variáveis de ambiente
 Atual:
-- `SECRET_KEY` (produção)
+- `SECRET_KEY`
 - `DEBUG`
-- `DATABASE_URL` (produção)
+- `DATABASE_URL` (PostgreSQL)
 - `ALLOWED_HOSTS`
 
 Futuro (quando autenticação social entrar):
@@ -70,6 +86,7 @@ Futuro (quando autenticação social entrar):
 ## Checklists rápidos antes de abrir PR
 - views finas; lógica vai para `services.py`
 - retornos JSON padronizados quando for endpoint
+- atualizar `contrato.md` quando mudar request/response
 - não adicionar dependências externas sem necessidade
 - manter o assistente como **mock** até decisão contrária
 
