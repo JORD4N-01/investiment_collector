@@ -1,7 +1,7 @@
 # ⚙️ TODO — Backend
 > **Plataforma de Educação Financeira**  
 > **Prazo:** 06 de maio de 2026 · **Início:** 13 de abril de 2026  
-> **Stack:** Python · Django · PostgreSQL · Dados Abertos CVM · (opcional) Anthropic API
+> **Stack:** Python · Django · PostgreSQL · Dados Abertos CVM · **Assistente (mock)**
 
 ---
 
@@ -33,7 +33,6 @@
   ```
   django
   python-dotenv
-  anthropic
   requests (ou httpx)
   pandas (opcional, para parsing rápido)
   django-allauth (para Google OAuth)
@@ -187,18 +186,14 @@ Todos os endpoints retornam JSON e requerem autenticação.
 - [ ] Derivar “universo de investimentos” a partir da base de **Fundos + Classe/Subclasse**
 - [ ] (Opcional) manter um mapeamento educativo perfil → classes/subclasses permitidas
 
-### Integração com IA (Anthropic)
-- [ ] Configurar chave da API Anthropic no `.env`
+### Assistente (mock, sem LLM por enquanto)
 - [ ] Criar `core/assistente.py` com função `gerar_resposta(mensagem, historico, perfil_usuario)`
-- [ ] Definir system prompt educativo:
-  - [ ] Foco em explicações simples e didáticas
-  - [ ] Contextualizado com o perfil do usuário
-  - [ ] Não dar recomendações financeiras reais
-  - [ ] Redirecionar dúvidas práticas para um assessor
-- [ ] Incluir contexto do fundo (classe/subclasse) e resumos (histórico/carteira) nas respostas
+  - [ ] Implementar respostas mock (FAQ + regras simples) para testes
+  - [ ] Incluir contexto do perfil do usuário nas respostas (quando disponível)
+  - [ ] Não dar recomendações financeiras reais (somente explicações educativas)
 - [ ] Salvar interações em `HistoricoChat`
-- [ ] Limitar histórico enviado à API (últimas 10 mensagens)
-- [ ] Tratar erros de rate limit e timeout da API
+- [ ] Limitar histórico considerado (últimas 10 mensagens)
+- [ ] (Futuro) Alternar para provedor real de IA via feature flag/config
 
 ---
 
@@ -233,7 +228,7 @@ Todos os endpoints retornam JSON e requerem autenticação.
 - [ ] Testar algoritmo de scoring com casos extremos
 - [ ] Testar endpoint do questionário (completo, incompleto, inválido)
 - [ ] Testar simulador com valores zerados e extremos
-- [ ] Testar assistente IA (resposta normal, timeout, erro de API)
+- [ ] Testar assistente (mock) (resposta normal, entradas vazias/ruins)
 - [ ] Testar fluxo completo autenticado de ponta a ponta
 
 ### Deploy
@@ -244,7 +239,6 @@ Todos os endpoints retornam JSON e requerem autenticação.
   SECRET_KEY
   DEBUG=False
   DATABASE_URL
-  ANTHROPIC_API_KEY
   GOOGLE_CLIENT_ID
   GOOGLE_CLIENT_SECRET
   ALLOWED_HOSTS
