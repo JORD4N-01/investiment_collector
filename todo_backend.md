@@ -23,11 +23,14 @@
   - [ ] `INSTALLED_APPS`
   - [ ] `TEMPLATES` apontando para `/templates`
   - [ ] `STATIC_URL` e `STATICFILES_DIRS`
-  - [ ] Banco de dados (SQLite para dev)
+  - [ ] Banco de dados (PostgreSQL para dev e produção)
+  - [ ] Leitura de `DATABASE_URL` do `.env` (ou variáveis de ambiente)
   - [ ] `LANGUAGE_CODE = 'pt-br'` e `TIME_ZONE = 'America/Manaus'`
 - [ ] Criar arquivo `.env` com variáveis sensíveis
 - [ ] Instalar e configurar `python-dotenv`
-- [ ] Adicionar `.env` e `db.sqlite3` ao `.gitignore`
+- [ ] Adicionar `.env` ao `.gitignore` (e ignorar/remover `db.sqlite3` se existir no repositório)
+- [ ] Subir PostgreSQL local (Docker ou serviço local) para desenvolvimento
+- [ ] Criar banco/usuário local e definir `DATABASE_URL`
 - [ ] Criar repositório Git e primeiro commit
 - [ ] Instalar dependências base:
   ```
@@ -40,6 +43,10 @@
   gunicorn
   psycopg2-binary
   ```
+
+### Variáveis de ambiente (mínimo)
+- [ ] Definir `DATABASE_URL` (dev)
+- [ ] Definir `SECRET_KEY` e `DEBUG`
 
 ### Integração CVM (dados abertos)
 - [ ] Definir a estratégia de consumo dos dados (download de arquivos/datasets CVM)
