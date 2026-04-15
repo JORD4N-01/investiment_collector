@@ -36,6 +36,9 @@
   ```
   django
   python-dotenv
+  djangorestframework
+  drf-spectacular
+  dj-database-url
   requests (ou httpx)
   pandas (opcional, para parsing rápido)
   django-allauth (para Google OAuth)
@@ -43,6 +46,9 @@
   gunicorn
   psycopg2-binary
   ```
+
+### Contrato (alinhamento com frontend)
+- [ ] Criar/atualizar `contrato.md` (request/response em JSON) para permitir trabalho paralelo
 
 ### Variáveis de ambiente (mínimo)
 - [ ] Definir `DATABASE_URL` (dev)
@@ -136,6 +142,13 @@
 ---
 
 ## 🧠 SEMANA 2 — Lógica de Negócio e Endpoints (21–28 abr)
+
+### Documentação da API (Swagger/OpenAPI)
+- [ ] Configurar DRF + `drf-spectacular`
+- [ ] Expor:
+  - [ ] `GET /api/schema/` (OpenAPI)
+  - [ ] `GET /api/docs/` (Swagger UI)
+- [ ] Garantir que os endpoints implementados aparecem automaticamente na documentação
 
 ### Algoritmo de Classificação
 - [ ] Implementar `calcular_score(respostas)` em `core/services.py`

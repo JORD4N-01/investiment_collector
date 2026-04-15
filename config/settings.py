@@ -10,25 +10,34 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
+
+import dj_database_url
+from dotenv import load_dotenv
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-q_)^oivd^h24q#8^g0-jr4!b5-a!as*dijj$o0%jokxzt(dgr2'
+SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-dev-only')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'false').lower() in {'1', 'true', 'yes', 'on'}
 
 ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
 ]
+
+if os.getenv('ALLOWED_HOSTS'):
+    ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', '').split(',') if h.strip()]
 
 
 # Application definition
@@ -40,6 +49,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    # Third-party
+    'rest_framework',
+    'drf_spectacular',
 
     # Local apps
     'core',
@@ -85,10 +98,10 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    'default': dj_database_url.config(
+        default=os.getenv('DATABASE_URL', 'postgres://postgres:postgres@localhost:5432/investiment_collector'),
+        conn_max_age=60,
+    )
 }
 
 
@@ -130,5 +143,18 @@ STATIC_URL = 'static/'
 
 # Project-level static assets (CSS/JS/images shared across apps)
 STATICFILES_DIRS = [BASE_DIR / 'static']
+
+
+# API schema / docs
+
+REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Investiment Collector API',
+    'DESCRIPTION': 'API do MVP educacional (contrato em contrato.md).',
+    'VERSION': '0.1.0',
+}
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
