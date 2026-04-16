@@ -1,0 +1,102 @@
+[
+  {
+    "model": "questionnaire.pergunta",
+    "pk": 1,
+    "fields": {
+      "texto": "Qual é o seu principal objetivo ao investir?",
+      "categoria": "objetivo",
+      "ordem": 1,
+      "ativa": true
+    }
+  },
+  {
+    "model": "questionnaire.pergunta",
+    "pk": 2,
+    "fields": {
+      "texto": "Por quanto tempo você pretende manter este investimento?",
+      "categoria": "horizonte",
+      "ordem": 2,
+      "ativa": true
+    }
+  },
+  {
+    "model": "questionnaire.pergunta",
+    "pk": 3,
+    "fields": {
+      "texto": "Se o investimento cair 10% em um mês, o que você faria?",
+      "categoria": "risco",
+      "ordem": 3,
+      "ativa": true
+    }
+  },
+  {
+    "model": "questionnaire.pergunta",
+    "pk": 4,
+    "fields": {
+      "texto": "Qual é o seu nível de experiência com investimentos?",
+      "categoria": "experiencia",
+      "ordem": 4,
+      "ativa": true
+    }
+  },
+  {
+    "model": "questionnaire.pergunta",
+    "pk": 5,
+    "fields": {
+      "texto": "Qual a importância de poder resgatar o dinheiro rapidamente (liquidez)?",
+      "categoria": "horizonte",
+      "ordem": 5,
+      "ativa": true
+    }
+  },
+  {
+    "model": "questionnaire.pergunta",
+    "pk": 6,
+    "fields": {
+      "texto": "Qual porcentagem da sua renda você consegue poupar mensalmente?",
+      "categoria": "objetivo",
+      "ordem": 6,
+      "ativa": true
+    }
+  },
+  {
+    "model": "questionnaire.pergunta",
+    "pk": 7,
+    "fields": {
+      "texto": "O que você considera mais importante?",
+      "categoria": "risco",
+      "ordem": 7,
+      "ativa": true
+    }
+  },
+  {
+    "model": "questionnaire.pergunta",
+    "pk": 8,
+    "fields": {
+      "texto": "Você já investiu em produtos com oscilação (ex.: fundos/ações)?",
+      "categoria": "experiencia",
+      "ordem": 8,
+      "ativa": true
+    }
+  },
+  {
+    "model": "questionnaire.pergunta",
+    "pk": 9,
+    "fields": {
+      "texto": "Qual o seu grau de conforto com variações no valor do investimento no curto prazo?",
+      "categoria": "risco",
+      "ordem": 9,
+      "ativa": true
+    }
+  },
+  {
+    "model": "questionnaire.pergunta",
+    "pk": 10,
+    "fields": {
+      "texto": "Com que frequência você acompanha suas finanças/investimentos?",
+      "categoria": "experiencia",
+      "ordem": 10,
+      "ativa": true
+    }
+  }
+]

@@ -35,7 +35,9 @@ class Command(BaseCommand):
 		password: str = options["password"]
 
 		self.stdout.write("Carregando fixtures de questionário...")
-		call_command("loaddata", "questionnaire/perguntas_opcoes.json", verbosity=0)
+		# Padrão: 1 arquivo por entidade (facilita manutenção)
+		call_command("loaddata", "questionnaire/perguntas.json", verbosity=0)
+		call_command("loaddata", "questionnaire/opcoes.json", verbosity=0)
 
 		User = get_user_model()
 		user, created = User.objects.get_or_create(
