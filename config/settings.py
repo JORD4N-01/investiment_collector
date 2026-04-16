@@ -144,6 +144,9 @@ STATIC_URL = 'static/'
 # Project-level static assets (CSS/JS/images shared across apps)
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
+# Global fixtures directory (mock data)
+FIXTURE_DIRS = [BASE_DIR / 'database' / 'mock' / 'fixtures']
+
 
 # API schema / docs
 
