@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     'dashboard',
     'chat',
     'simulation',
+    'fundos',
 ]
 
 MIDDLEWARE = [
