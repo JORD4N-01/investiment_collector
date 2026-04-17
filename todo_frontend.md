@@ -16,9 +16,10 @@
 ## ⚙️ SEMANA 1 — Estrutura e Telas Estáticas (13–20 abr)
 
 ### Setup inicial
-- [ ] Definir estrutura de pastas do projeto (`/templates`, `/static/css`, `/static/js`, `/static/img`)
-- [ ] Escolher e configurar framework CSS (Bootstrap 5 ou Tailwind)
-- [ ] Criar `base.html` com layout base (navbar, footer, bloco de conteúdo)
+- [x] Definir estrutura de pastas do projeto (`/templates`, `/static/css`, `/static/js`)
+- [x] Escolher e configurar framework CSS (Tailwind via CDN)
+- [x] Criar `base.html` com layout base (navbar, footer, bloco de conteúdo)
+- [x] CSS global mínimo (`static/css/styles.css`) e JS (`static/js/main.js`)
 - [ ] Importar fontes e definir paleta de cores no CSS global
 - [ ] Configurar Chart.js via CDN
 - [ ] Criar `mock-data.js` como **fonte principal inicial** (CVM-like) para desenvolvimento
@@ -147,3 +148,15 @@
 - Usar `mock-data.js` com a mesma estrutura que o backend vai retornar (alinhado com `contrato.md`)
 - Priorizar fluxo funcional antes de animações e detalhes visuais
 - Sidebar da IA pode ser um componente incluído via `{% include %}` no template base do dashboard
+
+---
+
+## ✅ Próximas etapas (curto prazo)
+
+- [!] Implementar autenticação real mínima (ou integrar com backend) para testar com usuários seed:
+  - `conservador@teste.com` / `teste123`
+  - `moderado@teste.com` / `teste123`
+  - `arrojado@teste.com` / `teste123`
+- [ ] Implementar questionário (UI) usando perguntas/opções (inicialmente pode consumir endpoint ou mock)
+- [ ] Exibir perfil e score no dashboard (dados mock/seed até API ficar pronta)
+- [ ] Conectar sidebar do chat para exibir histórico seed e enviar mensagens (mock)

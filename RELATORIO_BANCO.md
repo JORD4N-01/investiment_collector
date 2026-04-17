@@ -55,19 +55,19 @@ Como o projeto usa `django.contrib.*` e autenticação padrão, é esperado exis
 Organizar as fixtures para ficarem fáceis de manter e identificar.
 
 ### Padrão aplicado
-**1 arquivo de fixture por entidade (model)**, agrupado por app.
+Estrutura centralizada em `database/mock/fixtures/`, seguindo o padrão: **1 arquivo por entidade (model)**, agrupado por app.
 
-### Mudança efetuada (questionnaire)
-Antes, existia um único arquivo combinando perguntas + opções:
-- `database/mock/fixtures/questionnaire/perguntas_opcoes.json`
+Estrutura atual (usada pelo seed):
 
-Agora as fixtures foram separadas em:
-- `database/mock/fixtures/questionnaire/perguntas.json` (somente `questionnaire.pergunta`)
-- `database/mock/fixtures/questionnaire/opcoes.json` (somente `questionnaire.opcao`)
+- `database/mock/fixtures/users/usuarios.json`
+- `database/mock/fixtures/questionnaire/perfis.json`
+- `database/mock/fixtures/questionnaire/perguntas.json`
+- `database/mock/fixtures/questionnaire/opcoes.json`
+- `database/mock/fixtures/questionnaire/respostas.json`
+- `database/mock/fixtures/simulation/simulacoes.json`
+- `database/mock/fixtures/chat/historico.json`
 
-Motivo: facilitar manutenção (editar perguntas sem mexer em opções e vice-versa), reduzir conflitos e deixar a organização clara.
-
-Observação: o arquivo antigo `perguntas_opcoes.json` foi mantido (legado/rollback), mas não é mais o padrão usado no seed.
+O arquivo legado `perguntas_opcoes.json` foi removido e não deve ser usado.
 
 ## 3.1) Páginas (templates) adicionadas
 
@@ -75,48 +75,61 @@ Nenhuma página/template foi adicionada ou alterada como parte deste trabalho. A
 
 ## 4) Seed (comando de carga de mock data)
 
-O comando existente:
+O comando:
 - `core/management/commands/seed_mock_data.py`
 
-Foi atualizado para carregar as novas fixtures separadas, mantendo a ordem correta:
-1) carrega perguntas
-2) carrega opções
+Foi reescrito como seed unificado para:
+- limpar dados anteriores das tabelas envolvidas (evita duplicatas)
+- carregar fixtures na ordem exata (7 etapas)
+- imprimir progresso no terminal no formato `[1/7] ...`
+- aceitar flag `--reset` (limpa tudo antes de recarregar)
 
-Em seguida, o seed:
-- cria/garante um usuário de teste (email/senha parametrizáveis)
-- preenche `RespostaQuestionario` e calcula `PerfilInvestidor`
-- cria uma `SimulacaoInvestimento`
-- cria um pequeno histórico em `HistoricoChat` (se ainda não existir)
+Ordem de carga:
+1) usuários → 2) perfis → 3) perguntas → 4) opções → 5) respostas → 6) simulações → 7) histórico
 
-Como rodar (exemplo):
-- `python manage.py seed_mock_data`
-- `python manage.py seed_mock_data --email tester@example.com --password tester123`
+Como rodar:
+- `python manage.py seed_mock_data --reset`
 
 ## 5) Tentativa de introspecção do Postgres (pendência)
 
-Foi feita uma tentativa de listar as tabelas reais do banco via introspecção do Django (`connection.introspection.table_names()`), mas a conexão ao PostgreSQL falhou com:
-- `UnicodeDecodeError: 'utf-8' codec can't decode byte ...`
+Houve falha ao listar as tabelas reais no PostgreSQL durante o diagnóstico.
 
-Interpretação provável: algum componente da string de conexão (`DATABASE_URL`) contém caracteres fora de UTF-8 (por exemplo, senha com acentuação ou caracteres especiais em encoding inesperado).
+O erro de `UnicodeDecodeError` observado anteriormente foi mitigado trocando o driver para `psycopg` (v3) e adicionando sanitização do `DATABASE_URL` (URL-encoding da senha).
 
-Quando esse ponto for corrigido (ajustando o `DATABASE_URL`), dá para listar as tabelas reais existentes no schema e confirmar 100% o estado do banco.
+Observação: ainda pode ocorrer `OperationalError` por configuração de credenciais/serviço (Postgres não rodando, senha errada, etc.).
 
 ---
 
 ## 6) Arquivos e por quê
 
 ### Criados
+- `database/mock/fixtures/users/usuarios.json`
+  - Por quê: padronizar 3 usuários de teste (1 por perfil) para cenários repetíveis.
+- `database/mock/fixtures/questionnaire/perfis.json`
+  - Por quê: já carregar o perfil calculado (tipo + score) associado a cada usuário.
 - `database/mock/fixtures/questionnaire/perguntas.json`
-  - Por quê: separar fixtures por entidade (`Pergunta`) para facilitar manutenção e reduzir conflitos.
+  - Por quê: manter as 10 perguntas do questionário em fixture dedicada.
 - `database/mock/fixtures/questionnaire/opcoes.json`
-  - Por quê: separar fixtures por entidade (`Opcao`) e permitir editar opções sem mexer no arquivo de perguntas.
+  - Por quê: manter 3 opções por pergunta com pontuação 1/2/3.
+- `database/mock/fixtures/questionnaire/respostas.json`
+  - Por quê: simular respostas coerentes para cada usuário/perfil.
+- `database/mock/fixtures/simulation/simulacoes.json`
+  - Por quê: criar 2 simulações por usuário (tipos diferentes) para testes.
+- `database/mock/fixtures/chat/historico.json`
+  - Por quê: criar histórico mínimo de chat (3 mensagens por usuário) para testes.
 - `RELATORIO_BANCO.md`
   - Por quê: registrar o estado atual do banco (entidades/tabelas esperadas) e as mudanças feitas em fixtures/seed.
 
 ### Alterados
 - `core/management/commands/seed_mock_data.py`
-  - Por quê: trocar o carregamento de um arquivo único (`perguntas_opcoes.json`) pelo novo padrão (carregar `perguntas.json` e depois `opcoes.json`).
+  - Por quê: seed unificado com limpeza + ordem de carga + `--reset` e progresso `[1/7]`.
+- `config/settings.py`
+  - Por quê: sanitizar `DATABASE_URL` (URL-encoding da senha) e reduzir problemas de encoding em conexões.
+- `requirements.txt`
+  - Por quê: trocar driver de Postgres para `psycopg` (v3).
+- `.env.example`
+  - Por quê: documentar dica de URL-encoding para senhas com caracteres especiais.
 
-### Mantidos (legado)
+### Removidos
 - `database/mock/fixtures/questionnaire/perguntas_opcoes.json`
-  - Por quê: preservar compatibilidade/rollback rápido caso seja necessário voltar ao formato antigo.
+  - Por quê: deixar de vez fora do padrão e evitar divergência/duplicidade.

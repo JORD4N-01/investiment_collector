@@ -103,6 +103,19 @@ pip install -r requirements.txt
 python manage.py migrate
 ```
 
+### 3.1) Carregar mock data (seed)
+
+O projeto inclui fixtures centralizadas e um comando de seed para deixar o banco pronto para testes.
+
+```powershell
+python manage.py seed_mock_data --reset
+```
+
+Usuários de teste criados (senha: `teste123`):
+- `conservador@teste.com`
+- `moderado@teste.com`
+- `arrojado@teste.com`
+
 ### 4) Subir o servidor
 
 ```powershell

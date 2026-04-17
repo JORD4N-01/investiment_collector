@@ -16,19 +16,19 @@
 ## ⚙️ SEMANA 1 — Setup, Modelos e Autenticação (13–20 abr)
 
 ### Setup inicial
-- [ ] Criar projeto Django (`django-admin startproject investiq`)
-- [ ] Criar app principal (`python manage.py startapp core`)
-- [ ] Configurar ambiente virtual (`venv`) e `requirements.txt`
-- [ ] Configurar `settings.py`:
-  - [ ] `INSTALLED_APPS`
-  - [ ] `TEMPLATES` apontando para `/templates`
-  - [ ] `STATIC_URL` e `STATICFILES_DIRS`
-  - [ ] Banco de dados (PostgreSQL para dev e produção)
-  - [ ] Leitura de `DATABASE_URL` do `.env` (ou variáveis de ambiente)
-  - [ ] `LANGUAGE_CODE = 'pt-br'` e `TIME_ZONE = 'America/Manaus'`
+- [x] Criar projeto Django (projeto já existe)
+- [x] Criar app principal (`core`)
+- [x] Configurar ambiente virtual (`venv`) e `requirements.txt`
+- [x] Configurar `settings.py`:
+  - [x] `INSTALLED_APPS`
+  - [x] `TEMPLATES` apontando para `/templates`
+  - [x] `STATIC_URL` e `STATICFILES_DIRS`
+  - [x] Banco de dados (PostgreSQL para dev e produção)
+  - [x] Leitura de `DATABASE_URL` do `.env` (ou variáveis de ambiente)
+  - [x] `LANGUAGE_CODE = 'pt-br'` e `TIME_ZONE` (atual: `America/Sao_Paulo`)
 - [ ] Criar arquivo `.env` com variáveis sensíveis
-- [ ] Instalar e configurar `python-dotenv`
-- [ ] Adicionar `.env` ao `.gitignore` (e ignorar/remover `db.sqlite3` se existir no repositório)
+- [x] Instalar e configurar `python-dotenv`
+- [x] Adicionar `.env` ao `.gitignore` (e ignorar/remover `db.sqlite3` se existir no repositório)
 - [ ] Subir PostgreSQL local (Docker ou serviço local) para desenvolvimento
 - [ ] Criar banco/usuário local e definir `DATABASE_URL`
 - [ ] Criar repositório Git e primeiro commit
@@ -44,7 +44,7 @@
   django-allauth (para Google OAuth)
   whitenoise (para arquivos estáticos em produção)
   gunicorn
-  psycopg2-binary
+  psycopg[binary]
   ```
 
 ### Contrato (alinhamento com frontend)
@@ -67,7 +67,7 @@
 - [ ] Definir política de atualização (ex.: diária para INF_DIARIO_FI; mensal para CARTEIRA_FI)
 
 ### Modelos do banco de dados
-- [ ] Modelo `PerfilInvestidor`
+- [x] Modelo `PerfilInvestidor`
   ```
   usuario (OneToOne → User)
   tipo (conservador | moderado | arrojado)
@@ -75,27 +75,27 @@
   criado_em (DateTimeField)
   atualizado_em (DateTimeField)
   ```
-- [ ] Modelo `Pergunta`
+- [x] Modelo `Pergunta`
   ```
   texto (CharField)
   categoria (objetivo | risco | horizonte | experiencia)
   ordem (IntegerField)
   ativa (BooleanField)
   ```
-- [ ] Modelo `Opcao`
+- [x] Modelo `Opcao`
   ```
   pergunta (ForeignKey → Pergunta)
   texto (CharField)
   pontuacao (IntegerField)
   ```
-- [ ] Modelo `RespostaQuestionario`
+- [x] Modelo `RespostaQuestionario`
   ```
   usuario (ForeignKey → User)
   pergunta (ForeignKey → Pergunta)
   opcao (ForeignKey → Opcao)
   respondido_em (DateTimeField)
   ```
-- [ ] Modelo `SimulacaoInvestimento`
+- [x] Modelo `SimulacaoInvestimento`
   ```
   usuario (ForeignKey → User)
   valor_inicial (DecimalField)
@@ -106,7 +106,7 @@
   valor_final (DecimalField)
   criado_em (DateTimeField)
   ```
-- [ ] Modelo `HistoricoChat`
+- [x] Modelo `HistoricoChat`
   ```
   usuario (ForeignKey → User)
   role (user | assistant)
@@ -118,8 +118,8 @@
   - [ ] `FundoInformeDiario` (data, valor da cota, patrimônio líquido, etc.)
   - [ ] `FundoCarteira` (competência, composição e percentuais)
 - [ ] Executar `makemigrations` e `migrate`
-- [ ] Criar fixtures com perguntas e opções do questionário (dados iniciais)
-- [ ] Registrar modelos no `admin.py`
+- [x] Criar fixtures centralizadas (users/questionnaire/simulation/chat) + seed unificado
+- [x] Registrar modelos no `admin.py`
 
 ### Autenticação
 - [ ] Configurar `django-allauth` para autenticação Google
@@ -144,11 +144,21 @@
 ## 🧠 SEMANA 2 — Lógica de Negócio e Endpoints (21–28 abr)
 
 ### Documentação da API (Swagger/OpenAPI)
-- [ ] Configurar DRF + `drf-spectacular`
-- [ ] Expor:
-  - [ ] `GET /api/schema/` (OpenAPI)
-  - [ ] `GET /api/docs/` (Swagger UI)
+- [x] Configurar DRF + `drf-spectacular`
+- [x] Expor:
+  - [x] `GET /api/schema/` (OpenAPI)
+  - [x] `GET /api/docs/` (Swagger UI)
 - [ ] Garantir que os endpoints implementados aparecem automaticamente na documentação
+
+---
+
+## ✅ Próximas etapas (curto prazo)
+
+- [!] Gerar migrations dos apps (`questionnaire`, `chat`, `simulation`) e commitar os arquivos
+- [!] Ajustar `DATABASE_URL` real no `.env` (usuário/senha) e validar conexão com Postgres
+- [ ] Rodar `python manage.py migrate` e depois `python manage.py seed_mock_data --reset`
+- [ ] Implementar autenticação real (pelo menos login Django básico) para usar os 3 usuários de teste no fluxo
+- [ ] Implementar endpoints mínimos do contrato (`/api/questionario/`, `/api/perfil/`, `/api/simulador/`, `/api/assistente/`) com respostas mock e sem recomendação financeira
 
 ### Algoritmo de Classificação
 - [ ] Implementar `calcular_score(respostas)` em `core/services.py`

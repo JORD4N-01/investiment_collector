@@ -16,6 +16,8 @@ Importante: **não é recomendação financeira**.
 - **2026-04-15**: Banco padrão definido como **PostgreSQL** (dev e produção) via `DATABASE_URL`.
 - **2026-04-15**: Criado `contrato.md` para alinhar formatos JSON entre backend e frontend.
 - **2026-04-15**: Documentação automática de API habilitada via **DRF + drf-spectacular** (Swagger/OpenAPI).
+- **2026-04-17**: Fixtures (mock data) padronizadas e centralizadas em `database/mock/fixtures/` com seed unificado (`seed_mock_data`) e 3 usuários de teste (conservador/moderado/arrojado).
+- **2026-04-17**: Driver PostgreSQL ajustado para `psycopg` (v3) e sanitização de `DATABASE_URL` (URL-encoding da senha) para evitar erros de encoding.
 
 ## Apps (Django)
 - `core`: páginas gerais/landing
@@ -62,6 +64,7 @@ Windows (PowerShell):
 - ativar venv: `\.venv\Scripts\Activate.ps1`
 - instalar deps: `pip install -r requirements.txt`
 - migrar: `python manage.py migrate`
+- seed (mock data): `python manage.py seed_mock_data --reset`
 - rodar: `python manage.py runserver 127.0.0.1:8000`
 
 Docs (Swagger/OpenAPI):
