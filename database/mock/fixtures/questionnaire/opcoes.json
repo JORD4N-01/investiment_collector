@@ -1,161 +1,41 @@
 [
-  {
-    "model": "questionnaire.opcao",
-    "pk": 1,
-    "fields": {"pergunta": 1, "texto": "Reserva de emergência", "pontuacao": 0}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 2,
-    "fields": {"pergunta": 1, "texto": "Gerar renda complementar", "pontuacao": 5}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 3,
-    "fields": {"pergunta": 1, "texto": "Crescer patrimônio no longo prazo", "pontuacao": 10}
-  },
+  {"model": "questionnaire.opcao", "pk": 1, "fields": {"pergunta": 1, "texto": "Preservar capital (priorizar segurança)", "pontuacao": 1}},
+  {"model": "questionnaire.opcao", "pk": 2, "fields": {"pergunta": 1, "texto": "Equilibrar segurança e crescimento", "pontuacao": 2}},
+  {"model": "questionnaire.opcao", "pk": 3, "fields": {"pergunta": 1, "texto": "Maximizar crescimento no longo prazo", "pontuacao": 3}},
 
-  {
-    "model": "questionnaire.opcao",
-    "pk": 4,
-    "fields": {"pergunta": 2, "texto": "Até 1 ano", "pontuacao": 0}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 5,
-    "fields": {"pergunta": 2, "texto": "De 1 a 3 anos", "pontuacao": 5}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 6,
-    "fields": {"pergunta": 2, "texto": "Mais de 3 anos", "pontuacao": 10}
-  },
+  {"model": "questionnaire.opcao", "pk": 4, "fields": {"pergunta": 2, "texto": "Até 1 ano", "pontuacao": 1}},
+  {"model": "questionnaire.opcao", "pk": 5, "fields": {"pergunta": 2, "texto": "De 1 a 3 anos", "pontuacao": 2}},
+  {"model": "questionnaire.opcao", "pk": 6, "fields": {"pergunta": 2, "texto": "Mais de 3 anos", "pontuacao": 3}},
 
-  {
-    "model": "questionnaire.opcao",
-    "pk": 7,
-    "fields": {"pergunta": 3, "texto": "Resgataria para evitar novas perdas", "pontuacao": 0}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 8,
-    "fields": {"pergunta": 3, "texto": "Manteria e aguardaria recuperação", "pontuacao": 5}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 9,
-    "fields": {"pergunta": 3, "texto": "Aportaria mais, entendendo o risco", "pontuacao": 10}
-  },
+  {"model": "questionnaire.opcao", "pk": 7, "fields": {"pergunta": 3, "texto": "Resgataria para evitar novas perdas", "pontuacao": 1}},
+  {"model": "questionnaire.opcao", "pk": 8, "fields": {"pergunta": 3, "texto": "Manteria e aguardaria recuperação", "pontuacao": 2}},
+  {"model": "questionnaire.opcao", "pk": 9, "fields": {"pergunta": 3, "texto": "Aportaria mais, entendendo o risco", "pontuacao": 3}},
 
-  {
-    "model": "questionnaire.opcao",
-    "pk": 10,
-    "fields": {"pergunta": 4, "texto": "Iniciante (pouca ou nenhuma experiência)", "pontuacao": 0}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 11,
-    "fields": {"pergunta": 4, "texto": "Intermediário (já investiu em alguns produtos)", "pontuacao": 5}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 12,
-    "fields": {"pergunta": 4, "texto": "Avançado (entende riscos e diversificação)", "pontuacao": 10}
-  },
+  {"model": "questionnaire.opcao", "pk": 10, "fields": {"pergunta": 4, "texto": "Iniciante", "pontuacao": 1}},
+  {"model": "questionnaire.opcao", "pk": 11, "fields": {"pergunta": 4, "texto": "Intermediário", "pontuacao": 2}},
+  {"model": "questionnaire.opcao", "pk": 12, "fields": {"pergunta": 4, "texto": "Avançado", "pontuacao": 3}},
 
-  {
-    "model": "questionnaire.opcao",
-    "pk": 13,
-    "fields": {"pergunta": 5, "texto": "Preciso resgatar a qualquer momento", "pontuacao": 0}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 14,
-    "fields": {"pergunta": 5, "texto": "Consigo esperar alguns meses", "pontuacao": 5}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 15,
-    "fields": {"pergunta": 5, "texto": "Posso deixar por anos sem resgatar", "pontuacao": 10}
-  },
+  {"model": "questionnaire.opcao", "pk": 13, "fields": {"pergunta": 5, "texto": "Preciso resgatar a qualquer momento", "pontuacao": 1}},
+  {"model": "questionnaire.opcao", "pk": 14, "fields": {"pergunta": 5, "texto": "Consigo esperar alguns meses", "pontuacao": 2}},
+  {"model": "questionnaire.opcao", "pk": 15, "fields": {"pergunta": 5, "texto": "Posso deixar por anos sem resgatar", "pontuacao": 3}},
 
-  {
-    "model": "questionnaire.opcao",
-    "pk": 16,
-    "fields": {"pergunta": 6, "texto": "Até 5%", "pontuacao": 0}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 17,
-    "fields": {"pergunta": 6, "texto": "Entre 5% e 15%", "pontuacao": 5}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 18,
-    "fields": {"pergunta": 6, "texto": "Acima de 15%", "pontuacao": 10}
-  },
+  {"model": "questionnaire.opcao", "pk": 16, "fields": {"pergunta": 6, "texto": "Até 5%", "pontuacao": 1}},
+  {"model": "questionnaire.opcao", "pk": 17, "fields": {"pergunta": 6, "texto": "Entre 5% e 15%", "pontuacao": 2}},
+  {"model": "questionnaire.opcao", "pk": 18, "fields": {"pergunta": 6, "texto": "Acima de 15%", "pontuacao": 3}},
 
-  {
-    "model": "questionnaire.opcao",
-    "pk": 19,
-    "fields": {"pergunta": 7, "texto": "Evitar perdas", "pontuacao": 0}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 20,
-    "fields": {"pergunta": 7, "texto": "Equilibrar risco e retorno", "pontuacao": 5}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 21,
-    "fields": {"pergunta": 7, "texto": "Buscar maior retorno, aceitando oscilações", "pontuacao": 10}
-  },
+  {"model": "questionnaire.opcao", "pk": 19, "fields": {"pergunta": 7, "texto": "Venderia/pausaria novos aportes", "pontuacao": 1}},
+  {"model": "questionnaire.opcao", "pk": 20, "fields": {"pergunta": 7, "texto": "Manteria o plano e reavaliaria", "pontuacao": 2}},
+  {"model": "questionnaire.opcao", "pk": 21, "fields": {"pergunta": 7, "texto": "Aproveitaria para aportar mais", "pontuacao": 3}},
 
-  {
-    "model": "questionnaire.opcao",
-    "pk": 22,
-    "fields": {"pergunta": 8, "texto": "Não", "pontuacao": 0}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 23,
-    "fields": {"pergunta": 8, "texto": "Sim, mas pouco", "pontuacao": 5}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 24,
-    "fields": {"pergunta": 8, "texto": "Sim, com frequência", "pontuacao": 10}
-  },
+  {"model": "questionnaire.opcao", "pk": 22, "fields": {"pergunta": 8, "texto": "Não", "pontuacao": 1}},
+  {"model": "questionnaire.opcao", "pk": 23, "fields": {"pergunta": 8, "texto": "Sim, poucas vezes", "pontuacao": 2}},
+  {"model": "questionnaire.opcao", "pk": 24, "fields": {"pergunta": 8, "texto": "Sim, com frequência", "pontuacao": 3}},
 
-  {
-    "model": "questionnaire.opcao",
-    "pk": 25,
-    "fields": {"pergunta": 9, "texto": "Baixo (prefiro estabilidade)", "pontuacao": 0}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 26,
-    "fields": {"pergunta": 9, "texto": "Médio (aceito alguma variação)", "pontuacao": 5}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 27,
-    "fields": {"pergunta": 9, "texto": "Alto (aceito oscilações maiores)", "pontuacao": 10}
-  },
+  {"model": "questionnaire.opcao", "pk": 25, "fields": {"pergunta": 9, "texto": "Baixo (prefiro estabilidade)", "pontuacao": 1}},
+  {"model": "questionnaire.opcao", "pk": 26, "fields": {"pergunta": 9, "texto": "Médio (aceito alguma variação)", "pontuacao": 2}},
+  {"model": "questionnaire.opcao", "pk": 27, "fields": {"pergunta": 9, "texto": "Alto (aceito oscilações maiores)", "pontuacao": 3}},
 
-  {
-    "model": "questionnaire.opcao",
-    "pk": 28,
-    "fields": {"pergunta": 10, "texto": "Raramente", "pontuacao": 0}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 29,
-    "fields": {"pergunta": 10, "texto": "Algumas vezes por mês", "pontuacao": 5}
-  },
-  {
-    "model": "questionnaire.opcao",
-    "pk": 30,
-    "fields": {"pergunta": 10, "texto": "Toda semana (ou mais)", "pontuacao": 10}
-  }
+  {"model": "questionnaire.opcao", "pk": 28, "fields": {"pergunta": 10, "texto": "Em breve (0–6 meses)", "pontuacao": 1}},
+  {"model": "questionnaire.opcao", "pk": 29, "fields": {"pergunta": 10, "texto": "Talvez (6–24 meses)", "pontuacao": 2}},
+  {"model": "questionnaire.opcao", "pk": 30, "fields": {"pergunta": 10, "texto": "Só no longo prazo (2+ anos)", "pontuacao": 3}}
 ]

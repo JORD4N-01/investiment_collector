@@ -1,0 +1,94 @@
+[
+  {
+    "model": "chat.historicochat",
+    "pk": 1,
+    "fields": {
+      "usuario": 1,
+      "role": "user",
+      "conteudo": "O que é CDI?",
+      "criado_em": "2026-04-17T02:00:00Z"
+    }
+  },
+  {
+    "model": "chat.historicochat",
+    "pk": 2,
+    "fields": {
+      "usuario": 1,
+      "role": "assistant",
+      "conteudo": "CDI é uma taxa de referência do mercado interbancário, muito usada para comparar retornos de produtos de renda fixa (explicação educativa).",
+      "criado_em": "2026-04-17T02:00:05Z"
+    }
+  },
+  {
+    "model": "chat.historicochat",
+    "pk": 3,
+    "fields": {
+      "usuario": 1,
+      "role": "user",
+      "conteudo": "Então um CDB rende algo como % do CDI?",
+      "criado_em": "2026-04-17T02:00:10Z"
+    }
+  },
+
+  {
+    "model": "chat.historicochat",
+    "pk": 4,
+    "fields": {
+      "usuario": 2,
+      "role": "user",
+      "conteudo": "Qual a diferença entre CDI e IPCA?",
+      "criado_em": "2026-04-17T02:10:00Z"
+    }
+  },
+  {
+    "model": "chat.historicochat",
+    "pk": 5,
+    "fields": {
+      "usuario": 2,
+      "role": "assistant",
+      "conteudo": "CDI costuma ser uma referência para juros (renda fixa pós-fixada). IPCA é um índice de inflação. Alguns investimentos buscam render acima do IPCA (explicação educativa).",
+      "criado_em": "2026-04-17T02:10:05Z"
+    }
+  },
+  {
+    "model": "chat.historicochat",
+    "pk": 6,
+    "fields": {
+      "usuario": 2,
+      "role": "user",
+      "conteudo": "E como isso impacta o poder de compra?",
+      "criado_em": "2026-04-17T02:10:10Z"
+    }
+  },
+
+  {
+    "model": "chat.historicochat",
+    "pk": 7,
+    "fields": {
+      "usuario": 3,
+      "role": "user",
+      "conteudo": "O que é diversificação e por que ela ajuda?",
+      "criado_em": "2026-04-17T02:20:00Z"
+    }
+  },
+  {
+    "model": "chat.historicochat",
+    "pk": 8,
+    "fields": {
+      "usuario": 3,
+      "role": "assistant",
+      "conteudo": "Diversificação é distribuir o dinheiro em diferentes ativos/estratégias. Ela pode reduzir o risco de depender de um único investimento (explicação educativa).",
+      "criado_em": "2026-04-17T02:20:05Z"
+    }
+  },
+  {
+    "model": "chat.historicochat",
+    "pk": 9,
+    "fields": {
+      "usuario": 3,
+      "role": "user",
+      "conteudo": "Tem algum exemplo simples de diversificação?",
+      "criado_em": "2026-04-17T02:20:10Z"
+    }
+  }
+]

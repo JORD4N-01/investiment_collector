@@ -1,0 +1,35 @@
+[
+  {
+    "model": "questionnaire.perfilinvestidor",
+    "pk": 1,
+    "fields": {
+      "usuario": 1,
+      "tipo": "conservador",
+      "score": 20,
+      "criado_em": "2026-04-17T00:00:00Z",
+      "atualizado_em": "2026-04-17T00:00:00Z"
+    }
+  },
+  {
+    "model": "questionnaire.perfilinvestidor",
+    "pk": 2,
+    "fields": {
+      "usuario": 2,
+      "tipo": "moderado",
+      "score": 45,
+      "criado_em": "2026-04-17T00:00:00Z",
+      "atualizado_em": "2026-04-17T00:00:00Z"
+    }
+  },
+  {
+    "model": "questionnaire.perfilinvestidor",
+    "pk": 3,
+    "fields": {
+      "usuario": 3,
+      "tipo": "arrojado",
+      "score": 70,
+      "criado_em": "2026-04-17T00:00:00Z",
+      "atualizado_em": "2026-04-17T00:00:00Z"
+    }
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$Bf2MfO4V4fFX6DIFdgBOSu$msReiCaYo0dt7Z+X6aQogILRFZhwsm5Jgy2Cdzjp6mQ=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "conservador",
+      "first_name": "",
+      "last_name": "",
+      "email": "conservador@teste.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-04-17T00:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 2,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$Bf2MfO4V4fFX6DIFdgBOSu$msReiCaYo0dt7Z+X6aQogILRFZhwsm5Jgy2Cdzjp6mQ=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "moderado",
+      "first_name": "",
+      "last_name": "",
+      "email": "moderado@teste.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-04-17T00:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 3,
+    "fields": {
+      "password": "pbkdf2_sha256$1200000$Bf2MfO4V4fFX6DIFdgBOSu$msReiCaYo0dt7Z+X6aQogILRFZhwsm5Jgy2Cdzjp6mQ=",
+      "last_login": null,
+      "is_superuser": false,
+      "username": "arrojado",
+      "first_name": "",
+      "last_name": "",
+      "email": "arrojado@teste.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-04-17T00:00:00Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  }
+]

@@ -15,6 +15,7 @@ import os
 import dj_database_url
 from dotenv import load_dotenv
 from pathlib import Path
+from urllib.parse import quote_plus, unquote_plus
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -97,9 +98,44 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+
+def _sanitize_database_url(url: str) -> str:
+    """Sanitiza DATABASE_URL para evitar problemas com caracteres especiais na senha.
+
+    Estratégia: URL-encode do trecho de senha (userinfo) com `quote_plus`.
+    Se a URL não estiver no formato esperado, retorna como veio.
+    """
+    if not url or "://" not in url or "@" not in url:
+        return url
+
+    try:
+        scheme, rest = url.split("://", 1)
+        if scheme not in {"postgres", "postgresql"}:
+            return url
+
+        # Separar netloc (userinfo@host) do path (/dbname...)
+        if "/" in rest:
+            netloc, tail = rest.split("/", 1)
+            path = "/" + tail
+        else:
+            netloc, path = rest, ""
+
+        userinfo, hostinfo = netloc.rsplit("@", 1)
+        if ":" not in userinfo:
+            return url
+
+        user, password = userinfo.split(":", 1)
+        user_enc = quote_plus(unquote_plus(user), safe="")
+        pass_enc = quote_plus(unquote_plus(password), safe="")
+        return f"{scheme}://{user_enc}:{pass_enc}@{hostinfo}{path}"
+    except Exception:
+        return url
+
 DATABASES = {
     'default': dj_database_url.config(
-        default=os.getenv('DATABASE_URL', 'postgres://postgres:postgres@localhost:5432/investiment_collector'),
+        default=_sanitize_database_url(
+            os.getenv('DATABASE_URL', 'postgres://postgres:postgres@localhost:5432/investiment_collector')
+        ),
         conn_max_age=60,
     )
 }

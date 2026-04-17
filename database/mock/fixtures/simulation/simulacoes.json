@@ -1,0 +1,88 @@
+[
+  {
+    "model": "simulation.simulacaoinvestimento",
+    "pk": 1,
+    "fields": {
+      "usuario": 1,
+      "valor_inicial": "1000.00",
+      "aporte_mensal": "200.00",
+      "prazo_meses": 12,
+      "tipo_investimento": "renda_fixa",
+      "taxa_anual": "8.00",
+      "valor_final": "0.00",
+      "criado_em": "2026-04-17T01:00:00Z"
+    }
+  },
+  {
+    "model": "simulation.simulacaoinvestimento",
+    "pk": 2,
+    "fields": {
+      "usuario": 1,
+      "valor_inicial": "1500.00",
+      "aporte_mensal": "150.00",
+      "prazo_meses": 24,
+      "tipo_investimento": "fundos",
+      "taxa_anual": "10.00",
+      "valor_final": "0.00",
+      "criado_em": "2026-04-17T01:00:10Z"
+    }
+  },
+
+  {
+    "model": "simulation.simulacaoinvestimento",
+    "pk": 3,
+    "fields": {
+      "usuario": 2,
+      "valor_inicial": "2000.00",
+      "aporte_mensal": "300.00",
+      "prazo_meses": 12,
+      "tipo_investimento": "renda_fixa",
+      "taxa_anual": "9.00",
+      "valor_final": "0.00",
+      "criado_em": "2026-04-17T01:10:00Z"
+    }
+  },
+  {
+    "model": "simulation.simulacaoinvestimento",
+    "pk": 4,
+    "fields": {
+      "usuario": 2,
+      "valor_inicial": "2500.00",
+      "aporte_mensal": "350.00",
+      "prazo_meses": 36,
+      "tipo_investimento": "fundos",
+      "taxa_anual": "11.50",
+      "valor_final": "0.00",
+      "criado_em": "2026-04-17T01:10:10Z"
+    }
+  },
+
+  {
+    "model": "simulation.simulacaoinvestimento",
+    "pk": 5,
+    "fields": {
+      "usuario": 3,
+      "valor_inicial": "3000.00",
+      "aporte_mensal": "400.00",
+      "prazo_meses": 12,
+      "tipo_investimento": "renda_fixa",
+      "taxa_anual": "10.00",
+      "valor_final": "0.00",
+      "criado_em": "2026-04-17T01:20:00Z"
+    }
+  },
+  {
+    "model": "simulation.simulacaoinvestimento",
+    "pk": 6,
+    "fields": {
+      "usuario": 3,
+      "valor_inicial": "3500.00",
+      "aporte_mensal": "500.00",
+      "prazo_meses": 48,
+      "tipo_investimento": "acoes",
+      "taxa_anual": "14.00",
+      "valor_final": "0.00",
+      "criado_em": "2026-04-17T01:20:10Z"
+    }
+  }
+]

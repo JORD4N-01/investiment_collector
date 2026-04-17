@@ -63,7 +63,7 @@
     "model": "questionnaire.pergunta",
     "pk": 7,
     "fields": {
-      "texto": "O que você considera mais importante?",
+      "texto": "Se o investimento oscilar bastante por uma semana, o que você faria?",
       "categoria": "risco",
       "ordem": 7,
       "ativa": true
@@ -93,8 +93,8 @@
     "model": "questionnaire.pergunta",
     "pk": 10,
     "fields": {
-      "texto": "Com que frequência você acompanha suas finanças/investimentos?",
-      "categoria": "experiencia",
+      "texto": "Quando você pode precisar desse dinheiro novamente?",
+      "categoria": "horizonte",
       "ordem": 10,
       "ativa": true
     }
