@@ -4,7 +4,7 @@
 
 {% block content %}
   <!-- Hero -->
-  <section class="grid items-center gap-10 py-10 lg:grid-cols-2">
+  <section class="grid items-center gap-10 py-10 lg:grid-cols-2" data-reveal>
     <div>
       <p class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
         <span class="h-2 w-2 rounded-full bg-blue-600"></span>
@@ -84,7 +84,7 @@
   </section>
 
   <!-- Sobre -->
-  <section id="sobre" class="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-8">
+  <section id="sobre" class="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-8" data-reveal>
     <h2 class="text-xl font-semibold text-slate-900">Sobre o sistema</h2>
     <p class="mt-3 max-w-3xl text-slate-600">
       O objetivo é orientar decisões com base no seu perfil, trazendo recomendações e simulações simples.
@@ -108,7 +108,7 @@
   </section>
 
   <!-- Funcionalidades -->
-  <section id="funcionalidades" class="scroll-mt-24 py-12">
+  <section id="funcionalidades" class="scroll-mt-24 py-12" data-reveal>
     <div class="flex items-end justify-between gap-6">
       <div>
         <h2 class="text-xl font-semibold text-slate-900">Funcionalidades</h2>
@@ -152,8 +152,37 @@
     </div>
   </section>
 
+  <!-- Perfis de investidor -->
+  <section id="perfis" class="scroll-mt-24 py-12" data-reveal>
+    <div class="flex items-end justify-between gap-6">
+      <div>
+        <h2 class="text-xl font-semibold text-slate-900">Perfis de investidor</h2>
+        <p class="mt-2 text-slate-600">Entenda as diferenças entre conservador, moderado e arrojado.</p>
+      </div>
+      <a href="{% url 'questionnaire:form' %}" class="hidden text-sm font-semibold text-blue-700 hover:text-blue-800 sm:block">Descobrir meu perfil →</a>
+    </div>
+
+    <div class="mt-6 grid gap-4 md:grid-cols-3">
+      <div class="rounded-3xl border border-slate-200 bg-white p-6">
+        <div class="text-xs font-semibold text-blue-700">Conservador</div>
+        <div class="mt-2 text-sm font-semibold text-slate-900">Preserva capital</div>
+        <p class="mt-2 text-sm text-slate-600">Prioriza liquidez e estabilidade; aceita retornos menores em troca de menos oscilação.</p>
+      </div>
+      <div class="rounded-3xl border border-slate-200 bg-white p-6">
+        <div class="text-xs font-semibold text-blue-700">Moderado</div>
+        <div class="mt-2 text-sm font-semibold text-slate-900">Equilíbrio</div>
+        <p class="mt-2 text-sm text-slate-600">Busca retorno com disciplina, mantendo uma parcela mais estável para reduzir o impacto das oscilações.</p>
+      </div>
+      <div class="rounded-3xl border border-slate-200 bg-white p-6">
+        <div class="text-xs font-semibold text-blue-700">Arrojado</div>
+        <div class="mt-2 text-sm font-semibold text-slate-900">Maior tolerância a risco</div>
+        <p class="mt-2 text-sm text-slate-600">Tolera variações no curto prazo em troca de maior potencial de retorno no longo prazo.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- Como funciona -->
-  <section id="como-funciona" class="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-8">
+  <section id="como-funciona" class="scroll-mt-24 rounded-3xl border border-slate-200 bg-white p-8" data-reveal>
     <h2 class="text-xl font-semibold text-slate-900">Como funciona</h2>
     <div class="mt-6 grid gap-4 md:grid-cols-3">
       <div class="rounded-2xl border border-slate-200 p-6">
@@ -175,7 +204,7 @@
   </section>
 
   <!-- CTA final -->
-  <section class="mt-12 rounded-3xl bg-blue-600 px-8 py-10 text-white">
+  <section class="mt-12 rounded-3xl bg-blue-600 px-8 py-10 text-white" data-reveal>
     <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
       <div>
         <h2 class="text-2xl font-semibold">Pronto para descobrir seu perfil?</h2>
@@ -183,9 +212,14 @@
           Leva menos de 2 minutos. Depois você pode explorar o dashboard e a simulação.
         </p>
       </div>
-      <a href="{% url 'questionnaire:form' %}" class="rounded-xl bg-white px-6 py-3 text-sm font-semibold text-blue-700 hover:bg-slate-50">
-        Começar agora
-      </a>
+      <div class="flex w-full flex-col gap-2 md:w-auto md:flex-row">
+        <a href="{% url 'questionnaire:form' %}" class="rounded-xl bg-white px-6 py-3 text-center text-sm font-semibold text-blue-700 hover:bg-slate-50">
+          Começar agora
+        </a>
+        <a href="{% url 'users:login' %}" class="rounded-xl border border-white/40 bg-white/10 px-6 py-3 text-center text-sm font-semibold text-white hover:bg-white/20">
+          Entrar com Google
+        </a>
+      </div>
     </div>
   </section>
 {% endblock %}

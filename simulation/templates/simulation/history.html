@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Histórico · Sistema Inteligente de Recomendação de Investimentos{% endblock %}
+
+{% block content %}
+  <section class="mx-auto max-w-6xl">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold text-slate-900">Histórico</h1>
+        <p class="mt-2 text-sm text-slate-600">Suas simulações salvas (mock).</p>
+      </div>
+
+      <div class="flex flex-col gap-2 sm:flex-row">
+        <a
+          href="{% url 'simulation:index' %}"
+          class="rounded-xl bg-blue-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-blue-700"
+        >
+          Nova simulação
+        </a>
+      </div>
+    </div>
+
+    {% if saved %}
+      <div class="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+        Simulação salva com sucesso.
+      </div>
+    {% endif %}
+
+    <div class="mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white">
+      <div class="divide-y divide-slate-200">
+        {% for item in simulations %}
+          <div class="p-6">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <div class="text-sm font-semibold text-slate-900">{{ item.tipo_label }}</div>
+                <div class="mt-1 text-xs text-slate-500">
+                  {{ item.obj.criado_em|date:"d/m/Y H:i" }} · {{ item.obj.prazo_meses }} meses · {{ item.obj.taxa_anual|floatformat:2 }}% a.a.
+                </div>
+
+                <div class="mt-4 grid gap-2 text-sm text-slate-700 sm:grid-cols-3">
+                  <div><span class="text-slate-500">Inicial:</span> R$ {{ item.obj.valor_inicial|floatformat:2 }}</div>
+                  <div><span class="text-slate-500">Aporte:</span> R$ {{ item.obj.aporte_mensal|floatformat:2 }}</div>
+                  <div>
+                    <span class="text-slate-500">Final:</span>
+                    <span class="font-semibold text-slate-900">R$ {{ item.valor_final_calc|floatformat:2 }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <a
+                class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-center text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                href="{% url 'simulation:index' %}?valor_inicial={{ item.obj.valor_inicial }}&aporte_mensal={{ item.obj.aporte_mensal }}&prazo_meses={{ item.obj.prazo_meses }}&tipo_investimento={{ item.obj.tipo_investimento }}"
+              >
+                Re-simular
+              </a>
+            </div>
+
+            <div class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <div class="grid gap-2 text-sm text-slate-700 sm:grid-cols-3">
+                <div><span class="text-slate-500">Total investido:</span> R$ {{ item.valor_contrib|floatformat:2 }}</div>
+                <div><span class="text-slate-500">Juros (mock):</span> R$ {{ item.valor_juros|floatformat:2 }}</div>
+                <div class="text-xs text-slate-500 sm:text-right">Simulação educativa.</div>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="p-6 text-sm text-slate-600">Você ainda não tem simulações salvas.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

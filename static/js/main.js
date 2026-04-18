@@ -124,6 +124,15 @@
       toggleBtn.addEventListener('click', function () {
         const collapsed = body.classList.toggle('hidden');
         toggleBtn.textContent = collapsed ? 'Expandir' : 'Colapsar';
+
+        const container = root.closest('[data-assistant-sidebar]') || root.parentElement;
+        if (collapsed) {
+          root.style.height = 'auto';
+          if (container) container.style.height = 'auto';
+        } else {
+          root.style.height = '';
+          if (container) container.style.height = '';
+        }
       });
     }
 
@@ -150,7 +159,45 @@
     });
   }
 
+  function initScrollReveal() {
+    const items = Array.from(document.querySelectorAll('[data-reveal]'));
+    if (!items.length) return;
+    if (typeof IntersectionObserver === 'undefined') return;
+
+    try {
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) return;
+    } catch {
+      // ignore
+    }
+
+    items.forEach(function (el) {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(8px)';
+      el.style.transition = 'opacity 650ms ease, transform 650ms ease';
+      el.style.willChange = 'opacity, transform';
+    });
+
+    const observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+          observer.unobserve(el);
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    items.forEach(function (el) {
+      observer.observe(el);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-chat-root]').forEach(wireChat);
+    initScrollReveal();
   });
 })();
