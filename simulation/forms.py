@@ -24,3 +24,20 @@ class SimulationForm(forms.Form):
 		if value < 0:
 			raise forms.ValidationError('O valor não pode ser negativo.')
 		return value
+
+
+class SimulationSaveForm(forms.Form):
+	valor_inicial = forms.DecimalField(min_value=0, decimal_places=2, max_digits=12, required=True)
+	aporte_mensal = forms.DecimalField(min_value=0, decimal_places=2, max_digits=12, required=True)
+	prazo_meses = forms.IntegerField(min_value=1, max_value=600, required=True)
+	tipo_investimento = forms.ChoiceField(
+		choices=[
+			('renda_fixa', 'Renda fixa'),
+			('acoes', 'Renda variável'),
+			('fundos', 'Misto'),
+		],
+		required=True,
+	)
+	# Ex.: 8.50 significa 8,50% ao ano
+	taxa_anual = forms.DecimalField(min_value=0, max_value=100, decimal_places=2, max_digits=5, required=True)
+	valor_final = forms.DecimalField(min_value=0, decimal_places=2, max_digits=12, required=True)

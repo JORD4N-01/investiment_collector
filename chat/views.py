@@ -14,5 +14,8 @@ def chat_view(request):
 	return render(
 		request,
 		'chat/index.html',
-		{'messages': get_sidebar_messages(user=request.user, profile_label=profile_label)},
+		{
+			'messages': get_sidebar_messages(user=request.user, profile_label=profile_label),
+			'profile_label': profile_label,
+		},
 	)

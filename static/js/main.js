@@ -18,26 +18,114 @@
     return wrapper;
   }
 
-  function getHardcodedReply(userText) {
+  function safeLoadSelectedFund() {
+    try {
+      const raw = localStorage.getItem('selectedFund');
+      if (!raw) return null;
+      const fund = JSON.parse(raw);
+      if (!fund || !fund.cnpj) return null;
+      return fund;
+    } catch {
+      return null;
+    }
+  }
+
+  function getContext(root) {
+    const profileLabel = root.getAttribute('data-profile-label') || 'Moderado';
+    const fund = safeLoadSelectedFund();
+    return { profileLabel, fund };
+  }
+
+  function getHardcodedReply(userText, ctx) {
     const text = (userText || '').toLowerCase();
+    const profileLabel = (ctx && ctx.profileLabel) || 'Moderado';
+    const fund = ctx && ctx.fund;
+    const fundLine = fund
+      ? ` Considerando o fundo selecionado (${fund.nome || fund.cnpj} · ${fund.classe}/${fund.subclasse}), eu posso explicar risco, prazo e composição.`
+      : '';
+
+    if (text.includes('cdi')) {
+      return (
+        `CDI é uma taxa de referência muito usada em renda fixa (explicação educativa). ` +
+        `Para o perfil ${profileLabel}, é comum começar entendendo CDI, liquidez e risco.` +
+        fundLine
+      );
+    }
+
+    if (text.includes('ipca') || text.includes('inflação') || text.includes('inflacao')) {
+      return (
+        `IPCA é um índice de inflação. Alguns investimentos buscam render acima do IPCA (explicação educativa). ` +
+        `No perfil ${profileLabel}, o ponto central é alinhar inflação, prazo e tolerância a oscilações.` +
+        fundLine
+      );
+    }
 
     if (text.includes('seguro') || text.includes('segurança') || text.includes('risco')) {
-      return 'Para mais segurança, priorize reserva e diversificação (ex.: renda fixa) e defina um prazo.';
+      return (
+        `Para mais segurança, priorize reserva, diversificação e prazo compatível (ex.: renda fixa). ` +
+        `Isso costuma combinar com o perfil ${profileLabel}.` +
+        fundLine
+      );
     }
     if (text.includes('prazo') || text.includes('tempo')) {
-      return 'Prazo curto tende a pedir mais conservadorismo; prazo longo permite maior oscilação com disciplina.';
+      return (
+        `Prazo curto tende a pedir mais conservadorismo; prazo longo permite maior oscilação com disciplina. ` +
+        `Para o perfil ${profileLabel}, ajuste aportes e horizonte antes de escolher produtos.` +
+        fundLine
+      );
     }
     if (text.includes('simul') || text.includes('simulação')) {
-      return 'Você pode testar a simulação fictícia na tela de Simulação para comparar cenários.';
+      return (
+        `Você pode testar a simulação educativa no simulador para comparar cenários. ` +
+        `Depois, veja o histórico para revisar parâmetros.` +
+        fundLine
+      );
+    }
+    if (text.includes('carteira') || text.includes('composição') || text.includes('composicao')) {
+      return (
+        `A composição mostra em que o fundo investe (ex.: títulos públicos, crédito privado, caixa). ` +
+        `No dashboard você vê isso em percentuais (mock).` +
+        fundLine
+      );
     }
 
-    return 'Entendi. No MVP eu respondo com mensagens fixas, mas já dá para validar o fluxo e a interface.';
+    return (
+      `Entendi. No MVP eu respondo com mensagens fixas para validar a interface. ` +
+      `Seu perfil atual é ${profileLabel}.` +
+      fundLine
+    );
   }
 
   function wireChat(root) {
+    if (!root || !root.matches || !root.matches('[data-chat-root]')) return;
+
     const form = root.querySelector('[data-chat-form]');
     const messages = root.querySelector('[data-chat-messages]');
+    const typing = root.querySelector('[data-chat-typing]');
+    const toggleBtn = root.querySelector('[data-chat-toggle]');
+    const body = root.querySelector('[data-chat-body]');
+    const fundLabel = root.querySelector('[data-chat-fund]');
+
     if (!form || !messages) return;
+
+    function setFundLabel() {
+      if (!fundLabel) return;
+      const fund = safeLoadSelectedFund();
+      fundLabel.textContent = fund ? fund.nome || fund.cnpj : '—';
+    }
+
+    setFundLabel();
+
+    document.addEventListener('fund:selected', function () {
+      setFundLabel();
+    });
+
+    if (toggleBtn && body) {
+      toggleBtn.addEventListener('click', function () {
+        const collapsed = body.classList.toggle('hidden');
+        toggleBtn.textContent = collapsed ? 'Expandir' : 'Colapsar';
+      });
+    }
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -49,14 +137,20 @@
       messages.appendChild(createBubble('user', value));
       input.value = '';
 
-      const reply = getHardcodedReply(value);
-      messages.appendChild(createBubble('assistant', reply));
+      if (typing) typing.classList.remove('hidden');
 
-      messages.scrollTop = messages.scrollHeight;
+      const ctx = getContext(root);
+      const reply = getHardcodedReply(value, ctx);
+
+      window.setTimeout(function () {
+        if (typing) typing.classList.add('hidden');
+        messages.appendChild(createBubble('assistant', reply));
+        messages.scrollTop = messages.scrollHeight;
+      }, 650);
     });
   }
 
   document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('aside').forEach(wireChat);
+    document.querySelectorAll('[data-chat-root]').forEach(wireChat);
   });
 })();
