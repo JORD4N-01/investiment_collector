@@ -3,6 +3,16 @@
 from django.db import migrations
 
 
+def migrate_tipo_agressivo_to_arrojado(apps, schema_editor):
+    PerfilInvestidor = apps.get_model('questionnaire', 'PerfilInvestidor')
+    PerfilInvestidor.objects.filter(tipo='agressivo').update(tipo='arrojado')
+
+
+def migrate_tipo_arrojado_to_agressivo(apps, schema_editor):
+    PerfilInvestidor = apps.get_model('questionnaire', 'PerfilInvestidor')
+    PerfilInvestidor.objects.filter(tipo='arrojado').update(tipo='agressivo')
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -10,4 +20,8 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        migrations.RunPython(
+            migrate_tipo_agressivo_to_arrojado,
+            migrate_tipo_arrojado_to_agressivo,
+        ),
     ]
