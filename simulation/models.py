@@ -6,6 +6,7 @@ from django.db import models
 
 class SimulacaoInvestimento(models.Model):
 	usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+	fundo = models.ForeignKey('fundos.Fundo', null=True, blank=True, on_delete=models.SET_NULL)
 	valor_inicial = models.DecimalField(max_digits=12, decimal_places=2)
 	aporte_mensal = models.DecimalField(max_digits=12, decimal_places=2, default=0)
 	prazo_meses = models.PositiveIntegerField()

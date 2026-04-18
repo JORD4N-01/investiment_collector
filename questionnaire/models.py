@@ -31,6 +31,7 @@ class Pergunta(models.Model):
 	categoria = models.CharField(max_length=32, choices=Categoria.choices)
 	ordem = models.PositiveSmallIntegerField()
 	ativa = models.BooleanField(default=True)
+	peso = models.FloatField(default=1.0)
 
 	class Meta:
 		ordering = ['ordem', 'id']
@@ -55,6 +56,9 @@ class RespostaQuestionario(models.Model):
 	respondido_em = models.DateTimeField(auto_now_add=True)
 
 	class Meta:
+		indexes = [
+			models.Index(fields=['usuario']),
+		]
 		constraints = [
 			models.UniqueConstraint(fields=['usuario', 'pergunta'], name='uq_resposta_usuario_pergunta'),
 		]

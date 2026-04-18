@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     # Local apps
     'core',
     'users',
+    'fundos',
     'questionnaire',
     'dashboard',
     'chat',
