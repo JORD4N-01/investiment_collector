@@ -1,4 +1,5 @@
-{% with profile_label=investor_profile|default:profile_label|default:'Moderado' %}
+{% firstof investor_profile profile_label "Moderado" as profile_label %}
+{% with profile_label=profile_label %}
   <aside
     class="flex h-full flex-col rounded-3xl border border-slate-200 bg-white"
     data-chat-root
