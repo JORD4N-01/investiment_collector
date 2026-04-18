@@ -5,6 +5,12 @@ Documento interno para alinhar o formato dos endpoints JSON entre backend e fron
 - Este contrato deve ser atualizado **sempre que um endpoint mudar**.
 - Objetivo: permitir desenvolvimento paralelo (inclusive com mocks no frontend).
 
+## Status (importante)
+
+- O MVP atual está centrado em **views server-rendered** (Django templates) e **mocks/fixtures**.
+- Os endpoints abaixo são o **contrato alvo** para uma fase futura (integração via API). Eles podem não existir ainda no código.
+- Enquanto a API não é implementada, o dashboard/simulador usam dados mockados no frontend (ex.: `static/js/mock-data.js`) e fixtures carregadas no banco via `seed_mock_data`.
+
 ## Convenções
 
 ### Base URL

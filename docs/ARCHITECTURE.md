@@ -8,11 +8,11 @@ Este projeto segue um padrão modular por **apps** (bounded contexts) + uma sepa
 Cada domínio do sistema fica em um app separado:
 
 - `core`: páginas gerais (landing)
-- `users`: autenticação (placeholder no MVP)
-- `questionnaire`: questionário e cálculo de perfil (regra fictícia)
-- `dashboard`: painel e composição do contexto
-- `chat`: chat simulado (UI + mensagens hardcoded)
-- `simulation`: simulador com valores fictícios
+- `users`: autenticação mínima (login/cadastro) para rodar o MVP e usar usuários seedados
+- `questionnaire`: questionário e cálculo/persistência do perfil
+- `dashboard`: painel (cards/gráficos) + seleção de fundos mock + sidebar do chat
+- `chat`: UI do assistente (mensagens seedadas + resposta simulada no frontend)
+- `simulation`: simulador educativo + histórico de simulações
 
 ### 2) Views finas (Thin Views)
 As `views.py` fazem apenas:
@@ -30,12 +30,16 @@ Exemplos:
 - `questionnaire/services.py`: cálculo do perfil (mock)
 - `simulation/services.py`: cálculo da simulação (mock)
 
+Observação: neste MVP, parte das interações de UI (wizard do questionário, gráficos do dashboard e simulador) é feita em **JavaScript** no `static/js/`.
+
 ### 4) Selectors (Leitura / montagem de contexto)
 Arquivos `selectors.py` centralizam “queries”/dados de leitura e composição de contexto.
 
 Exemplos:
 - `chat/selectors.py`: mensagens iniciais do chat
 - `dashboard/selectors.py`: monta o contexto do dashboard
+
+Esses selectors são usados para montar contexto de templates e evitar lógica de consulta espalhada em `views.py`.
 
 ### 5) Forms (Validação / normalização)
 Arquivos `forms.py` encapsulam validação e normalização de inputs.
@@ -52,7 +56,10 @@ Exemplos:
 
 ## Observação
 
-As regras de perfil e a forma de simulação podem começar simplificadas, mas a base de dados do sistema pode ser real.
+As regras de perfil e a forma de simulação começam simplificadas, mas:
+- o banco já tem modelos para questionário/simulações/chat
+- fixtures/seed garantem um estado repetível para testes manuais
+- o projeto pode evoluir para dados reais da CVM sem reescrever o fluxo
 
 ## Integração com Dados Abertos da CVM
 

@@ -18,10 +18,14 @@ Importante: **não é recomendação financeira**.
 - **2026-04-15**: Documentação automática de API habilitada via **DRF + drf-spectacular** (Swagger/OpenAPI).
 - **2026-04-17**: Fixtures (mock data) padronizadas e centralizadas em `database/mock/fixtures/` com seed unificado (`seed_mock_data`) e 3 usuários de teste (conservador/moderado/arrojado).
 - **2026-04-17**: Driver PostgreSQL ajustado para `psycopg` (v3) e sanitização de `DATABASE_URL` (URL-encoding da senha) para evitar erros de encoding.
+- **2026-04-18**: Implementado fluxo de telas do MVP (login/cadastro → questionário wizard → resultado → dashboard → simulador/histórico) com templates + JS.
+- **2026-04-18**: Dashboard e simulador usam **Chart.js via CDN** e dados mockados (CVM-like) no frontend, além de contexto seedado no banco.
+- **2026-04-18**: Para rodar localmente sem Postgres, suportado `DATABASE_URL=sqlite:///db.sqlite3` (via `.env`).
+- **2026-04-18**: Corrigido erro 500 no dashboard causado por fallback de variável em include de template e ajustado `STATIC_URL` para servir estáticos no dev server.
 
 ## Apps (Django)
 - `core`: páginas gerais/landing
-- `users`: autenticação (placeholder)
+- `users`: autenticação mínima (login/cadastro)
 - `questionnaire`: questionário e cálculo de perfil
 - `dashboard`: painel principal (inclui sidebar do chat)
 - `chat`: UI do chat (simulado)
@@ -79,7 +83,7 @@ Arquivos úteis:
 Atual:
 - `SECRET_KEY`
 - `DEBUG`
-- `DATABASE_URL` (PostgreSQL)
+- `DATABASE_URL` (PostgreSQL ou SQLite para dev)
 - `ALLOWED_HOSTS`
 
 Futuro (quando autenticação social entrar):

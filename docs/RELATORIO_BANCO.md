@@ -1,6 +1,6 @@
 # Relatório — Banco de dados (estado atual e mudanças)
 
-Data: 2026-04-17
+Data: 2026-04-18
 
 Este arquivo descreve tudo o que foi feito/levantado **relacionado ao banco de dados** neste repositório (modelagem, tabelas esperadas, fixtures/mock data e seed).
 
@@ -71,7 +71,13 @@ O arquivo legado `perguntas_opcoes.json` foi removido e não deve ser usado.
 
 ## 3.1) Páginas (templates) adicionadas
 
-Nenhuma página/template foi adicionada ou alterada como parte deste trabalho. As mudanças foram focadas apenas em **dados mock (fixtures)** e no **comando de seed**.
+O trabalho de banco/fixtures foi feito para sustentar um MVP com telas.
+
+Além das fixtures/seed, o repositório também passou a incluir/alterar páginas e assets (fora do escopo estrito do banco), como:
+- templates do fluxo (`/login`, `/registro`, `/questionario`, `/resultado`, `/dashboard`, `/simulador`, `/historico`)
+- scripts em `static/js/` para wizard do questionário, gráficos (Chart.js) e simulador
+
+Observação: as fixtures e o seed continuam sendo a base para dados repetíveis nesses fluxos.
 
 ## 4) Seed (comando de carga de mock data)
 

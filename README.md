@@ -33,15 +33,16 @@ Este projeto vai utilizar **Dados Abertos da Comissão de Valores Mobiliários (
 - Backend: **Django (Python)**
 - Frontend: **Django Templates + HTML + CSS + JavaScript**
 - Estilo: **Tailwind via CDN** (fase inicial)
-- Dados: **CVM (Dados Abertos)**
+- Gráficos (MVP): **Chart.js via CDN**
+- Dados: **CVM (Dados Abertos)** (no MVP inicial: mocks CVM-like)
 
 ---
 
 ## 🧱 Apps e responsabilidades
 
 - `core`: landing page e páginas gerais
-- `users`: autenticação (placeholder por enquanto)
-- `questionnaire`: questionário para calcular perfil (regra fictícia no MVP)
+- `users`: autenticação mínima (login/cadastro) para usar usuários seedados
+- `questionnaire`: questionário para calcular e persistir perfil
 - `dashboard`: painel principal (cards + placeholders de gráficos + sidebar do chat)
 - `chat`: interface do chat com IA (simulado)
 - `simulation`: simulador (valores fictícios)
@@ -59,22 +60,30 @@ Detalhes em: `ARCHITECTURE.md`.
 ## 🗺️ Rotas (MVP)
 
 - `/` → Landing page
-- `/auth/login/` → Login (placeholder)
+- `/login/` → Login
+- `/registro/` → Cadastro
+- `/auth/erro/` → Erro de autenticação (tela amigável)
 - `/questionario/` → Questionário
+- `/resultado/` → Resultado do perfil
 - `/dashboard/` → Dashboard
 - `/chat/` → Chat (tela dedicada)
-- `/simulacao/` → Simulação
+- `/simulador/` → Simulador
+- `/historico/` → Histórico de simulações
+
+Docs (OpenAPI/Swagger):
+- `/api/docs/`
+- `/api/schema/`
 
 ---
 
 ## 🔁 Fluxo do MVP
 
-1. Acesse o **Questionário** em `/questionario/`.
-2. Envie o formulário para calcular um perfil (ex.: Conservador/Moderado/Arrojado).
-3. O perfil é salvo em **session** e exibido no **Dashboard** em `/dashboard/`.
-4. O dashboard usa uma base de fundos (inicialmente **mock**, depois CVM) para compor listagens e contexto.
-5. Os gráficos e a simulação educativa usam séries históricas (inicialmente **mock**, depois **INF_DIARIO_FI**).
-6. O chat pode funcionar com mensagens fixas + resposta simulada (JS) no MVP, evoluindo para respostas baseadas nos dados.
+1. Faça login em `/login/` (ou crie conta em `/registro/`).
+2. Responda o **Questionário** em `/questionario/`.
+3. Veja o **Resultado** em `/resultado/`.
+4. Acesse o **Dashboard** em `/dashboard/` (gráficos + seleção de fundos mock + assistente).
+5. Use o **Simulador** em `/simulador/` e salve simulações.
+6. Veja o **Histórico** em `/historico/` e re-simule com os mesmos parâmetros.
 
 ---
 
@@ -96,6 +105,17 @@ python -m venv .venv
 ```powershell
 pip install -r requirements.txt
 ```
+
+### 2.1) Configurar `.env`
+
+Copie `.env.example` para `.env` e escolha um banco:
+
+- **SQLite (mais rápido para rodar agora):**
+	- `DATABASE_URL=sqlite:///db.sqlite3`
+- **PostgreSQL (padrão do projeto):**
+	- `DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/investiment_collector`
+
+Obs.: para Postgres, garanta que o serviço está rodando e que usuário/senha estão corretos.
 
 ### 3) Aplicar migrações
 
@@ -133,7 +153,10 @@ Para parar o servidor no Windows: **CTRL+BREAK**.
 Nesta fase, o Tailwind é carregado via CDN no template base (`templates/base.html`).
 
 - CSS global mínimo: `static/css/styles.css`
-- JS do chat simulado: `static/js/main.js`
+- JS global (chat + scroll reveal): `static/js/main.js`
+- Dashboard: `static/js/dashboard.js` + `static/js/mock-data.js`
+- Questionário: `static/js/questionnaire.js`
+- Simulador: `static/js/simulation.js`
 
 ---
 
@@ -150,8 +173,7 @@ Nesta fase, o Tailwind é carregado via CDN no template base (`templates/base.ht
 
 ## 🚧 Próximos passos sugeridos (sem sair do escopo)
 
-- Persistir o perfil do investidor em um modelo (ex.: `InvestorProfile`) ao invés de `session`.
-- Criar autenticação real (Django auth) e associar perfil ao usuário.
+- Implementar endpoints JSON do contrato em `docs/contrato.md` (quando for integrar frontend via API).
 - Trocar placeholders de gráficos por uma lib simples (ex.: Chart.js) alimentada pelo **INF_DIARIO_FI**.
 - Incluir classificação por **classe/subclasse de cotas** na listagem e no dashboard.
 - Usar **CARTEIRA_FI** para explicar composição, diversificação e risco de forma educativa.

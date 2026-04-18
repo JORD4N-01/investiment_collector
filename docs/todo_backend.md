@@ -26,7 +26,7 @@
   - [x] Banco de dados (PostgreSQL para dev e produção)
   - [x] Leitura de `DATABASE_URL` do `.env` (ou variáveis de ambiente)
   - [x] `LANGUAGE_CODE = 'pt-br'` e `TIME_ZONE` (atual: `America/Sao_Paulo`)
-- [ ] Criar arquivo `.env` com variáveis sensíveis
+- [x] Criar arquivo `.env` com variáveis sensíveis
 - [x] Instalar e configurar `python-dotenv`
 - [x] Adicionar `.env` ao `.gitignore` (e ignorar/remover `db.sqlite3` se existir no repositório)
 - [ ] Subir PostgreSQL local (Docker ou serviço local) para desenvolvimento
@@ -48,7 +48,7 @@
   ```
 
 ### Contrato (alinhamento com frontend)
-- [ ] Criar/atualizar `contrato.md` (request/response em JSON) para permitir trabalho paralelo
+- [x] Criar/atualizar `contrato.md` (request/response em JSON) para permitir trabalho paralelo
 
 ### Variáveis de ambiente (mínimo)
 - [ ] Definir `DATABASE_URL` (dev)
@@ -127,12 +127,13 @@
   - [ ] Configurar `SOCIALACCOUNT_PROVIDERS` no `settings.py`
   - [ ] Configurar URLs do allauth
 - [ ] Alternativa: autenticação padrão Django (e-mail + senha) como fallback
-- [ ] View de login (`/login`)
-- [ ] View de cadastro (`/registro`)
+- [x] Alternativa: autenticação padrão Django (e-mail + senha) como fallback
+- [x] View de login (`/login/`)
+- [x] View de cadastro (`/registro/`)
 - [ ] View de logout
-- [ ] Redirecionar para `/questionario` após primeiro login
-- [ ] Redirecionar para `/dashboard` nos logins seguintes (se já tiver perfil)
-- [ ] Decorator `@login_required` configurado como padrão nas views protegidas
+- [x] Redirecionar para `/questionario/` após primeiro login
+- [x] Redirecionar para `/dashboard/` nos logins seguintes (se já tiver perfil)
+- [x] Decorator `@login_required` configurado como padrão nas views protegidas
 
 ### Dados do Questionário
 - [ ] Definir as 10 perguntas do questionário com opções e pontuações
@@ -237,15 +238,15 @@ Todos os endpoints retornam JSON e requerem autenticação.
 - [ ] Validar CSRF nos endpoints (ou usar `@csrf_exempt` com JWT)
 
 ### Views e Templates
-- [ ] View da landing page (`/`) — serve `index.html`
-- [ ] View do login (`/login`)
-- [ ] View do cadastro (`/registro`)
-- [ ] View do questionário (`/questionario`) — requer login
-- [ ] View do resultado (`/resultado`) — requer login + perfil
-- [ ] View do dashboard (`/dashboard`) — requer login + perfil
-- [ ] View do simulador (`/simulador`) — requer login
-- [ ] View do histórico (`/historico`) — requer login
-- [ ] Configurar `urls.py` com todas as rotas
+- [x] View da landing page (`/`) — serve home
+- [x] View do login (`/login/`)
+- [x] View do cadastro (`/registro/`)
+- [x] View do questionário (`/questionario/`) — requer login
+- [x] View do resultado (`/resultado/`) — requer login
+- [x] View do dashboard (`/dashboard/`) — requer login
+- [x] View do simulador (`/simulador/`) — requer login
+- [x] View do histórico (`/historico/`) — requer login
+- [x] Configurar `urls.py` com todas as rotas
 
 ### Segurança
 - [ ] Garantir que todas as views protegidas exigem login

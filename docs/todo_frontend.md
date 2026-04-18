@@ -21,95 +21,95 @@
 - [x] Criar `base.html` com layout base (navbar, footer, bloco de conteúdo)
 - [x] CSS global mínimo (`static/css/styles.css`) e JS (`static/js/main.js`)
 - [ ] Importar fontes e definir paleta de cores no CSS global
-- [ ] Configurar Chart.js via CDN
-- [ ] Criar `mock-data.js` como **fonte principal inicial** (CVM-like) para desenvolvimento
+- [x] Configurar Chart.js via CDN (dashboard e simulador)
+- [x] Criar `mock-data.js` como **fonte principal inicial** (CVM-like) para desenvolvimento
 
 ### Landing Page
 - [x] Estrutura e hero section
-- [ ] Seção "Como funciona" (passos numerados)
-- [ ] Seção "Funcionalidades" (cards)
-- [ ] Seção "Perfis de investidor" (conservador, moderado, arrojado)
-- [ ] Seção CTA final com botão de login Google
-- [ ] Footer
-- [ ] Responsividade mobile
-- [ ] Animações de scroll reveal
+- [x] Seção "Como funciona" (passos numerados)
+- [x] Seção "Funcionalidades" (cards)
+- [x] Seção "Perfis de investidor" (conservador, moderado, arrojado)
+- [x] Seção CTA final com botão de login Google (layout)
+- [x] Footer
+- [~] Responsividade mobile
+- [x] Animações de scroll reveal
 
 ### Autenticação
-- [ ] Tela de login (`/login`)
-  - [ ] Botão "Entrar com Google" (layout)
-  - [ ] Formulário alternativo (e-mail + senha)
-  - [ ] Link para cadastro
-- [ ] Tela de cadastro (`/registro`)
-  - [ ] Formulário (nome, e-mail, senha)
-  - [ ] Validação visual de campos
-- [ ] Tela de erro de autenticação (mensagem amigável)
-- [ ] Responsividade mobile
+- [x] Tela de login (`/login`)
+  - [x] Botão "Entrar com Google" (layout)
+  - [x] Formulário alternativo (e-mail + senha)
+  - [x] Link para cadastro
+- [x] Tela de cadastro (`/registro`)
+  - [x] Formulário (nome, e-mail, senha)
+  - [x] Validação visual de campos
+- [x] Tela de erro de autenticação (mensagem amigável)
+- [~] Responsividade mobile
 
 ### Questionário
-- [ ] Tela do questionário (`/questionario`)
-  - [ ] Layout de uma pergunta por vez (stepper/wizard)
-  - [ ] Barra de progresso visual
-  - [ ] Opções de resposta clicáveis (não inputs padrão)
-  - [ ] Botões "Anterior" e "Próxima"
-  - [ ] Animação de transição entre perguntas
-  - [ ] Tela de carregamento após submissão ("Analisando seu perfil...")
-- [ ] Responsividade mobile
+- [x] Tela do questionário (`/questionario`)
+  - [x] Layout de uma pergunta por vez (stepper/wizard)
+  - [x] Barra de progresso visual
+  - [x] Opções de resposta clicáveis (não inputs padrão)
+  - [x] Botões "Anterior" e "Próxima"
+  - [x] Animação de transição entre perguntas
+  - [x] Tela de carregamento após submissão ("Analisando seu perfil...")
+- [~] Responsividade mobile
 
 ---
 
 ## 📊 SEMANA 2 — Dashboard, Gráficos e Simulador (21–28 abr)
 
 ### Resultado do Perfil
-- [ ] Tela de resultado (`/resultado`)
-  - [ ] Card de perfil com nome, descrição e ícone (conservador/moderado/arrojado)
-  - [ ] Score visual (barra ou gauge)
-  - [ ] Lista de investimentos compatíveis com o perfil
-  - [ ] Botão "Ver meu dashboard"
-  - [ ] Botão "Refazer questionário"
+- [x] Tela de resultado (`/resultado`)
+  - [x] Card de perfil com nome, descrição e ícone (conservador/moderado/arrojado)
+  - [x] Score visual (barra)
+  - [x] Lista de investimentos compatíveis com o perfil
+  - [x] Botão "Ver meu dashboard"
+  - [x] Botão "Refazer questionário"
 
 ### Dashboard
-- [ ] Layout principal do dashboard (`/dashboard`)
-  - [ ] Navbar lateral ou superior com navegação interna
-  - [ ] Header com nome do usuário e perfil atual
-  - [ ] Área de conteúdo principal (gráficos)
-  - [ ] Sidebar direita (assistente IA)
-- [ ] Gráficos por perfil com dados **mockados** (CVM-like):
-  - [ ] Gráfico de alocação recomendada (pizza/donut — Chart.js)
-  - [ ] Gráfico de evolução patrimonial (linha — Chart.js)
-  - [ ] Gráfico comparativo risco x retorno (barra — Chart.js)
-- [ ] Listagem/seleção de fundos (mock) com filtros por **classe/subclasse**
-- [ ] Exibir composição do fundo (mock inspirado em CARTEIRA_FI) em formato resumido (percentuais principais)
-- [ ] Cards de resumo (rentabilidade estimada, risco, prazo recomendado)
+- [x] Layout principal do dashboard (`/dashboard`)
+  - [x] Navbar superior com navegação
+  - [x] Header com nome do usuário e perfil atual
+  - [x] Área de conteúdo principal (gráficos)
+  - [x] Sidebar direita (assistente IA)
+- [x] Gráficos por perfil com dados **mockados** (CVM-like):
+  - [x] Gráfico de alocação recomendada (donut — Chart.js)
+  - [x] Gráfico de evolução patrimonial (linha — Chart.js)
+  - [x] Gráfico comparativo risco x retorno (barra — Chart.js)
+- [x] Listagem/seleção de fundos (mock) com filtros por **classe/subclasse**
+- [x] Exibir composição do fundo (mock inspirado em CARTEIRA_FI) em formato resumido (percentuais principais)
+- [x] Cards de resumo (rentabilidade estimada, risco, prazo recomendado)
 - [ ] Filtros de visualização (ex: curto/médio/longo prazo)
-- [ ] Responsividade mobile (sidebar colapsável)
+- [~] Responsividade mobile (sidebar colapsável)
 
 ### Sidebar do Assistente IA
-- [ ] Layout da sidebar direita
-  - [ ] Avatar e nome do assistente
-  - [ ] Área de mensagens (scroll)
-  - [ ] Campo de input de texto
-  - [ ] Botão de envio
-  - [ ] Mensagem de boas-vindas contextualizada ao perfil
-- [ ] Estilo de bolhas de mensagem (usuário vs assistente)
-- [ ] Indicador de "digitando..." (loading)
-- [ ] Botão para colapsar/expandir sidebar
-- [ ] Resposta do assistente **simulada no frontend** (sem endpoint)
-  - [ ] Usar contexto do fundo selecionado (cnpj/classe/subclasse) para personalizar a resposta
+- [x] Layout da sidebar direita
+  - [x] Avatar e nome do assistente
+  - [x] Área de mensagens (scroll)
+  - [x] Campo de input de texto
+  - [x] Botão de envio
+  - [x] Mensagem de boas-vindas contextualizada ao perfil
+- [x] Estilo de bolhas de mensagem (usuário vs assistente)
+- [x] Indicador de "digitando..." (loading)
+- [x] Botão para colapsar/expandir sidebar
+- [x] Resposta do assistente **simulada no frontend** (sem endpoint)
+  - [x] Usar contexto do fundo selecionado (cnpj/classe/subclasse) para personalizar a resposta
 
 ### Simulador
-- [ ] Tela do simulador (`/simulador`)
-  - [ ] Campos: valor inicial, aporte mensal, prazo, tipo de investimento
-  - [ ] Slider visual para valor e prazo
-  - [ ] Seletor de tipo de investimento (renda fixa, variável, misto)
-  - [ ] Botão "Simular"
-  - [ ] Área de resultado:
-    - [ ] Valor final estimado (destaque)
-    - [ ] Juros acumulados
-    - [ ] Gráfico de evolução ao longo do tempo (linha — Chart.js)
-  - [ ] Aviso claro: *"Simulação educativa. Não representa rentabilidade real."*
-  - [ ] Botão "Salvar simulação"
-  - [ ] Lógica de simulação no frontend com dados **mockados** (série temporal inspirada no INF_DIARIO_FI)
-- [ ] Responsividade mobile
+- [x] Tela do simulador (`/simulador`)
+  - [x] Campos: valor inicial, aporte mensal, prazo, tipo de investimento
+  - [x] Slider visual para valor e prazo
+  - [x] Seletor de tipo de investimento (renda fixa, variável, misto)
+  - [x] Botão "Simular"
+  - [x] Área de resultado:
+    - [x] Valor final estimado (destaque)
+    - [x] Juros acumulados
+    - [x] Gráfico de evolução ao longo do tempo (linha — Chart.js)
+  - [x] Aviso claro: *"Simulação educativa. Não representa rentabilidade real."*
+  - [x] Botão "Salvar simulação"
+  - [x] Lógica de simulação no frontend com dados **mockados** (série temporal inspirada no INF_DIARIO_FI)
+- [~] Responsividade mobile
 
 ---
 
@@ -122,10 +122,10 @@
 - [ ] Tratar erros e estados de loading das chamadas
 
 ### Histórico
-- [ ] Tela de histórico (`/historico`)
-  - [ ] Lista de simulações anteriores
-  - [ ] Data, tipo de investimento e resultado resumido
-  - [ ] Botão para re-simular com os mesmos parâmetros
+- [x] Tela de histórico (`/historico`)
+  - [x] Lista de simulações anteriores
+  - [x] Data, tipo de investimento e resultado resumido
+  - [x] Botão para re-simular com os mesmos parâmetros
 
 ### Polimento Visual
 - [ ] Revisar consistência visual em todas as páginas
@@ -152,11 +152,7 @@
 ---
 
 ## ✅ Próximas etapas (curto prazo)
-
-- [!] Implementar autenticação real mínima (ou integrar com backend) para testar com usuários seed:
-  - `conservador@teste.com` / `teste123`
-  - `moderado@teste.com` / `teste123`
-  - `arrojado@teste.com` / `teste123`
-- [ ] Implementar questionário (UI) usando perguntas/opções (inicialmente pode consumir endpoint ou mock)
-- [ ] Exibir perfil e score no dashboard (dados mock/seed até API ficar pronta)
-- [ ] Conectar sidebar do chat para exibir histórico seed e enviar mensagens (mock)
+- [x] Implementar autenticação real mínima (login/cadastro) para testar com usuários seed
+- [x] Implementar questionário (UI) usando perguntas/opções (fixtures via seed)
+- [x] Exibir perfil e score no dashboard (dados seed + mocks)
+- [x] Conectar sidebar do chat para exibir histórico seed e enviar mensagens (mock)
