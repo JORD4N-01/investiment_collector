@@ -246,8 +246,18 @@
           if (!annualRateHidden.value || !finalHidden.value) {
             e.preventDefault();
             showError('Não foi possível calcular a simulação.');
+            return;
           }
         }
+
+        // Normaliza inputs para o backend (DecimalField)
+        const initial = Math.max(0, parseNumber(initialInput ? initialInput.value : 0));
+        const monthly = Math.max(0, parseNumber(monthlyInput ? monthlyInput.value : 0));
+        const months = Math.max(1, Math.floor(parseNumber(monthsInput ? monthsInput.value : 12)));
+
+        if (initialInput) initialInput.value = initial.toFixed(2);
+        if (monthlyInput) monthlyInput.value = monthly.toFixed(2);
+        if (monthsInput) monthsInput.value = String(months);
       });
     }
 
