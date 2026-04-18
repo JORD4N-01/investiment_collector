@@ -1,103 +1,175 @@
 {% extends 'base.html' %}
 
+{% load static %}
+
 {% block title %}Dashboard · Sistema Inteligente de Recomendação de Investimentos{% endblock %}
 
 {% block content %}
+  {{ dashboard_data|json_script:"dashboard-data" }}
+
   <section class="mb-6">
-    <h1 class="text-2xl font-semibold text-slate-900">Dashboard</h1>
-    <p class="mt-2 text-sm text-slate-600">Visão geral do seu perfil e próximos passos (dados mockados).</p>
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold text-slate-900">Dashboard</h1>
+        <p class="mt-1 text-sm text-slate-600">
+          Olá, <span class="font-semibold">{{ user_display_name }}</span> · Perfil: <span class="font-semibold">{{ investor_profile }}</span>
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-2 sm:flex-row">
+        <a href="{% url 'questionnaire:result' %}" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-center text-sm font-semibold text-slate-800 hover:bg-slate-50">
+          Ver resultado
+        </a>
+        <a href="{% url 'simulation:index' %}" class="rounded-xl bg-blue-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-blue-700">
+          Abrir simulador
+        </a>
+      </div>
+    </div>
   </section>
 
-  <section class="grid gap-6 lg:grid-cols-[1fr_360px]">
+  <section class="grid gap-6 lg:grid-cols-[1fr_360px]" data-dashboard-layout>
     <!-- Main -->
     <div class="space-y-6">
+      <!-- Resumo -->
+      <div class="grid gap-4 md:grid-cols-3">
+        <div class="rounded-3xl border border-slate-200 bg-white p-6">
+          <div class="text-xs font-semibold text-slate-500">Score</div>
+          <div class="mt-1 text-2xl font-semibold text-slate-900">{{ investor_score }}</div>
+          <p class="mt-2 text-sm text-slate-600">Indicador educativo para o MVP.</p>
+        </div>
+
+        <div class="rounded-3xl border border-slate-200 bg-white p-6">
+          <div class="text-xs font-semibold text-slate-500">Foco</div>
+          <div class="mt-1 text-lg font-semibold text-slate-900">Diversificação</div>
+          <p class="mt-2 text-sm text-slate-600">Equilibrar risco e retorno no tempo.</p>
+        </div>
+
+        <div class="rounded-3xl border border-slate-200 bg-white p-6">
+          <div class="text-xs font-semibold text-slate-500">Ação rápida</div>
+          <div class="mt-1 text-lg font-semibold text-slate-900">Refazer questionário</div>
+          <a class="mt-3 inline-flex text-sm font-semibold text-blue-700 hover:text-blue-800" href="{% url 'questionnaire:form' %}">
+            Abrir questionário →
+          </a>
+        </div>
+      </div>
+
+      <!-- Fundos (mock) -->
+      <div class="rounded-3xl border border-slate-200 bg-white p-6" data-funds-root>
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div class="text-sm font-semibold text-slate-900">Fundos (mock)</div>
+            <div class="mt-1 text-xs text-slate-500">Selecione um fundo para ver composição e contexto do assistente.</div>
+          </div>
+
+          <div class="grid w-full gap-2 sm:w-auto sm:grid-cols-3">
+            <input
+              type="text"
+              placeholder="Buscar..."
+              class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm outline-none ring-blue-600 focus:ring-2"
+              data-funds-search
+            />
+            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none ring-blue-600 focus:ring-2" data-funds-classe>
+              <option value="">Classe</option>
+            </select>
+            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none ring-blue-600 focus:ring-2" data-funds-subclasse>
+              <option value="">Subclasse</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+          <!-- Lista -->
+          <div class="space-y-3" data-funds-list>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+              Carregando fundos mock...
+            </div>
+          </div>
+
+          <!-- Detalhe -->
+          <div class="space-y-4">
+            <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5">
+              <div class="text-xs font-semibold text-slate-500">Selecionado</div>
+              <div class="mt-1 text-sm font-semibold text-slate-900" data-fund-name>—</div>
+              <div class="mt-2 text-xs text-slate-600" data-fund-meta></div>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-5">
+              <div class="text-sm font-semibold text-slate-900">Composição (mock)</div>
+              <div class="mt-3 space-y-3" data-fund-composition>
+                <div class="text-sm text-slate-500">Selecione um fundo para ver a composição.</div>
+              </div>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-3">
+              <div class="rounded-3xl border border-slate-200 bg-white p-4">
+                <div class="text-xs text-slate-500">Rentab. (12m)</div>
+                <div class="mt-1 text-sm font-semibold text-slate-900" data-fund-return>—</div>
+              </div>
+              <div class="rounded-3xl border border-slate-200 bg-white p-4">
+                <div class="text-xs text-slate-500">Risco</div>
+                <div class="mt-1 text-sm font-semibold text-slate-900" data-fund-risk>—</div>
+              </div>
+              <div class="rounded-3xl border border-slate-200 bg-white p-4">
+                <div class="text-xs text-slate-500">Prazo</div>
+                <div class="mt-1 text-sm font-semibold text-slate-900" data-fund-horizon>—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráficos -->
       <div class="rounded-3xl border border-slate-200 bg-white p-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div class="text-xs font-semibold text-slate-500">Seu perfil</div>
-            <div class="mt-1 text-xl font-semibold text-slate-900">{{ investor_profile }}</div>
+            <div class="text-sm font-semibold text-slate-900">Gráficos (mock)</div>
+            <div class="mt-1 text-xs text-slate-500">Chart.js via CDN · dados educativos</div>
           </div>
-          <div class="flex gap-3">
-            <a href="{% url 'questionnaire:form' %}" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50">
-              Refazer questionário
-            </a>
-            <a href="{% url 'simulation:index' %}" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
-              Simular
-            </a>
+
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-semibold text-slate-500" for="horizon_filter">Horizonte</label>
+            <select id="horizon_filter" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none ring-blue-600 focus:ring-2" data-dashboard-horizon>
+              <option value="6">Curto (6m)</option>
+              <option value="12" selected>Médio (12m)</option>
+              <option value="36">Longo (36m)</option>
+            </select>
           </div>
         </div>
 
         <div class="mt-6 grid gap-4 md:grid-cols-3">
           <div class="rounded-2xl border border-slate-200 p-5">
-            <div class="text-xs text-slate-500">Foco</div>
-            <div class="mt-1 text-sm font-semibold text-slate-900">Diversificação</div>
-            <p class="mt-2 text-sm text-slate-600">Equilibrar risco e retorno no tempo.</p>
-          </div>
-          <div class="rounded-2xl border border-slate-200 p-5">
-            <div class="text-xs text-slate-500">Risco</div>
-            <div class="mt-1 text-sm font-semibold text-slate-900">Médio</div>
-            <p class="mt-2 text-sm text-slate-600">Variações controladas, com disciplina.</p>
-          </div>
-          <div class="rounded-2xl border border-slate-200 p-5">
-            <div class="text-xs text-slate-500">Objetivo</div>
-            <div class="mt-1 text-sm font-semibold text-slate-900">Construção</div>
-            <p class="mt-2 text-sm text-slate-600">Crescimento progressivo e consistente.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="rounded-3xl border border-slate-200 bg-white p-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-sm font-semibold text-slate-900">Gráficos (placeholder)</div>
-            <div class="mt-1 text-xs text-slate-500">Nesta fase, apenas layout.</div>
-          </div>
-        </div>
-
-        <div class="mt-6 grid gap-4 md:grid-cols-2">
-          <div class="rounded-2xl border border-slate-200 p-5">
-            <div class="text-xs text-slate-500">Alocação sugerida</div>
-            <div class="mt-4 space-y-3">
-              <div>
-                <div class="flex justify-between text-xs text-slate-500"><span>Renda fixa</span><span>60%</span></div>
-                <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-2 w-3/5 bg-blue-600"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between text-xs text-slate-500"><span>Fundos</span><span>25%</span></div>
-                <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-2 w-1/4 bg-blue-600"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between text-xs text-slate-500"><span>Ações</span><span>15%</span></div>
-                <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-2 w-[15%] bg-blue-600"></div></div>
-              </div>
+            <div class="text-xs text-slate-500">Alocação recomendada</div>
+            <div class="mt-4">
+              <canvas height="180" data-chart-allocation></canvas>
             </div>
           </div>
 
-          <div class="rounded-2xl border border-slate-200 p-5">
-            <div class="text-xs text-slate-500">Evolução (fictícia)</div>
-            <div class="mt-4 grid grid-cols-12 items-end gap-1">
-              <div class="h-6 rounded bg-slate-200"></div>
-              <div class="h-8 rounded bg-slate-200"></div>
-              <div class="h-7 rounded bg-slate-200"></div>
-              <div class="h-10 rounded bg-slate-200"></div>
-              <div class="h-9 rounded bg-slate-200"></div>
-              <div class="h-12 rounded bg-blue-200"></div>
-              <div class="h-11 rounded bg-blue-200"></div>
-              <div class="h-14 rounded bg-blue-200"></div>
-              <div class="h-13 rounded bg-blue-200"></div>
-              <div class="h-16 rounded bg-blue-300"></div>
-              <div class="h-15 rounded bg-blue-300"></div>
-              <div class="h-18 rounded bg-blue-400"></div>
+          <div class="rounded-2xl border border-slate-200 p-5 md:col-span-2">
+            <div class="text-xs text-slate-500">Evolução patrimonial (mock)</div>
+            <div class="mt-4">
+              <canvas height="180" data-chart-wealth></canvas>
             </div>
-            <p class="mt-3 text-sm text-slate-600">Placeholder para um gráfico real (ex.: Chart.js) no futuro.</p>
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-2xl border border-slate-200 p-5">
+          <div class="text-xs text-slate-500">Risco × retorno (comparativo)</div>
+          <div class="mt-4">
+            <canvas height="120" data-chart-riskreturn></canvas>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Sidebar Chat -->
-    <div class="h-[70vh] lg:h-auto">
+    <div class="h-[70vh] lg:h-auto" data-assistant-sidebar>
       {% include 'chat/_sidebar.html' %}
     </div>
   </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{% static 'js/mock-data.js' %}"></script>
+  <script src="{% static 'js/dashboard.js' %}"></script>
 {% endblock %}

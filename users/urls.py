@@ -6,4 +6,6 @@ app_name = 'users'
 
 urlpatterns = [
     path('login/', views.login_view, name='login'),
+    path('registro/', views.register_view, name='register'),
+    path('auth/erro/', views.auth_error_view, name='auth_error'),
 ]

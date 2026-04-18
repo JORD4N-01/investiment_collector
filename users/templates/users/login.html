@@ -5,23 +5,36 @@
 {% block content %}
   <section class="mx-auto max-w-md">
     <h1 class="text-2xl font-semibold text-slate-900">Login</h1>
-    <p class="mt-2 text-sm text-slate-600">Tela placeholder (sem autenticação real por enquanto).</p>
+    <p class="mt-2 text-sm text-slate-600">Entre para acessar questionário, dashboard, simulador e histórico.</p>
 
     <div class="mt-6 rounded-3xl border border-slate-200 bg-white p-6">
-      <form class="space-y-4" action="#" method="post">
+      <form class="space-y-4" method="post" novalidate>
         {% csrf_token %}
+
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}" />
+        {% endif %}
+
+        {% if form.non_field_errors %}
+          <div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+            {{ form.non_field_errors|striptags }}
+            <div class="mt-2 text-xs text-rose-700">
+              Dica (seed): <span class="font-semibold">conservador@teste.com</span>, <span class="font-semibold">moderado@teste.com</span> ou <span class="font-semibold">arrojado@teste.com</span> · senha: <span class="font-semibold">teste123</span>
+            </div>
+          </div>
+        {% endif %}
 
         <div>
           <label class="text-sm font-medium text-slate-700" for="email">E-mail</label>
-          <input id="email" name="email" type="email" placeholder="voce@exemplo.com" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2" />
+          <input id="email" name="email" type="email" placeholder="voce@exemplo.com" value="{{ form.email.value|default:'' }}" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2" autocomplete="email" required />
         </div>
 
         <div>
           <label class="text-sm font-medium text-slate-700" for="password">Senha</label>
-          <input id="password" name="password" type="password" placeholder="••••••••" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2" />
+          <input id="password" name="password" type="password" placeholder="••••••••" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2" autocomplete="current-password" required />
         </div>
 
-        <button type="button" class="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700">
+        <button type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700">
           Entrar
         </button>
 
@@ -39,7 +52,7 @@
         </button>
 
         <p class="text-xs text-slate-500">
-          Dica: você pode ir direto para o <a class="font-semibold text-blue-700 hover:text-blue-800" href="{% url 'dashboard:index' %}">dashboard</a> no MVP.
+          Não tem conta? <a class="font-semibold text-blue-700 hover:text-blue-800" href="{% url 'users:register' %}">Cadastre-se</a>.
         </p>
       </form>
     </div>

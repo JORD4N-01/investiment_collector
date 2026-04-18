@@ -5,5 +5,6 @@ from . import views
 app_name = 'questionnaire'
 
 urlpatterns = [
-    path('', views.questionnaire_view, name='form'),
+    path('questionario/', views.questionnaire_view, name='form'),
+    path('resultado/', views.result_view, name='result'),
 ]

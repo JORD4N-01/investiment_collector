@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Cadastro · Sistema Inteligente de Recomendação de Investimentos{% endblock %}
+
+{% block content %}
+  <section class="mx-auto max-w-md">
+    <h1 class="text-2xl font-semibold text-slate-900">Cadastro</h1>
+    <p class="mt-2 text-sm text-slate-600">Crie sua conta para acessar o questionário e o dashboard.</p>
+
+    <div class="mt-6 rounded-3xl border border-slate-200 bg-white p-6">
+      <form class="space-y-4" method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+            {{ form.non_field_errors|striptags }}
+          </div>
+        {% endif %}
+
+        <div>
+          <label class="text-sm font-medium text-slate-700" for="name">Nome</label>
+          <input
+            id="name"
+            name="name"
+            type="text"
+            placeholder="Seu nome"
+            value="{{ form.name.value|default:'' }}"
+            class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2"
+            autocomplete="name"
+            required
+          />
+          {% if form.name.errors %}
+            <p class="mt-2 text-xs text-rose-700">{{ form.name.errors|striptags }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label class="text-sm font-medium text-slate-700" for="email">E-mail</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="voce@exemplo.com"
+            value="{{ form.email.value|default:'' }}"
+            class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2"
+            autocomplete="email"
+            required
+          />
+          {% if form.email.errors %}
+            <p class="mt-2 text-xs text-rose-700">{{ form.email.errors|striptags }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label class="text-sm font-medium text-slate-700" for="password">Senha</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="Crie uma senha"
+            class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2"
+            autocomplete="new-password"
+            required
+          />
+          {% if form.password.errors %}
+            <p class="mt-2 text-xs text-rose-700">{{ form.password.errors|striptags }}</p>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700">
+          Criar conta
+        </button>
+
+        <div class="relative py-2">
+          <div class="absolute inset-0 flex items-center" aria-hidden="true">
+            <div class="w-full border-t border-slate-200"></div>
+          </div>
+          <div class="relative flex justify-center">
+            <span class="bg-white px-3 text-xs text-slate-500">ou</span>
+          </div>
+        </div>
+
+        <button type="button" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+          Entrar com Google
+        </button>
+
+        <p class="text-xs text-slate-500">
+          Já tem conta? <a class="font-semibold text-blue-700 hover:text-blue-800" href="{% url 'users:login' %}">Fazer login</a>.
+        </p>
+      </form>
+    </div>
+  </section>
+{% endblock %}
