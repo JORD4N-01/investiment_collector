@@ -22,6 +22,7 @@ Importante: **não é recomendação financeira**.
 - **2026-04-18**: Dashboard e simulador usam **Chart.js via CDN** e dados mockados (CVM-like) no frontend, além de contexto seedado no banco.
 - **2026-04-18**: Para rodar localmente sem Postgres, suportado `DATABASE_URL=sqlite:///db.sqlite3` (via `.env`).
 - **2026-04-18**: Corrigido erro 500 no dashboard causado por fallback de variável em include de template e ajustado `STATIC_URL` para servir estáticos no dev server.
+- **2026-04-21**: Criado `database.md` com documentação completa do schema. Confirmadas 9 entidades principais do projeto: `HistoricoChat`, `Fundo`, `FundoInformeDiario`, `FundoCarteira`, `PerfilInvestidor`, `Pergunta`, `Opcao`, `RespostaQuestionario`, `SimulacaoInvestimento`. Verificado que SQLite local (`db.sqlite3`) contém todas as tabelas; PostgreSQL não pode ser validado a partir do repositório (sem dump/schema exportado em `database/postgres/`).
 
 ## Apps (Django)
 - `core`: páginas gerais/landing
@@ -62,6 +63,21 @@ Datasets alvo (CVM):
 No MVP inicial:
 - telas e fluxos podem usar **dados mockados (CVM-like)**
 - ingestão/sincronização real fica para etapa posterior
+
+## Banco de dados
+Documentação completa em: `database.md`
+
+Schema atual (9 entidades):
+- **chat**: `HistoricoChat` (histórico de mensagens usuario/assistente)
+- **fundos**: `Fundo`, `FundoInformeDiario`, `FundoCarteira` (fundos, informes diários, carteira)
+- **questionnaire**: `PerfilInvestidor`, `Pergunta`, `Opcao`, `RespostaQuestionario` (perfil, perguntas, respostas)
+- **simulation**: `SimulacaoInvestimento` (simulações educativas)
+
+Motor:
+- **PostgreSQL** é o banco padrão via `DATABASE_URL` (defaut: `postgres://postgres:postgres@localhost:5432/investiment_collector`)
+- **SQLite** é suportado para dev local via `.env` (`DATABASE_URL=sqlite:///db.sqlite3`)
+- Workspace atual contém `db.sqlite3` com todas as tabelas confirmadas
+- PostgreSQL não pode ser validado pelo repositório (sem artefato de dump/schema)
 
 ## Ambiente e comandos
 Windows (PowerShell):
