@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import unicodedata
+
 from rest_framework import status
 from rest_framework.exceptions import ErrorDetail, ValidationError
 from rest_framework.views import exception_handler
@@ -54,18 +56,31 @@ def custom_exception_handler(exc, context):
         }
         return response
 
-    if response.status_code == status.HTTP_401_UNAUTHORIZED:
+    detail = response.data.get('detail') if isinstance(response.data, dict) else None
+    detail_str = str(detail).lower() if detail else ''
+    detail_str = ''.join(
+        char for char in unicodedata.normalize('NFKD', detail_str) if not unicodedata.combining(char)
+    )
+    unauth_markers = {
+        'authentication credentials were not provided',
+        'not authenticated',
+        'credenciais de autenticacao nao foram fornecidas',
+        'autenticacao necessaria',
+    }
+
+    if response.status_code == status.HTTP_401_UNAUTHORIZED or (
+        response.status_code == status.HTTP_403_FORBIDDEN and any(marker in detail_str for marker in unauth_markers)
+    ):
         code = 'unauthorized'
         message = 'Autenticação necessária.'
+        response.status_code = status.HTTP_401_UNAUTHORIZED
     elif response.status_code == status.HTTP_404_NOT_FOUND:
         code = 'not_found'
-        detail = response.data.get('detail') if isinstance(response.data, dict) else None
         message = str(detail) if detail else 'Recurso não encontrado.'
     elif response.status_code == status.HTTP_403_FORBIDDEN:
         code = 'forbidden'
         message = 'Você não tem permissão para executar esta ação.'
     else:
-        detail = response.data.get('detail') if isinstance(response.data, dict) else None
         message = str(detail) if detail else message
 
     response.data = {

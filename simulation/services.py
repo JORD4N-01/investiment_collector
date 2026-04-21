@@ -91,8 +91,8 @@ def _taxa_mensal_por_fundo(cnpj_fundo: str) -> tuple[Fundo, Decimal]:
 		return fundo, taxa_mensal
 
 	if fundo.rentabilidade_12m is not None:
-		anual = Decimal(fundo.rentabilidade_12m) / Decimal('100')
-		taxa_mensal = (Decimal('1') + anual) ** (Decimal('1') / Decimal('12')) - Decimal('1')
+		anual_float = float(Decimal(fundo.rentabilidade_12m) / Decimal('100'))
+		taxa_mensal = Decimal(str(math.pow(1.0 + anual_float, 1.0 / 12.0) - 1.0))
 		return fundo, taxa_mensal
 
 	raise ValidationError({'cnpj_fundo': ['Fundo sem histórico suficiente para simulação.']})

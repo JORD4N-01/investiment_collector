@@ -68,7 +68,10 @@ class QuestionarioResponseSerializer(serializers.Serializer):
 
 
 class PerfilResponseSerializer(serializers.ModelSerializer):
-	criado_em = serializers.DateField(format='%Y-%m-%d')
+	criado_em = serializers.SerializerMethodField()
+
+	def get_criado_em(self, obj) -> str:
+		return obj.criado_em.date().isoformat()
 
 	class Meta:
 		model = PerfilInvestidor

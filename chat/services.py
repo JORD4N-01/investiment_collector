@@ -22,7 +22,7 @@ def resposta_mock(*, mensagem: str, historico: list | None = None, contexto: dic
 		'tesouro direto': 'Tesouro Direto permite investir em titulos publicos com diferentes prazos e objetivos.',
 		'renda fixa': 'Renda fixa inclui produtos com regras de remuneracao definidas, como CDBs e titulos publicos.',
 		'renda variavel': 'Renda variavel envolve oscilacao de precos, como acoes e alguns fundos, com maior risco e potencial de retorno.',
-		'fundo': 'Fundos reúnem recursos de varios investidores e aplicam conforme uma estrategia definida em regulamento.',
+		'fundo': 'Fundos reunem recursos de varios investidores e aplicam conforme uma estrategia definida em regulamento.',
 		'acao': 'Acoes representam participacao em empresas e podem variar bastante no curto prazo.',
 		'risco': 'Risco e a possibilidade de o retorno ser diferente do esperado, inclusive com perdas.',
 		'diversificacao': 'Diversificacao e distribuir investimentos em diferentes ativos para reduzir concentracao de risco.',
