@@ -31,6 +31,8 @@ Este projeto vai utilizar **Dados Abertos da Comissão de Valores Mobiliários (
 ## ✅ Tecnologias
 
 - Backend: **Django (Python)**
+- API: **Django REST Framework (DRF)**
+- Documentação de API: **drf-spectacular (OpenAPI/Swagger)**
 - Frontend: **Django Templates + HTML + CSS + JavaScript**
 - Estilo: **Tailwind via CDN** (fase inicial)
 - Gráficos (MVP): **Chart.js via CDN**
@@ -46,6 +48,7 @@ Este projeto vai utilizar **Dados Abertos da Comissão de Valores Mobiliários (
 - `dashboard`: painel principal (cards + placeholders de gráficos + sidebar do chat)
 - `chat`: interface do chat com IA (simulado)
 - `simulation`: simulador (valores fictícios)
+- `api`: roteamento central da API REST e padronização de exceções
 
 Além da separação por apps, o código segue um padrão de **views finas** + camadas:
 
@@ -73,6 +76,15 @@ Detalhes em: `ARCHITECTURE.md`.
 Docs (OpenAPI/Swagger):
 - `/api/docs/`
 - `/api/schema/`
+
+API REST implementada (fase atual):
+- `POST /api/questionario/`
+- `GET /api/perfil/`
+- `POST /api/simulador/`
+- `POST /api/assistente/`
+
+Formato padrão de erro da API:
+- `{"error": {"code": "validation_error", "message": "...", "fields": {}}}`
 
 ---
 
@@ -173,7 +185,11 @@ Nesta fase, o Tailwind é carregado via CDN no template base (`templates/base.ht
 
 ## 🚧 Próximos passos sugeridos (sem sair do escopo)
 
-- Implementar endpoints JSON do contrato em `docs/contrato.md` (quando for integrar frontend via API).
+- Implementar endpoints restantes do contrato em `docs/contrato.md`:
+	- `GET /api/fundos/`
+	- `GET /api/fundos/{cnpj}/`
+	- `GET /api/fundos/{cnpj}/historico/`
+	- `GET /api/fundos/{cnpj}/carteira/`
 - Trocar placeholders de gráficos por uma lib simples (ex.: Chart.js) alimentada pelo **INF_DIARIO_FI**.
 - Incluir classificação por **classe/subclasse de cotas** na listagem e no dashboard.
 - Usar **CARTEIRA_FI** para explicar composição, diversificação e risco de forma educativa.

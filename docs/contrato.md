@@ -7,9 +7,17 @@ Documento interno para alinhar o formato dos endpoints JSON entre backend e fron
 
 ## Status (importante)
 
-- O MVP atual está centrado em **views server-rendered** (Django templates) e **mocks/fixtures**.
-- Os endpoints abaixo são o **contrato alvo** para uma fase futura (integração via API). Eles podem não existir ainda no código.
-- Enquanto a API não é implementada, o dashboard/simulador usam dados mockados no frontend (ex.: `static/js/mock-data.js`) e fixtures carregadas no banco via `seed_mock_data`.
+- O MVP continua centrado em **views server-rendered** (Django templates) e **mocks/fixtures**.
+- A API REST já está **parcialmente implementada** e documentada no Swagger:
+  - `POST /api/questionario/` ✅
+  - `GET /api/perfil/` ✅
+  - `POST /api/simulador/` ✅
+  - `POST /api/assistente/` ✅
+- Endpoints de fundos seguem como próximos passos:
+  - `GET /api/fundos/`
+  - `GET /api/fundos/{cnpj}/`
+  - `GET /api/fundos/{cnpj}/historico/`
+  - `GET /api/fundos/{cnpj}/carteira/`
 
 ## Convenções
 
@@ -19,8 +27,8 @@ Documento interno para alinhar o formato dos endpoints JSON entre backend e fron
 
 ### Autenticação
 
-- No MVP inicial, alguns endpoints podem rodar sem autenticação enquanto o fluxo de login não estiver pronto.
-- Quando autenticação estiver ativa, a regra padrão é: endpoints retornam `401` quando não autenticado.
+- Endpoints REST atuais usam autenticação por sessão (`SessionAuthentication`) e exigem usuário autenticado por padrão.
+- Regra atual: endpoints retornam `401` quando não autenticado.
 
 ### Formato de datas
 
@@ -77,6 +85,15 @@ Response:
 }
 ```
 
+Status: ✅ Implementado
+
+Regras atuais implementadas:
+- valida se cada `pergunta_id` existe e está ativa
+- valida se cada `opcao_id` pertence à `pergunta_id` enviada
+- salva respostas com `update_or_create` (único por usuário + pergunta)
+- salva/atualiza `PerfilInvestidor`
+- requer autenticação
+
 ---
 
 ### GET /api/perfil/
@@ -91,6 +108,13 @@ Response:
   "criado_em": "2026-04-15"
 }
 ```
+
+Status: ✅ Implementado
+
+Regras atuais implementadas:
+- retorna perfil do usuário logado
+- quando não existe perfil, retorna `404` com `{"error": {"code": "not_found", "message": "Perfil não encontrado."}}`
+- requer autenticação
 
 ---
 
@@ -215,6 +239,19 @@ Response:
 }
 ```
 
+Status: ✅ Implementado
+
+Regras atuais implementadas:
+- `cnpj_fundo` é opcional
+- se `cnpj_fundo` vier, tenta derivar taxa mensal a partir de `FundoInformeDiario` (ou `rentabilidade_12m` do fundo)
+- se não vier `cnpj_fundo`, usa taxa por perfil do usuário:
+  - conservador: `0.5%/mês`
+  - moderado: `0.8%/mês`
+  - arrojado: `1.2%/mês`
+- cálculo com juros compostos mês a mês + aporte mensal
+- salva `SimulacaoInvestimento`
+- requer autenticação
+
 ---
 
 ### POST /api/assistente/
@@ -242,3 +279,12 @@ Response:
   "resposta": "CDI é uma taxa usada como referência... (texto educativo)"
 }
 ```
+
+Status: ✅ Implementado
+
+Regras atuais implementadas:
+- assistente mock (sem LLM externo)
+- dicionário de respostas para keywords: `CDI`, `Selic`, `tesouro direto`, `renda fixa`, `renda variável`, `fundo`, `ação`, `risco`, `diversificação`, `inflação`, `IPCA`
+- fallback educativo para mensagens sem match
+- salva histórico (`HistoricoChat`) para `role=user` e `role=assistant`
+- requer autenticação

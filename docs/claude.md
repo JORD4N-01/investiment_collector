@@ -23,6 +23,9 @@ Importante: **não é recomendação financeira**.
 - **2026-04-18**: Para rodar localmente sem Postgres, suportado `DATABASE_URL=sqlite:///db.sqlite3` (via `.env`).
 - **2026-04-18**: Corrigido erro 500 no dashboard causado por fallback de variável em include de template e ajustado `STATIC_URL` para servir estáticos no dev server.
 - **2026-04-21**: Criado `database.md` com documentação completa do schema. Confirmadas 9 entidades principais do projeto: `HistoricoChat`, `Fundo`, `FundoInformeDiario`, `FundoCarteira`, `PerfilInvestidor`, `Pergunta`, `Opcao`, `RespostaQuestionario`, `SimulacaoInvestimento`. Verificado que SQLite local (`db.sqlite3`) contém todas as tabelas; PostgreSQL não pode ser validado a partir do repositório (sem dump/schema exportado em `database/postgres/`).
+- **2026-04-21**: API REST implementada para os endpoints: `POST /api/questionario/`, `GET /api/perfil/`, `POST /api/simulador/`, `POST /api/assistente/`, com `services.py` por app e `serializers.py` dedicados.
+- **2026-04-21**: Criado roteamento central em `api/urls.py` e padronização de erro em `api/exceptions.py` com formato de contrato (`validation_error`, `unauthorized`, `not_found`).
+- **2026-04-21**: Regras de simulação atualizadas na API: taxa por perfil quando sem fundo (0.5%/0.8%/1.2% ao mês) e tentativa de taxa por histórico quando `cnpj_fundo` é informado.
 
 ## Apps (Django)
 - `core`: páginas gerais/landing
@@ -52,7 +55,7 @@ Contrato (definido):
   - Request: `{ "mensagem": "...", "historico": [...], "contexto": {...} }`
   - Response: `{ "resposta": "..." }`
 
-Persistência (quando implementado): salvar histórico em `HistoricoChat`.
+Persistência (implementado): salva histórico em `HistoricoChat` com dois registros por troca (`user` + `assistant`).
 
 ## Dados CVM
 Datasets alvo (CVM):

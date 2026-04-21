@@ -13,6 +13,7 @@ Cada domínio do sistema fica em um app separado:
 - `dashboard`: painel (cards/gráficos) + seleção de fundos mock + sidebar do chat
 - `chat`: UI do assistente (mensagens seedadas + resposta simulada no frontend)
 - `simulation`: simulador educativo + histórico de simulações
+- `api`: camada REST (roteamento central, handlers de exceção e documentação OpenAPI)
 
 ### 2) Views finas (Thin Views)
 As `views.py` fazem apenas:
@@ -47,6 +48,28 @@ Arquivos `forms.py` encapsulam validação e normalização de inputs.
 Exemplos:
 - `questionnaire/forms.py`: valida escolhas do questionário
 - `simulation/forms.py`: normaliza o valor (vírgula/ponto) e valida campos
+
+### 6) API REST (DRF)
+Implementação atual:
+
+- autenticação por sessão (`SessionAuthentication`)
+- permissão padrão autenticada (`IsAuthenticated`)
+- renderer padrão JSON
+- schema OpenAPI via drf-spectacular (`/api/schema/`)
+- Swagger UI em `/api/docs/`
+- roteamento central em `api/urls.py`
+
+Endpoints já implementados:
+
+- `POST /api/questionario/`
+- `GET /api/perfil/`
+- `POST /api/simulador/`
+- `POST /api/assistente/`
+
+Padronização de erros:
+
+- handler custom em `api/exceptions.py` no formato:
+	- `{"error": {"code": "...", "message": "...", "fields": {...}}}` (quando aplicável)
 
 ## Por que isso ajuda
 

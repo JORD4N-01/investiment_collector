@@ -5,7 +5,7 @@ Status: roteiro pratico para fechar o MVP e preparar entrega.
 ## Definicao de pronto (DoD)
 
 - Fluxo completo funcionando: login -> questionario -> resultado -> dashboard -> simulador -> historico.
-- API minima do contrato disponivel e documentada no Swagger.
+- API minima do contrato disponivel e documentada no Swagger (fase atual: 4 endpoints implementados).
 - Dados de fundos carregados (mock + base para CVM real).
 - Testes minimos passando.
 - Projeto executando com configuracao de producao basica.
@@ -27,17 +27,17 @@ Status: roteiro pratico para fechar o MVP e preparar entrega.
 ## P1 - Implementar API do contrato (backend)
 
 - [ ] Implementar endpoints:
-  - [ ] POST /api/questionario/
-  - [ ] GET /api/perfil/
+  - [x] POST /api/questionario/
+  - [x] GET /api/perfil/
   - [ ] GET /api/fundos/
   - [ ] GET /api/fundos/{cnpj}/
   - [ ] GET /api/fundos/{cnpj}/historico/
   - [ ] GET /api/fundos/{cnpj}/carteira/
-  - [ ] POST /api/simulador/
-  - [ ] POST /api/assistente/
-- [ ] Criar serializers e validacoes de payload/params.
-- [ ] Padronizar respostas de erro (400/401/404) conforme docs/contrato.md.
-- [ ] Expor exemplos no schema OpenAPI e validar em /api/docs/.
+  - [x] POST /api/simulador/
+  - [x] POST /api/assistente/
+- [x] Criar serializers e validacoes de payload/params (endpoints implementados).
+- [x] Padronizar respostas de erro (400/401/404) conforme docs/contrato.md.
+- [x] Expor schema OpenAPI e validar em /api/docs/.
 
 ## P1 - Dados de fundos e CVM
 
