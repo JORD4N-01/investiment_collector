@@ -3,6 +3,13 @@ from __future__ import annotations
 import math
 from decimal import Decimal, ROUND_HALF_UP
 
+from rest_framework.exceptions import ValidationError
+
+from fundos.models import Fundo, FundoInformeDiario
+from questionnaire.models import PerfilInvestidor
+
+from .models import SimulacaoInvestimento
+
 
 def simulate_investment(*, amount: float, investment_type: str) -> dict:
 	"""Simulação totalmente fictícia (MVP).
@@ -48,3 +55,97 @@ def project_final_value(
 		value = value * (1.0 + monthly_rate) + monthly
 
 	return Decimal(str(value)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
+
+def _taxa_mensal_por_perfil(tipo: str) -> Decimal:
+	taxas = {
+		PerfilInvestidor.Tipo.CONSERVADOR: Decimal('0.005'),
+		PerfilInvestidor.Tipo.MODERADO: Decimal('0.008'),
+		PerfilInvestidor.Tipo.ARROJADO: Decimal('0.012'),
+	}
+	return taxas.get(tipo, Decimal('0.008'))
+
+
+def _taxa_mensal_por_fundo(cnpj_fundo: str) -> tuple[Fundo, Decimal]:
+	try:
+		fundo = Fundo.objects.get(cnpj=cnpj_fundo)
+	except Fundo.DoesNotExist as exc:
+		raise ValidationError({'cnpj_fundo': ['Fundo não encontrado.']}) from exc
+
+	informes = list(
+		FundoInformeDiario.objects.filter(fundo=fundo)
+		.order_by('-data')
+		.values('valor_cota')[:2]
+	)
+
+	if len(informes) >= 2:
+		atual = Decimal(informes[0]['valor_cota'])
+		anterior = Decimal(informes[1]['valor_cota'])
+		if anterior <= 0:
+			raise ValidationError({'cnpj_fundo': ['Histórico inválido para cálculo da taxa.']})
+
+		taxa_diaria = (atual / anterior) - Decimal('1')
+		taxa_mensal = (Decimal('1') + taxa_diaria) ** 21 - Decimal('1')
+		if taxa_mensal <= Decimal('-1'):
+			raise ValidationError({'cnpj_fundo': ['Histórico inválido para cálculo da taxa.']})
+		return fundo, taxa_mensal
+
+	if fundo.rentabilidade_12m is not None:
+		anual = Decimal(fundo.rentabilidade_12m) / Decimal('100')
+		taxa_mensal = (Decimal('1') + anual) ** (Decimal('1') / Decimal('12')) - Decimal('1')
+		return fundo, taxa_mensal
+
+	raise ValidationError({'cnpj_fundo': ['Fundo sem histórico suficiente para simulação.']})
+
+
+def calcular_simulacao(
+	*,
+	usuario,
+	valor_inicial: Decimal,
+	aporte_mensal: Decimal,
+	prazo_meses: int,
+	cnpj_fundo: str | None = None,
+) -> dict:
+	fundo = None
+	if cnpj_fundo:
+		fundo, taxa_mensal = _taxa_mensal_por_fundo(cnpj_fundo)
+		tipo_investimento = 'fundos'
+	else:
+		try:
+			perfil = PerfilInvestidor.objects.get(usuario=usuario)
+		except PerfilInvestidor.DoesNotExist as exc:
+			raise ValidationError({'non_field_errors': ['Perfil do usuário não encontrado.']}) from exc
+
+		taxa_mensal = _taxa_mensal_por_perfil(perfil.tipo)
+		tipo_investimento = 'renda_fixa'
+
+	valor = Decimal(valor_inicial)
+	evolucao = []
+
+	for mes in range(1, prazo_meses + 1):
+		valor = (valor * (Decimal('1') + taxa_mensal)) + Decimal(aporte_mensal)
+		valor_mes = valor.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+		evolucao.append({'mes': mes, 'valor': valor_mes})
+
+	valor_final = valor.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+	contribuicao_total = Decimal(valor_inicial) + (Decimal(aporte_mensal) * prazo_meses)
+	juros_acumulados = (valor_final - contribuicao_total).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+	taxa_anual = (((Decimal('1') + taxa_mensal) ** 12) - Decimal('1')) * Decimal('100')
+	taxa_anual = taxa_anual.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
+	SimulacaoInvestimento.objects.create(
+		usuario=usuario,
+		fundo=fundo,
+		valor_inicial=valor_inicial,
+		aporte_mensal=aporte_mensal,
+		prazo_meses=prazo_meses,
+		tipo_investimento=tipo_investimento,
+		taxa_anual=taxa_anual,
+		valor_final=valor_final,
+	)
+
+	return {
+		'valor_final': valor_final,
+		'juros_acumulados': juros_acumulados,
+		'evolucao': evolucao,
+	}

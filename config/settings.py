@@ -195,13 +195,23 @@ LOGOUT_REDIRECT_URL = '/'
 # API schema / docs
 
 REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_RENDERER_CLASSES': [
+        'rest_framework.renderers.JSONRenderer',
+    ],
+    'EXCEPTION_HANDLER': 'api.exceptions.custom_exception_handler',
 }
 
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'Investiment Collector API',
-    'DESCRIPTION': 'API do MVP educacional (contrato em contrato.md).',
-    'VERSION': '0.1.0',
+    'TITLE': 'Investiq API',
+    'DESCRIPTION': 'API educativa de investimentos',
+    'VERSION': '1.0.0',
 }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

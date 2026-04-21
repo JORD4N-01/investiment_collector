@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .models import PerfilInvestidor
+from django.db import transaction
+
+from .models import Opcao, PerfilInvestidor, RespostaQuestionario
 
 
 def calculate_investor_profile(*, risk: str | None, experience: str | None, horizon: str | None) -> str:
@@ -49,3 +51,44 @@ def calculate_profile_from_points(*, points: list[int]) -> QuestionnaireResult:
 	score = score_from_raw(raw_score=raw_score)
 	tipo = classify_profile_type(score=score)
 	return QuestionnaireResult(tipo=tipo, score=score, raw_score=raw_score)
+
+
+def _descricao_perfil(tipo: str) -> str:
+	descriptions = {
+		PerfilInvestidor.Tipo.CONSERVADOR: 'Perfil conservador (texto educativo).',
+		PerfilInvestidor.Tipo.MODERADO: 'Perfil moderado (texto educativo).',
+		PerfilInvestidor.Tipo.ARROJADO: 'Perfil arrojado (texto educativo).',
+	}
+	return descriptions.get(tipo, 'Perfil moderado (texto educativo).')
+
+
+def calcular_perfil(usuario, respostas: list[dict]) -> dict:
+	"""Calcula e persiste o perfil a partir das respostas do questionário."""
+	opcao_ids = [item['opcao_id'] for item in respostas]
+	opcoes = Opcao.objects.filter(id__in=opcao_ids).values('id', 'pontuacao')
+	pontuacao_por_opcao = {item['id']: item['pontuacao'] for item in opcoes}
+	pontos = [pontuacao_por_opcao[item['opcao_id']] for item in respostas]
+
+	resultado = calculate_profile_from_points(points=pontos)
+
+	with transaction.atomic():
+		for item in respostas:
+			RespostaQuestionario.objects.update_or_create(
+				usuario=usuario,
+				pergunta_id=item['pergunta_id'],
+				defaults={'opcao_id': item['opcao_id']},
+			)
+
+		PerfilInvestidor.objects.update_or_create(
+			usuario=usuario,
+			defaults={
+				'tipo': resultado.tipo,
+				'score': resultado.score,
+			},
+		)
+
+	return {
+		'perfil': resultado.tipo,
+		'score': resultado.score,
+		'descricao': _descricao_perfil(resultado.tipo),
+	}

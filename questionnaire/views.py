@@ -3,10 +3,21 @@ from __future__ import annotations
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import redirect, render
+from drf_spectacular.utils import extend_schema
+from rest_framework import status
+from rest_framework.exceptions import NotFound
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .models import PerfilInvestidor, RespostaQuestionario
+from .serializers import (
+	PerfilResponseSerializer,
+	QuestionarioRequestSerializer,
+	QuestionarioResponseSerializer,
+)
 from .selectors import get_active_questions, get_profile_for_user, get_user_answers
-from .services import classify_profile_type, calculate_profile_from_points
+from .services import calcular_perfil, classify_profile_type, calculate_profile_from_points
 
 
 @login_required
@@ -143,3 +154,31 @@ def result_view(request):
 			'details': details,
 		},
 	)
+
+
+class QuestionarioAPIView(APIView):
+	permission_classes = [IsAuthenticated]
+
+	@extend_schema(
+		request=QuestionarioRequestSerializer,
+		responses={status.HTTP_200_OK: QuestionarioResponseSerializer},
+	)
+	def post(self, request):
+		serializer = QuestionarioRequestSerializer(data=request.data)
+		serializer.is_valid(raise_exception=True)
+
+		resultado = calcular_perfil(usuario=request.user, respostas=serializer.validated_data['respostas'])
+		return Response(QuestionarioResponseSerializer(resultado).data, status=status.HTTP_200_OK)
+
+
+class PerfilAPIView(APIView):
+	permission_classes = [IsAuthenticated]
+
+	@extend_schema(responses={status.HTTP_200_OK: PerfilResponseSerializer})
+	def get(self, request):
+		try:
+			perfil = PerfilInvestidor.objects.get(usuario=request.user)
+		except PerfilInvestidor.DoesNotExist as exc:
+			raise NotFound('Perfil não encontrado.') from exc
+
+		return Response(PerfilResponseSerializer(perfil).data, status=status.HTTP_200_OK)

@@ -6,10 +6,16 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
+from drf_spectacular.utils import extend_schema
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .forms import SimulationSaveForm
 from .models import SimulacaoInvestimento
-from .services import project_final_value
+from .serializers import SimuladorRequestSerializer, SimuladorResponseSerializer
+from .services import calcular_simulacao, project_final_value
 
 
 def _prefill_from_request(request) -> dict:
@@ -122,3 +128,25 @@ def history_view(request):
 		)
 
 	return render(request, 'simulation/history.html', {'simulations': simulations, 'saved': request.GET.get('saved') == '1'})
+
+
+class SimuladorAPIView(APIView):
+	permission_classes = [IsAuthenticated]
+
+	@extend_schema(
+		request=SimuladorRequestSerializer,
+		responses={status.HTTP_200_OK: SimuladorResponseSerializer},
+	)
+	def post(self, request):
+		serializer = SimuladorRequestSerializer(data=request.data)
+		serializer.is_valid(raise_exception=True)
+
+		resultado = calcular_simulacao(
+			usuario=request.user,
+			valor_inicial=serializer.validated_data['valor_inicial'],
+			aporte_mensal=serializer.validated_data['aporte_mensal'],
+			prazo_meses=serializer.validated_data['prazo_meses'],
+			cnpj_fundo=serializer.validated_data.get('cnpj_fundo'),
+		)
+
+		return Response(SimuladorResponseSerializer(resultado).data, status=status.HTTP_200_OK)
