@@ -6,13 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{% block title %}Sistema Inteligente de Recomendação de Investimentos{% endblock %}</title>
 
-    <!-- Tailwind via CDN (fase inicial). Depois podemos evoluir para build local. -->
+    <!-- Tailwind via CDN com dark mode habilitado -->
+    <script>
+      tailwind.config = {
+        darkMode: 'class'
+      }
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
 
     <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
   </head>
 
-  <body class="min-h-screen bg-slate-50 text-slate-900">
+  <body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-50">
     {% include 'components/navbar.html' %}
 
     <main class="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
@@ -20,7 +25,20 @@
     </main>
 
     {% include 'components/footer.html' %}
-
+    <script>
+      function updateChatHeights() {
+        const header = document.querySelector('header');
+        const footer = document.querySelector('footer');
+        const headerHeight = header ? header.offsetHeight : 70;
+        const footerHeight = footer ? footer.offsetHeight : 80;
+        document.documentElement.style.setProperty('--header-height', headerHeight + 'px');
+        document.documentElement.style.setProperty('--footer-height', footerHeight + 'px');
+      }
+      updateChatHeights();
+      window.addEventListener('resize', updateChatHeights);
+      window.addEventListener('load', updateChatHeights);
+    </script>
+    <script src="{% static 'js/theme.js' %}"></script>
     <script src="{% static 'js/main.js' %}"></script>
     {% block scripts %}{% endblock %}
   </body>

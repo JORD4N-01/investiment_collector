@@ -7,3 +7,172 @@
 html {
   scroll-behavior: smooth;
 }
+
+/* Container wrapper para manter o espaço no layout */
+.chat-wrapper {
+  width: 100%;
+  height: auto;
+}
+
+/* Chat sidebar responsivo e fixo */
+.chat-sidebar {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: var(--header-height, 70px);
+  right: 2rem;
+  width: 100%;
+  max-width: 28rem;
+  height: calc(100vh - var(--header-height, 70px) - var(--footer-height, 80px) - 1rem);
+  z-index: 40;
+  border-radius: 1.5rem;
+  border: 1px solid rgb(226, 232, 240);
+  background-color: white;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+/* Seção do header do chat */
+.chat-sidebar > div:first-child {
+  flex-shrink: 0;
+  border-bottom: 1px solid rgb(226, 232, 240);
+}
+
+/* Corpo do chat com mensagens */
+.chat-sidebar [data-chat-body] {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Container de mensagens com scroll independente */
+.chat-sidebar [data-chat-messages] {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.5) rgba(226, 232, 240, 0.3);
+}
+
+/* Barra de scroll customizada - webkit browsers */
+.chat-sidebar [data-chat-messages]::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-sidebar [data-chat-messages]::-webkit-scrollbar-track {
+  background: rgba(226, 232, 240, 0.3);
+  border-radius: 10px;
+}
+
+.chat-sidebar [data-chat-messages]::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.4);
+  border-radius: 10px;
+  border: 2px solid rgba(226, 232, 240, 0.3);
+}
+
+.chat-sidebar [data-chat-messages]::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.7);
+}
+
+/* Formulário fixo no rodapé do chat */
+.chat-sidebar [data-chat-form] {
+  flex-shrink: 0;
+  border-top: 1px solid rgb(226, 232, 240);
+}
+
+/* Responsividade em desktop grande */
+@media (min-width: 1536px) {
+  .chat-sidebar {
+    right: calc((100vw - 80rem) / 2 + 2rem);
+  }
+}
+
+/* Responsividade em laptop */
+@media (max-width: 1280px) {
+  .chat-sidebar {
+    right: 1.5rem;
+    max-width: 24rem;
+  }
+}
+
+/* Responsividade em tablet */
+@media (max-width: 1024px) {
+  .chat-sidebar {
+    right: 1rem;
+    left: 1rem;
+    width: calc(100% - 2rem);
+    max-width: none;
+  }
+}
+
+/* Responsividade em mobile grande */
+@media (max-width: 768px) {
+  .chat-sidebar {
+    right: 0.75rem;
+    left: 0.75rem;
+    width: calc(100% - 1.5rem);
+    max-width: none;
+    height: calc(100vh - var(--header-height, 70px) - var(--footer-height, 80px) - 1.5rem);
+  }
+}
+
+/* Responsividade em mobile pequeno */
+@media (max-width: 480px) {
+  .chat-sidebar {
+    right: 0.5rem;
+    left: 0.5rem;
+    width: calc(100% - 1rem);
+    height: calc(100vh - var(--header-height, 60px) - var(--footer-height, 70px) - 0.5rem);
+    max-width: none;
+    border-radius: 1rem;
+  }
+}
+
+/* Dark Mode - Chat Sidebar */
+.dark .chat-sidebar {
+  border-color: rgb(30, 41, 59);
+  background-color: rgb(15, 23, 42);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+}
+
+.dark .chat-sidebar > div:first-child {
+  border-bottom-color: rgb(30, 41, 59);
+}
+
+.dark .chat-sidebar [data-chat-messages] {
+  scrollbar-color: rgba(100, 116, 139, 0.7) rgba(30, 41, 59, 0.5);
+}
+
+.dark .chat-sidebar [data-chat-messages]::-webkit-scrollbar-track {
+  background: rgba(30, 41, 59, 0.5);
+}
+
+.dark .chat-sidebar [data-chat-messages]::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.6);
+  border-color: rgba(30, 41, 59, 0.5);
+}
+
+.dark .chat-sidebar [data-chat-messages]::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.8);
+}
+
+.dark .chat-sidebar [data-chat-form] {
+  border-top-color: rgb(30, 41, 59);
+}
+
+/* Dark Mode - Header */
+.dark header {
+  border-bottom-color: rgb(30, 41, 59);
+  background-color: rgba(15, 23, 42, 0.8);
+}
+
+/* Dark Mode - Transitions Suaves */
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
