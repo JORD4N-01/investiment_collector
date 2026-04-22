@@ -168,6 +168,73 @@ html {
   background-color: rgba(15, 23, 42, 0.8);
 }
 
+/* Dark Mode - Inputs e Selects */
+.dark input[type="text"],
+.dark input[type="number"],
+.dark input[type="email"],
+.dark input[type="password"],
+.dark input[type="date"],
+.dark input[type="time"],
+.dark textarea,
+.dark select {
+  background-color: rgb(55, 65, 81) !important;
+  border-color: rgb(75, 85, 99) !important;
+  color: rgb(241, 245, 249) !important;
+}
+
+/* Inputs com valores preenchidos em dark mode */
+.dark input[type="text"]:autofill,
+.dark input[type="number"]:autofill,
+.dark input[type="email"]:autofill,
+.dark input[type="password"]:autofill {
+  -webkit-autofill-text-color: rgb(241, 245, 249) !important;
+  color: rgb(241, 245, 249) !important;
+}
+
+.dark input[type="text"]::placeholder,
+.dark input[type="number"]::placeholder,
+.dark input[type="email"]::placeholder,
+.dark input[type="password"]::placeholder,
+.dark textarea::placeholder {
+  color: rgb(148, 163, 184) !important;
+}
+
+.dark input[type="text"]:focus,
+.dark input[type="number"]:focus,
+.dark input[type="email"]:focus,
+.dark input[type="password"]:focus,
+.dark input[type="date"]:focus,
+.dark input[type="time"]:focus,
+.dark textarea:focus,
+.dark select:focus {
+  border-color: rgb(59, 130, 246) !important;
+  outline: none;
+  color: rgb(241, 245, 249) !important;
+}
+
+/* Dark Mode - Range inputs (sliders) */
+.dark input[type="range"] {
+  accent-color: rgb(59, 130, 246);
+}
+
+/* Dark Mode - Canvas para gráficos */
+.dark canvas {
+  filter: brightness(1.1);
+}
+
+/* Dark Mode - Garantir visibilidade de todos os valores numéricos em divs */
+.dark [data-result-final],
+.dark [data-result-interest],
+.dark [data-result-contrib],
+.dark [data-result-rate],
+.dark [data-fund-name],
+.dark [data-fund-meta],
+.dark [data-fund-return],
+.dark [data-fund-risk],
+.dark [data-fund-horizon] {
+  color: rgb(241, 245, 249) !important;
+}
+
 /* Dark Mode - Transitions Suaves */
 html {
   transition: background-color 0.3s ease, color 0.3s ease;
@@ -175,4 +242,10 @@ html {
 
 body {
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+input,
+select,
+textarea {
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }

@@ -10,14 +10,14 @@
   <section class="mb-6">
     <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 class="text-2xl font-semibold text-slate-900">Dashboard</h1>
-        <p class="mt-1 text-sm text-slate-600">
+        <h1 class="text-2xl font-semibold text-slate-900 dark:text-slate-50">Dashboard</h1>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
           Olá, <span class="font-semibold">{{ user_display_name }}</span> · Perfil: <span class="font-semibold">{{ investor_profile }}</span>
         </p>
       </div>
 
       <div class="flex flex-col gap-2 sm:flex-row">
-        <a href="{% url 'questionnaire:result' %}" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-center text-sm font-semibold text-slate-800 hover:bg-slate-50">
+        <a href="{% url 'questionnaire:result' %}" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-center text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
           Ver resultado
         </a>
         <a href="{% url 'simulation:index' %}" class="rounded-xl bg-blue-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-blue-700">
@@ -32,46 +32,46 @@
     <div class="space-y-6">
       <!-- Resumo -->
       <div class="grid gap-4 md:grid-cols-3">
-        <div class="rounded-3xl border border-slate-200 bg-white p-6">
-          <div class="text-xs font-semibold text-slate-500">Score</div>
-          <div class="mt-1 text-2xl font-semibold text-slate-900">{{ investor_score }}</div>
-          <p class="mt-2 text-sm text-slate-600">Indicador educativo para o MVP.</p>
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-800">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Score</div>
+          <div class="mt-1 text-2xl font-semibold text-slate-900 dark:text-slate-50">{{ investor_score }}</div>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Indicador educativo para o MVP.</p>
         </div>
 
-        <div class="rounded-3xl border border-slate-200 bg-white p-6">
-          <div class="text-xs font-semibold text-slate-500">Foco</div>
-          <div class="mt-1 text-lg font-semibold text-slate-900">Diversificação</div>
-          <p class="mt-2 text-sm text-slate-600">Equilibrar risco e retorno no tempo.</p>
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-800">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Foco</div>
+          <div class="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-50">Diversificação</div>
+          <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Equilibrar risco e retorno no tempo.</p>
         </div>
 
-        <div class="rounded-3xl border border-slate-200 bg-white p-6">
-          <div class="text-xs font-semibold text-slate-500">Ação rápida</div>
-          <div class="mt-1 text-lg font-semibold text-slate-900">Refazer questionário</div>
-          <a class="mt-3 inline-flex text-sm font-semibold text-blue-700 hover:text-blue-800" href="{% url 'questionnaire:form' %}">
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-800">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Ação rápida</div>
+          <div class="mt-1 text-lg font-semibold text-slate-900 dark:text-slate-50">Refazer questionário</div>
+          <a class="mt-3 inline-flex text-sm font-semibold text-blue-700 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300" href="{% url 'questionnaire:form' %}">
             Abrir questionário →
           </a>
         </div>
       </div>
 
       <!-- Fundos (mock) -->
-      <div class="rounded-3xl border border-slate-200 bg-white p-6" data-funds-root>
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-800" data-funds-root>
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div class="text-sm font-semibold text-slate-900">Fundos (mock)</div>
-            <div class="mt-1 text-xs text-slate-500">Selecione um fundo para ver composição e contexto do assistente.</div>
+            <div class="text-sm font-semibold text-slate-900 dark:text-slate-50">Fundos (mock)</div>
+            <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">Selecione um fundo para ver composição e contexto do assistente.</div>
           </div>
 
           <div class="grid w-full gap-2 sm:w-auto sm:grid-cols-3">
             <input
               type="text"
               placeholder="Buscar..."
-              class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm outline-none ring-blue-600 focus:ring-2"
+              class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm outline-none ring-blue-600 focus:ring-2 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-50 dark:placeholder-slate-400"
               data-funds-search
             />
-            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none ring-blue-600 focus:ring-2" data-funds-classe>
+            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none ring-blue-600 focus:ring-2 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-50" data-funds-classe>
               <option value="">Classe</option>
             </select>
-            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none ring-blue-600 focus:ring-2" data-funds-subclasse>
+            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none ring-blue-600 focus:ring-2 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-50" data-funds-subclasse>
               <option value="">Subclasse</option>
             </select>
           </div>
@@ -80,38 +80,38 @@
         <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
           <!-- Lista -->
           <div class="space-y-3" data-funds-list>
-            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-700 dark:text-slate-400">
               Carregando fundos mock...
             </div>
           </div>
 
           <!-- Detalhe -->
           <div class="space-y-4">
-            <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-              <div class="text-xs font-semibold text-slate-500">Selecionado</div>
-              <div class="mt-1 text-sm font-semibold text-slate-900" data-fund-name>—</div>
-              <div class="mt-2 text-xs text-slate-600" data-fund-meta></div>
+            <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-700">
+              <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Selecionado</div>
+              <div class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-50" data-fund-name>—</div>
+              <div class="mt-2 text-xs text-slate-600 dark:text-slate-400" data-fund-meta></div>
             </div>
 
-            <div class="rounded-3xl border border-slate-200 bg-white p-5">
-              <div class="text-sm font-semibold text-slate-900">Composição (mock)</div>
+            <div class="rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800">
+              <div class="text-sm font-semibold text-slate-900 dark:text-slate-50">Composição (mock)</div>
               <div class="mt-3 space-y-3" data-fund-composition>
-                <div class="text-sm text-slate-500">Selecione um fundo para ver a composição.</div>
+                <div class="text-sm text-slate-500 dark:text-slate-400">Selecione um fundo para ver a composição.</div>
               </div>
             </div>
 
             <div class="grid gap-3 sm:grid-cols-3">
-              <div class="rounded-3xl border border-slate-200 bg-white p-4">
-                <div class="text-xs text-slate-500">Rentab. (12m)</div>
-                <div class="mt-1 text-sm font-semibold text-slate-900" data-fund-return>—</div>
+              <div class="rounded-3xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+                <div class="text-xs text-slate-500 dark:text-slate-400">Rentab. (12m)</div>
+                <div class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-50" data-fund-return>—</div>
               </div>
-              <div class="rounded-3xl border border-slate-200 bg-white p-4">
-                <div class="text-xs text-slate-500">Risco</div>
-                <div class="mt-1 text-sm font-semibold text-slate-900" data-fund-risk>—</div>
+              <div class="rounded-3xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+                <div class="text-xs text-slate-500 dark:text-slate-400">Risco</div>
+                <div class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-50" data-fund-risk>—</div>
               </div>
-              <div class="rounded-3xl border border-slate-200 bg-white p-4">
-                <div class="text-xs text-slate-500">Prazo</div>
-                <div class="mt-1 text-sm font-semibold text-slate-900" data-fund-horizon>—</div>
+              <div class="rounded-3xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+                <div class="text-xs text-slate-500 dark:text-slate-400">Prazo</div>
+                <div class="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-50" data-fund-horizon>—</div>
               </div>
             </div>
           </div>
@@ -119,16 +119,16 @@
       </div>
 
       <!-- Gráficos -->
-      <div class="rounded-3xl border border-slate-200 bg-white p-6">
+      <div class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-800">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div class="text-sm font-semibold text-slate-900">Gráficos (mock)</div>
-            <div class="mt-1 text-xs text-slate-500">Chart.js via CDN · dados educativos</div>
+            <div class="text-sm font-semibold text-slate-900 dark:text-slate-50">Gráficos (mock)</div>
+            <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">Chart.js via CDN · dados educativos</div>
           </div>
 
           <div class="flex items-center gap-2">
-            <label class="text-xs font-semibold text-slate-500" for="horizon_filter">Horizonte</label>
-            <select id="horizon_filter" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none ring-blue-600 focus:ring-2" data-dashboard-horizon>
+            <label class="text-xs font-semibold text-slate-500 dark:text-slate-400" for="horizon_filter">Horizonte</label>
+            <select id="horizon_filter" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none ring-blue-600 focus:ring-2 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-50" data-dashboard-horizon>
               <option value="6">Curto (6m)</option>
               <option value="12" selected>Médio (12m)</option>
               <option value="36">Longo (36m)</option>
@@ -137,23 +137,23 @@
         </div>
 
         <div class="mt-6 grid gap-4 md:grid-cols-3">
-          <div class="rounded-2xl border border-slate-200 p-5">
-            <div class="text-xs text-slate-500">Alocação recomendada</div>
+          <div class="rounded-2xl border border-slate-200 p-5 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Alocação recomendada</div>
             <div class="mt-4">
               <canvas height="180" data-chart-allocation></canvas>
             </div>
           </div>
 
-          <div class="rounded-2xl border border-slate-200 p-5 md:col-span-2">
-            <div class="text-xs text-slate-500">Evolução patrimonial (mock)</div>
+          <div class="rounded-2xl border border-slate-200 p-5 md:col-span-2 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Evolução patrimonial (mock)</div>
             <div class="mt-4">
               <canvas height="180" data-chart-wealth></canvas>
             </div>
           </div>
         </div>
 
-        <div class="mt-4 rounded-2xl border border-slate-200 p-5">
-          <div class="text-xs text-slate-500">Risco × retorno (comparativo)</div>
+        <div class="mt-4 rounded-2xl border border-slate-200 p-5 dark:border-slate-700">
+          <div class="text-xs text-slate-500 dark:text-slate-400">Risco × retorno (comparativo)</div>
           <div class="mt-4">
             <canvas height="120" data-chart-riskreturn></canvas>
           </div>
