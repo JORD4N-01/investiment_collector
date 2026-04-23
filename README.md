@@ -197,6 +197,46 @@ Nesta fase, o Tailwind é carregado via CDN no template base (`templates/base.ht
 
 ---
 
+## 📥 Dados CVM
+
+Para popular o banco com dados reais de fundos de investimento:
+
+```bash
+python manage.py importar_cvm
+```
+
+O comando baixa automaticamente da CVM (sem necessidade de arquivos locais):
+
+- ✅ Cadastro completo de fundos (`registro_fundo.csv`, `registro_classe.csv`, `registro_subclasse.csv`)
+- ✅ Últimos **3 meses** de informe diário (valor de cota, patrimônio líquido, nº de cotistas)
+- ✅ Composição de carteira do **mês mais recente**
+
+Para importar mais meses de histórico:
+
+```bash
+python manage.py importar_cvm --meses 6
+```
+
+Para forçar a reimportação mesmo que os dados já existam no banco:
+
+```bash
+python manage.py importar_cvm --force
+```
+
+Saída esperada no terminal:
+
+```
+=== Importação CVM ===
+  [1/3] ✓ Cadastro: X fundos importados
+  [2/3] ✓ Informe diário: X registros importados (3 meses)
+  [3/3] ✓ Carteira: X fundos importados
+✓ Importação concluída.
+```
+
+> **Nota:** se um arquivo mensal não estiver disponível (404), o comando tenta automaticamente o mês anterior e continua sem travar as outras etapas.
+
+---
+
 ## ⚠️ Aviso
 
 Este projeto é um MVP educacional. Mesmo usando dados reais (CVM), qualquer análise é **descritiva** (baseada em dados históricos) e **não garante** resultados futuros.
