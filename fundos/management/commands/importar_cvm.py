@@ -3,20 +3,23 @@ importar_cvm.py
 Management command que baixa dados abertos da CVM e popula o banco.
 
 Uso:
-    python manage.py importar_cvm               # últimos 3 meses
-    python manage.py importar_cvm --meses 6    # últimos 6 meses
-    python manage.py importar_cvm --force       # reimporta mesmo se já existir
+    python manage.py importar_cvm               # ultimos 3 meses
+    python manage.py importar_cvm --meses 6    # ultimos 6 meses
+    python manage.py importar_cvm --force       # reimporta mesmo que ja existir
 """
 from __future__ import annotations
 
 import math
+import io
+import zipfile
 from typing import Any
 
 import requests
-from django.core.management.base import BaseCommand, CommandError
+import pandas as pd
+from django.core.management.base import BaseCommand
 
 from fundos.models import Fundo, FundoCarteira, FundoInformeDiario
-from fundos.services_cvm import baixar_csv, baixar_zip_csv, ultimos_n_meses
+from fundos.services_cvm import baixar_csv, ultimos_n_meses
 
 # ---------------------------------------------------------------------------
 # URLs base
@@ -31,123 +34,86 @@ LOTE = 500
 
 
 class Command(BaseCommand):
-    help = "Baixa dados da CVM e popula o banco: cadastro, informe diário e carteira."
+    help = "Baixa dados da CVM e popula o banco: cadastro, informe diario e carteira."
 
-    # ------------------------------------------------------------------
-    # Argumentos
-    # ------------------------------------------------------------------
     def add_arguments(self, parser: Any) -> None:
         parser.add_argument(
             "--meses",
             type=int,
             default=3,
-            help="Número de meses de informe diário a importar (padrão: 3).",
+            help="Numero de meses de informe diario a importar (padrao: 3).",
         )
         parser.add_argument(
             "--force",
             action="store_true",
             default=False,
-            help="Reimporta registros mesmo que já existam no banco.",
+            help="Reimporta registros mesmo que ja existam no banco.",
         )
 
-    # ------------------------------------------------------------------
-    # Entry point
-    # ------------------------------------------------------------------
     def handle(self, *args: Any, **options: Any) -> None:
         n_meses: int = options["meses"]
         force: bool = options["force"]
 
-        self.stdout.write(self.style.MIGRATE_HEADING("\n=== Importação CVM ===\n"))
+        self.stdout.write(self.style.MIGRATE_HEADING("\n=== Importacao CVM ===\n"))
 
         # Etapa 1 – Cadastro
         cnpjs_importados = self._importar_cadastro(force)
 
-        # Etapa 2 – Informe diário
+        # Etapa 2 – Informe diario
         self._importar_informe_diario(n_meses, cnpjs_importados, force)
 
         # Etapa 3 – Carteira
         self._importar_carteira(cnpjs_importados, force)
 
-        self.stdout.write(self.style.SUCCESS("\n✓ Importação concluída.\n"))
+        self.stdout.write(self.style.SUCCESS("\n[OK] Importacao concluida.\n"))
 
-    # ------------------------------------------------------------------
-    # Etapa 1 — Cadastro de fundos
-    # ------------------------------------------------------------------
     def _importar_cadastro(self, force: bool) -> set[str]:
         self.stdout.write("  Baixando cadastro de fundos...")
-
-        urls = {
-            "registro_fundo": f"{BASE_CAD}/registro_fundo.csv",
-            "registro_classe": f"{BASE_CAD}/registro_classe.csv",
-            "registro_subclasse": f"{BASE_CAD}/registro_subclasse.csv",
-        }
-
-        dfs: dict = {}
-        for nome, url in urls.items():
-            try:
-                dfs[nome] = baixar_csv(url)
-            except requests.exceptions.Timeout:
-                self._aviso(f"Timeout ao baixar {url}. Etapa 1 abortada.")
-                return set()
-            except requests.exceptions.HTTPError as exc:
-                self._aviso(f"Erro HTTP ({exc.response.status_code}) ao baixar {url}. Etapa 1 abortada.")
-                return set()
-            except Exception as exc:  # noqa: BLE001
-                self._aviso(f"Erro inesperado ao baixar {nome}: {exc}. Etapa 1 abortada.")
-                return set()
-
-        # Merge dos 3 datasets pelo campo CNPJ_FUNDO
+        
+        url = f"{BASE_CAD}/cad_fi.csv"
         try:
-            df = dfs["registro_fundo"]
-            for extra_key in ("registro_classe", "registro_subclasse"):
-                extra = dfs[extra_key]
-                # Mantém apenas colunas que ainda não existem no df principal
-                cols_novas = ["CNPJ_FUNDO"] + [c for c in extra.columns if c not in df.columns]
-                df = df.merge(extra[cols_novas], on="CNPJ_FUNDO", how="left")
-        except Exception as exc:  # noqa: BLE001
-            self._aviso(f"Erro ao fazer merge dos CSVs de cadastro: {exc}. Etapa 1 abortada.")
+            df = baixar_csv(url)
+        except Exception as exc:
+            self._aviso(f"Erro ao baixar cadastro em {url}: {exc}. Etapa 1 abortada.")
             return set()
 
-        # Verifica colunas obrigatórias
-        colunas_obrigatorias = {"CNPJ_FUNDO", "DENOM_SOCIAL", "TP_FUNDO", "SIT"}
-        ausentes = colunas_obrigatorias - set(df.columns)
-        if ausentes:
-            self._aviso(
-                f"Colunas ausentes no cadastro: {ausentes}.\n"
-                f"Colunas disponíveis: {list(df.columns)}\n"
-                "Etapa 1 abortada."
-            )
+        cnpj_col = _detect_col(df.columns, ["CNPJ_FUNDO", "CNPJ_FUNDO_CLASSE"])
+        nome_col = _detect_col(df.columns, ["DENOM_SOCIAL", "NOME"])
+        tipo_col = _detect_col(df.columns, ["TP_FUNDO", "CLASSE"])
+        sit_col = _detect_col(df.columns, ["SIT", "SITUACAO"])
+
+        if not all([cnpj_col, nome_col, tipo_col, sit_col]):
+            self._aviso(f"Colunas obrigatorias ausentes no cadastro. Colunas: {list(df.columns)}")
             return set()
 
         # Filtros
-        df = df[df["SIT"] == SITUACAO_ATIVA]
-        df = df[df["TP_FUNDO"].isin(TIPOS_FUNDO)]
-        df = df.drop_duplicates(subset=["CNPJ_FUNDO"])
+        df = df[df[sit_col] == SITUACAO_ATIVA]
+        df = df[df[tipo_col].astype(str).str.contains("|".join(TIPOS_FUNDO), na=False)]
+        df = df.drop_duplicates(subset=[cnpj_col])
 
         importados = 0
         cnpjs: set[str] = set()
 
         for _, row in df.iterrows():
-            cnpj = str(row["CNPJ_FUNDO"]).strip()
+            cnpj = str(row[cnpj_col]).strip()
             if not cnpj:
                 continue
 
             defaults = {
-                "nome": str(row.get("DENOM_SOCIAL", "")).strip(),
-                "classe": str(row.get("TP_FUNDO", "")).strip(),
-                "subclasse": str(row.get("CLASSE_ANBIMA", "")).strip() if "CLASSE_ANBIMA" in row else "",
-                "administrador": str(row.get("NM_ADMIN", "")).strip() if "NM_ADMIN" in row else "",
-                "gestor": str(row.get("NM_GESTOR", "")).strip() if "NM_GESTOR" in row else "",
-                "situacao": str(row.get("SIT", SITUACAO_ATIVA)).strip(),
-                "tipo_anbima": str(row.get("CLASSE_ANBIMA", "")).strip() if "CLASSE_ANBIMA" in row else "",
+                "nome": str(row.get(nome_col, "")).strip(),
+                "classe": str(row.get(tipo_col, "")).strip(),
+                "subclasse": str(row.get("CLASSE_ANBIMA", "")).strip(),
+                "administrador": str(row.get("ADMIN", row.get("NM_ADMIN", ""))).strip(),
+                "gestor": str(row.get("GESTOR", row.get("NM_GESTOR", ""))).strip(),
+                "situacao": str(row.get(sit_col, SITUACAO_ATIVA)).strip(),
+                "tipo_anbima": str(row.get("CLASSE_ANBIMA", "")).strip(),
             }
 
             if force:
-                obj, _ = Fundo.objects.update_or_create(cnpj=cnpj, defaults=defaults)
+                Fundo.objects.update_or_create(cnpj=cnpj, defaults=defaults)
             else:
                 obj, created = Fundo.objects.get_or_create(cnpj=cnpj, defaults=defaults)
                 if not created:
-                    # Atualiza apenas campos vazios
                     for campo, valor in defaults.items():
                         if not getattr(obj, campo) and valor:
                             setattr(obj, campo, valor)
@@ -156,257 +122,155 @@ class Command(BaseCommand):
             cnpjs.add(cnpj)
             importados += 1
 
-        self.stdout.write(
-            self.style.SUCCESS(f"  [1/3] ✓ Cadastro: {importados} fundos importados")
-        )
+        self.stdout.write(self.style.SUCCESS(f"  [1/3] OK Cadastro: {importados} fundos importados"))
         return cnpjs
 
-    # ------------------------------------------------------------------
-    # Etapa 2 — Informe diário
-    # ------------------------------------------------------------------
-    def _importar_informe_diario(
-        self, n_meses: int, cnpjs_validos: set[str], force: bool
-    ) -> None:
+    def _importar_informe_diario(self, n_meses: int, cnpjs_validos: set[str], force: bool) -> None:
         if not cnpjs_validos:
-            self._aviso("[2/3] Nenhum CNPJ disponível. Etapa 2 pulada.")
+            self._aviso("[2/3] Nenhum CNPJ disponivel. Etapa 2 pulada.")
             return
 
         meses = ultimos_n_meses(n_meses)
-        fundo_map: dict[str, Fundo] = {
-            f.cnpj: f for f in Fundo.objects.filter(cnpj__in=cnpjs_validos)
-        }
-
+        fundo_map: dict[str, Fundo] = {f.cnpj: f for f in Fundo.objects.filter(cnpj__in=cnpjs_validos)}
         total_importados = 0
 
         for mes in meses:
             url = f"{BASE_INF}/inf_diario_fi_{mes}.zip"
             nome_csv = f"inf_diario_fi_{mes}.csv"
-            self.stdout.write(f"    ↳ Baixando informe {mes}...")
+            self.stdout.write(f"    -> Baixando informe {mes}...")
 
             try:
-                df = baixar_zip_csv(url, nome_csv)
-            except requests.exceptions.HTTPError as exc:
-                if exc.response.status_code == 404:
-                    self._aviso(f"    404 – informe {mes} não encontrado, tentando mês anterior...")
-                    # Tenta o mês imediatamente anterior a este
-                    mes_anterior = ultimos_n_meses(n_meses + 1)[-1]
-                    url2 = f"{BASE_INF}/inf_diario_fi_{mes_anterior}.zip"
-                    nome_csv2 = f"inf_diario_fi_{mes_anterior}.csv"
-                    try:
-                        df = baixar_zip_csv(url2, nome_csv2)
-                        mes = mes_anterior
-                    except Exception as exc2:  # noqa: BLE001
-                        self._aviso(f"    Mês anterior também falhou: {exc2}. Pulando.")
-                        continue
-                else:
-                    self._aviso(f"    Erro HTTP {exc.response.status_code} para {mes}. Pulando.")
-                    continue
-            except requests.exceptions.Timeout:
-                self._aviso(f"    Timeout ao baixar informe {mes}. Pulando.")
-                continue
-            except Exception as exc:  # noqa: BLE001
-                self._aviso(f"    Erro inesperado para {mes}: {exc}. Pulando.")
+                df = self._baixar_zip_csv_smart(url, nome_csv)
+            except Exception as exc:
+                self._aviso(f"    Erro ao obter {mes}: {exc}. Pulando.")
                 continue
 
-            # Valida colunas
-            colunas_obrigatorias = {"CNPJ_FUNDO", "DT_COMPTC", "VL_QUOTA", "VL_PATRIM_LIQ"}
-            ausentes = colunas_obrigatorias - set(df.columns)
-            if ausentes:
-                self._aviso(
-                    f"    Colunas ausentes em {mes}: {ausentes}. "
-                    f"Disponíveis: {list(df.columns)}. Pulando."
-                )
+            cnpj_col = _detect_col(df.columns, ["CNPJ_FUNDO", "CNPJ_FUNDO_CLASSE"])
+            if not cnpj_col:
+                self._aviso(f"    Coluna de CNPJ nao encontrada em {mes}. Pulando.")
                 continue
 
-            # Filtra apenas fundos do banco
-            df = df[df["CNPJ_FUNDO"].isin(cnpjs_validos)].copy()
-            df["DT_COMPTC"] = df["DT_COMPTC"].astype(str)
+            df = df[df[cnpj_col].isin(cnpjs_validos)].copy()
+            if df.empty:
+                continue
 
-            # Se não for --force, filtra os já importados por data
-            if not force:
-                datas_existentes: set[str] = set(
-                    FundoInformeDiario.objects.filter(
-                        fundo__cnpj__in=df["CNPJ_FUNDO"].unique()
-                    ).values_list("data", flat=True)
-                )
-                # Converte para string iso para comparação
-                datas_existentes_str = {str(d) for d in datas_existentes}
-                df = df[~df["DT_COMPTC"].isin(datas_existentes_str)]
-
-            # Salva em lotes
             objs = []
             for _, row in df.iterrows():
-                cnpj = str(row["CNPJ_FUNDO"]).strip()
-                fundo = fundo_map.get(cnpj)
-                if fundo is None:
+                fundo = fundo_map.get(str(row[cnpj_col]).strip())
+                if not fundo:
                     continue
-
-                nr_cotistas = None
-                if "NR_COTST" in row and not _is_nan(row["NR_COTST"]):
-                    try:
-                        nr_cotistas = int(float(row["NR_COTST"]))
-                    except (ValueError, TypeError):
-                        pass
-
+                
                 try:
-                    objs.append(
-                        FundoInformeDiario(
-                            fundo=fundo,
-                            data=row["DT_COMPTC"],
-                            valor_cota=float(row["VL_QUOTA"]),
-                            patrimonio_liquido=float(row["VL_PATRIM_LIQ"]),
-                            nr_cotistas=nr_cotistas,
-                        )
-                    )
-                except (ValueError, TypeError):
+                    objs.append(FundoInformeDiario(
+                        fundo=fundo,
+                        data=row["DT_COMPTC"],
+                        valor_cota=float(row["VL_QUOTA"]),
+                        patrimonio_liquido=float(row["VL_PATRIM_LIQ"]),
+                        nr_cotistas=int(float(row["NR_COTST"])) if not _is_nan(row["NR_COTST"]) else None,
+                    ))
+                except:
                     continue
 
                 if len(objs) >= LOTE:
-                    FundoInformeDiario.objects.bulk_create(objs, ignore_conflicts=True)
+                    FundoInformeDiario.objects.bulk_create(objs, ignore_conflicts=not force)
                     total_importados += len(objs)
                     objs = []
 
             if objs:
-                FundoInformeDiario.objects.bulk_create(objs, ignore_conflicts=True)
+                FundoInformeDiario.objects.bulk_create(objs, ignore_conflicts=not force)
                 total_importados += len(objs)
 
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"  [2/3] ✓ Informe diário: {total_importados} registros importados ({n_meses} meses)"
-            )
-        )
+        self.stdout.write(self.style.SUCCESS(f"  [2/3] OK Informe diario: {total_importados} registros importados"))
 
-    # ------------------------------------------------------------------
-    # Etapa 3 — Carteira
-    # ------------------------------------------------------------------
     def _importar_carteira(self, cnpjs_validos: set[str], force: bool) -> None:
         if not cnpjs_validos:
-            self._aviso("[3/3] Nenhum CNPJ disponível. Etapa 3 pulada.")
             return
 
-        mes = ultimos_n_meses(1)[0]
-        url = f"{BASE_CDA}/cda_fi_{mes}.zip"
-        nome_csv = f"cda_fi_{mes}.csv"
-        self.stdout.write(f"    ↳ Baixando carteira {mes}...")
+        meses_tentar = ultimos_n_meses(3)
+        df = None
+        mes_escolhido = None
 
-        try:
-            df = baixar_zip_csv(url, nome_csv)
-        except requests.exceptions.HTTPError as exc:
-            if exc.response.status_code == 404:
-                self._aviso(f"    404 – carteira {mes} não encontrada, tentando mês anterior...")
-                mes = ultimos_n_meses(2)[1]
-                url = f"{BASE_CDA}/cda_fi_{mes}.zip"
-                nome_csv = f"cda_fi_{mes}.csv"
-                try:
-                    df = baixar_zip_csv(url, nome_csv)
-                except Exception as exc2:  # noqa: BLE001
-                    self._aviso(f"    Mês anterior também falhou: {exc2}. Etapa 3 abortada.")
-                    return
-            else:
-                self._aviso(f"    Erro HTTP {exc.response.status_code}. Etapa 3 abortada.")
-                return
-        except requests.exceptions.Timeout:
-            self._aviso("    Timeout ao baixar carteira. Etapa 3 abortada.")
-            return
-        except Exception as exc:  # noqa: BLE001
-            self._aviso(f"    Erro inesperado: {exc}. Etapa 3 abortada.")
-            return
-
-        # Detecta colunas disponíveis e valida
-        colunas_obrigatorias = {"CNPJ_FUNDO"}
-        ausentes = colunas_obrigatorias - set(df.columns)
-        if ausentes:
-            self._aviso(
-                f"    Colunas ausentes na carteira: {ausentes}. "
-                f"Disponíveis: {list(df.columns)}. Etapa 3 abortada."
-            )
-            return
-
-        # Identifica coluna de categoria e valor de mercado (nomes variam por ano)
-        col_categoria = _detect_col(df.columns, ["DS_ATIVO", "TP_APLIC", "CATEGORIA"])
-        col_valor = _detect_col(df.columns, ["VL_MERC_POS_FINAL", "VL_MERCADO", "VL_MERC"])
-
-        df = df[df["CNPJ_FUNDO"].isin(cnpjs_validos)].copy()
-        competencia = f"{mes[:4]}-{mes[4:]}"  # ex: 2026-03
-
-        # Mapa CNPJ → Fundo
-        fundo_map: dict[str, Fundo] = {
-            f.cnpj: f for f in Fundo.objects.filter(cnpj__in=df["CNPJ_FUNDO"].unique())
-        }
-
-        importados = 0
-        for cnpj, grupo in df.groupby("CNPJ_FUNDO"):
-            cnpj = str(cnpj).strip()
-            fundo = fundo_map.get(cnpj)
-            if fundo is None:
+        for mes in meses_tentar:
+            url = f"{BASE_CDA}/cda_fi_{mes}.zip"
+            nome_csv = f"cda_fie_{mes}.csv"
+            self.stdout.write(f"    -> Tentando carteira {mes}...")
+            try:
+                df = self._baixar_zip_csv_smart(url, nome_csv)
+                mes_escolhido = mes
+                break
+            except Exception:
                 continue
 
-            # Monta JSON de itens agrupados por categoria
-            itens: list[dict] = []
-            valor_total = 0.0
+        if df is None:
+            self._aviso("Nao foi possivel obter dados de carteira nos ultimos 3 meses.")
+            return
 
-            if col_valor:
-                grupo[col_valor] = grupo[col_valor].apply(
-                    lambda x: float(x) if not _is_nan(x) else 0.0
-                )
-                valor_total = grupo[col_valor].sum()
+        cnpj_col = _detect_col(df.columns, ["CNPJ_FUNDO_CLASSE", "CNPJ_FUNDO"])
+        if not cnpj_col:
+            self._aviso("Coluna de CNPJ nao encontrada na carteira.")
+            return
 
-            if col_categoria and col_valor and valor_total > 0:
-                por_cat = grupo.groupby(col_categoria)[col_valor].sum().reset_index()
-                for _, cat_row in por_cat.iterrows():
-                    vm = float(cat_row[col_valor])
-                    itens.append(
-                        {
-                            "categoria": str(cat_row[col_categoria]),
-                            "percentual": round(vm / valor_total * 100, 2),
-                            "valor_mercado": round(vm, 2),
-                        }
-                    )
-            elif col_categoria:
-                # Sem valor, apenas lista as categorias
-                for cat in grupo[col_categoria].dropna().unique():
-                    itens.append({"categoria": str(cat), "percentual": 0.0, "valor_mercado": 0.0})
+        df = df[df[cnpj_col].isin(cnpjs_validos)].copy()
+        competencia = f"{mes_escolhido[:4]}-{mes_escolhido[4:]}"
+        fundo_map = {f.cnpj: f for f in Fundo.objects.filter(cnpj__in=df[cnpj_col].unique())}
 
-            if force:
-                FundoCarteira.objects.update_or_create(
-                    fundo=fundo,
-                    competencia=competencia,
-                    defaults={"itens": itens},
-                )
-            else:
-                FundoCarteira.objects.get_or_create(
-                    fundo=fundo,
-                    competencia=competencia,
-                    defaults={"itens": itens},
-                )
+        importados = 0
+        col_cat = _detect_col(df.columns, ["TP_APLIC", "CATEGORIA", "DS_ATIVO"])
+        col_val = _detect_col(df.columns, ["VL_MERC_POS_FINAL", "VL_MERCADO", "VL_VALOR"])
 
+        for cnpj, grupo in df.groupby(cnpj_col):
+            fundo = fundo_map.get(str(cnpj).strip())
+            if not fundo:
+                continue
+
+            itens = []
+            if col_cat and col_val:
+                v_total = grupo[col_val].sum()
+                if v_total > 0:
+                    for cat, v in grupo.groupby(col_cat)[col_val].sum().items():
+                        itens.append({
+                            "categoria": str(cat),
+                            "percentual": round((v / v_total) * 100, 2),
+                            "valor_mercado": round(float(v), 2)
+                        })
+
+            FundoCarteira.objects.update_or_create(
+                fundo=fundo, competencia=competencia, defaults={"itens": itens}
+            )
             importados += 1
 
-        self.stdout.write(
-            self.style.SUCCESS(f"  [3/3] ✓ Carteira: {importados} fundos importados")
-        )
+        self.stdout.write(self.style.SUCCESS(f"  [3/3] OK Carteira: {importados} fundos importados"))
 
-    # ------------------------------------------------------------------
-    # Helpers internos
-    # ------------------------------------------------------------------
+    def _baixar_zip_csv_smart(self, url: str, nome_esperado: str) -> pd.DataFrame:
+        response = requests.get(url, timeout=120)
+        response.raise_for_status()
+        with zipfile.ZipFile(io.BytesIO(response.content)) as z:
+            arquivos = z.namelist()
+            if nome_esperado in arquivos:
+                nome_final = nome_esperado
+            else:
+                # Tenta encontrar o arquivo mais provavel
+                provaveis = [f for f in arquivos if f.startswith("cda_fie_") or f.startswith("inf_diario_")]
+                if provaveis:
+                    nome_final = provaveis[0]
+                else:
+                    nome_final = arquivos[0]
+            
+            with z.open(nome_final) as f:
+                return pd.read_csv(f, sep=";", encoding="latin-1", low_memory=False)
+
     def _aviso(self, msg: str) -> None:
-        self.stdout.write(self.style.WARNING(f"  ⚠ {msg}"))
+        self.stdout.write(self.style.WARNING(f"  [!] {msg}"))
 
-
-# ---------------------------------------------------------------------------
-# Funções auxiliares de módulo
-# ---------------------------------------------------------------------------
 
 def _is_nan(value: Any) -> bool:
-    """Retorna True se o valor é NaN (float nan)."""
     try:
         return math.isnan(float(value))
-    except (TypeError, ValueError):
+    except:
         return False
 
 
 def _detect_col(columns: Any, candidates: list[str]) -> str | None:
-    """Retorna o primeiro candidato presente nas colunas, ou None."""
     for c in candidates:
         if c in columns:
             return c
