@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+
+{% block title %}Como Funciona · Sistema Inteligente de Recomendação de Investimentos{% endblock %}
+
+{% block content %}
+  <section class="py-12">
+    <div class="mb-12">
+      <h1 class="text-4xl font-bold text-black dark:text-white">Como Funciona</h1>
+      <p class="mt-2 text-lg text-black dark:text-gray-300">Guia passo a passo do fluxo do Sistema de Recomendação</p>
+    </div>
+
+    <!-- Passos Principais -->
+    <div class="mb-12">
+      <div class="space-y-6">
+        <!-- Passo 1 -->
+        <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur">
+          <div class="flex gap-4">
+            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-green-600 text-xl font-bold text-white">1</div>
+            <div class="flex-1">
+              <h3 class="text-2xl font-semibold text-white dark:text-white">Responda o Questionário</h3>
+              <p class="mt-3 text-white dark:text-gray-300">
+                Comece acessando a página inicial e clique em "Descobrir Perfil". 
+                Você será levado a um questionário com perguntas sobre:
+              </p>
+              <ul class="mt-4 space-y-2 text-gray-300">
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Objetivo:</strong> Por que você quer investir? (aposentadoria, compra de imóvel, etc)</span>
+                </li>
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Risco:</strong> Quanto de variação você tolera no curto prazo?</span>
+                </li>
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Prazo:</strong> Qual seu horizonte de investimento? (curto, médio, longo)</span>
+                </li>
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Experiência:</strong> Qual seu nível de conhecimento em investimentos?</span>
+                </li>
+              </ul>
+              <div class="mt-4 pt-4 border-t border-gray-700">
+                <a href="{% url 'questionnaire:form' %}" class="text-green-400 hover:text-green-300 font-semibold">
+                  Responder questionário →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Passo 2 -->
+        <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur">
+          <div class="flex gap-4">
+            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-green-600 text-xl font-bold text-white">2</div>
+            <div class="flex-1">
+              <h3 class="text-2xl font-semibold text-white dark:text-white">Receba Seu Resultado</h3>
+              <p class="mt-3 text-white dark:text-gray-300">
+                Após responder todas as perguntas, o sistema calcula seu perfil de investidor 
+                e você vê o resultado com a seguinte informação:
+              </p>
+              <ul class="mt-4 space-y-2 text-gray-300">
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Seu Perfil:</strong> Conservador, Moderado ou Arrojado</span>
+                </li>
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Descrição:</strong> Explicação detalhada do que significa seu perfil</span>
+                </li>
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Sugestões:</strong> Recomendações iniciais baseadas no seu perfil</span>
+                </li>
+              </ul>
+              <div class="mt-4 pt-4 border-t border-gray-700">
+                <p class="text-sm text-gray-400">Após responder o questionário, você será redirecionado automaticamente</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Passo 3 -->
+        <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur">
+          <div class="flex gap-4">
+            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-green-600 text-xl font-bold text-white">3</div>
+            <div class="flex-1">
+              <h3 class="text-2xl font-semibold text-white dark:text-white">Acesse o Dashboard</h3>
+              <p class="mt-3 text-white dark:text-gray-300">
+                Agora você tem acesso ao seu dashboard pessoal com informações sobre seu perfil 
+                e recomendações baseadas em seus dados:
+              </p>
+              <ul class="mt-4 space-y-2 text-gray-300">
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Score Educativo:</strong> Indicador do seu nível de conhecimento</span>
+                </li>
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Foco Recomendado:</strong> Estratégia sugerida de diversificação</span>
+                </li>
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Gráficos e Métricas:</strong> Visualização de dados (placeholders no MVP)</span>
+                </li>
+              </ul>
+              <div class="mt-4 pt-4 border-t border-gray-700">
+                <a href="{% url 'dashboard:index' %}" class="text-green-400 hover:text-green-300 font-semibold">
+                  Abrir dashboard →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Passo 4 -->
+        <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur">
+          <div class="flex gap-4">
+            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-green-600 text-xl font-bold text-white">4</div>
+            <div class="flex-1">
+              <h3 class="text-2xl font-semibold text-white dark:text-white">Simule Investimentos</h3>
+              <p class="mt-3 text-white dark:text-gray-300">
+                Teste diferentes cenários sem risco usando o simulador. Digite um valor inicial 
+                e veja como seria a projeção ao longo do tempo:
+              </p>
+              <ul class="mt-4 space-y-2 text-gray-300">
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Valor Inicial:</strong> Quanto você quer investir (ficticiamente)</span>
+                </li>
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Período:</strong> Por quanto tempo você quer simular</span>
+                </li>
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Projeção:</strong> Veja como seu investimento cresceria com diferentes taxas</span>
+                </li>
+              </ul>
+              <div class="mt-4 pt-4 border-t border-gray-700">
+                <a href="{% url 'simulation:index' %}" class="text-green-400 hover:text-green-300 font-semibold">
+                  Começar simulação →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Passo 5 -->
+        <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur">
+          <div class="flex gap-4">
+            <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-green-600 text-xl font-bold text-white">5</div>
+            <div class="flex-1">
+              <h3 class="text-2xl font-semibold text-white dark:text-white">Converse com o Chat</h3>
+              <p class="mt-3 text-white dark:text-gray-300">
+                Tem dúvidas? Use o chat para esclarecer conceitos e entender melhor o processo 
+                de recomendação (respostas simuladas no MVP):
+              </p>
+              <ul class="mt-4 space-y-2 text-gray-300">
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Dúvidas:</strong> Pergunte sobre investimentos e finanças</span>
+                </li>
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Suporte:</strong> Receba orientações sobre próximos passos</span>
+                </li>
+                <li class="flex gap-2">
+                  <span class="text-green-500">•</span>
+                  <span><strong>Educação:</strong> Aprenda conceitos básicos sobre investimentos</span>
+                </li>
+              </ul>
+              <div class="mt-4 pt-4 border-t border-gray-700">
+                <a href="{% url 'chat:index' %}" class="text-green-400 hover:text-green-300 font-semibold">
+                  Abrir chat →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Informações Adicionais -->
+    <div class="mb-12 grid gap-6 lg:grid-cols-2">
+      <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur">
+        <h3 class="text-xl font-semibold text-white dark:text-white">ℹ️ Informações Importantes</h3>
+        <ul class="mt-4 space-y-3 text-white dark:text-gray-300">
+          <li class="flex gap-2">
+            <span class="text-green-500">•</span>
+            <span>Este é um MVP (Mínimo Produto Viável) sem dados reais de mercado</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="text-green-500">•</span>
+            <span>Todas as simulações usam dados fictícios apenas para demonstração</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="text-green-500">•</span>
+            <span>As recomendações são baseadas no seu perfil, não em análise real de mercado</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="text-green-500">•</span>
+            <span>O chat fornece respostas pré-programadas (simuladas)</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur">
+        <h3 class="text-xl font-semibold text-white dark:text-white">🔄 Próximos Passos</h3>
+        <ul class="mt-4 space-y-3 text-white dark:text-gray-300">
+          <li class="flex gap-2">
+            <span class="text-green-500">•</span>
+            <span>Integração com APIs de dados de mercado em tempo real</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="text-green-500">•</span>
+            <span>Implementação de algoritmos de IA para recomendações personalizadas</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="text-green-500">•</span>
+            <span>Gráficos interativos e análises avançadas</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="text-green-500">•</span>
+            <span>Chat com IA real para suporte automático</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="flex flex-col gap-4 sm:flex-row sm:justify-center">
+      <a href="{% url 'core:funcionalidades' %}" class="rounded-xl border border-green-500 bg-green-600/10 px-6 py-3 text-center font-semibold text-white hover:bg-green-600/20">
+        Ver Funcionalidades
+      </a>
+      <a href="{% url 'questionnaire:form' %}" class="rounded-xl bg-green-600 px-6 py-3 text-center font-semibold text-white hover:bg-green-700">
+        Começar Agora
+      </a>
+    </div>
+  </section>
+{% endblock %}

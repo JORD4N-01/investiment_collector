@@ -1,12 +1,13 @@
-<footer class="border-t border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
-  <div class="mx-auto w-full max-w-6xl px-4 py-8 text-sm text-slate-600 dark:text-slate-400 sm:px-6 lg:px-8">
+<footer class="border-t border-green-700 bg-gray-900/50 dark:border-green-600 dark:bg-gray-900/50 backdrop-blur">
+  <div class="mx-auto w-full max-w-6xl px-4 py-8 text-sm text-gray-400 dark:text-gray-400 sm:px-6 lg:px-8">
     <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
       <p>© {% now 'Y' %} Sistema Inteligente de Recomendação de Investimentos</p>
       <div class="flex items-center gap-4">
-        <a class="hover:text-slate-900 dark:hover:text-slate-50" href="{% url 'core:home' %}">Home</a>
-        <a class="hover:text-slate-900 dark:hover:text-slate-50" href="{% url 'users:login' %}">Login</a>
-        <a class="hover:text-slate-900 dark:hover:text-slate-50" href="{% url 'questionnaire:form' %}">Questionário</a>
-        <a class="hover:text-slate-900 dark:hover:text-slate-50" href="{% url 'dashboard:index' %}">Dashboard</a>
+        <a class="hover:text-green-400 dark:hover:text-green-400 transition" href="{% url 'core:home' %}">Home</a>
+        <a class="hover:text-green-400 dark:hover:text-green-400 transition" href="{% url 'core:sobre' %}">Sobre</a>
+        <a class="hover:text-green-400 dark:hover:text-green-400 transition" href="{% url 'users:login' %}">Login</a>
+        <a class="hover:text-green-400 dark:hover:text-green-400 transition" href="{% url 'questionnaire:form' %}">Questionário</a>
+        <a class="hover:text-green-400 dark:hover:text-green-400 transition" href="{% url 'dashboard:index' %}">Dashboard</a>
       </div>
     </div>
   </div>

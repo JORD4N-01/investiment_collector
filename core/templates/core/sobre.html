@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Sobre · Sistema Inteligente de Recomendação de Investimentos{% endblock %}
+
+{% block content %}
+  <section class="py-12">
+    <div class="mb-12">
+      <h1 class="text-4xl font-bold text-black dark:text-white">Sobre o Sistema</h1>
+      <p class="mt-2 text-lg text-black dark:text-gray-300">Entenda como funciona o Sistema Inteligente de Recomendação de Investimentos</p>
+    </div>
+
+    <!-- Visão Geral -->
+    <div class="mb-12 grid gap-6 lg:grid-cols-2">
+      <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur">
+        <h2 class="text-2xl font-semibold text-white dark:text-white">Objetivo</h2>
+        <p class="mt-4 text-white dark:text-gray-300">
+          O objetivo é orientar decisões de investimento com base no perfil individual do investidor, 
+          trazendo recomendações e simulações simples que facilitam a compreensão do mercado de investimentos.
+        </p>
+        <p class="mt-4 text-gray-300">
+          Nesta primeira versão, focamos em estrutura, navegação, interface e experiência do usuário — 
+          sem integrações com dados de mercado em tempo real ou algoritmos de IA.
+        </p>
+      </div>
+
+      <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur">
+        <h2 class="text-2xl font-semibold text-white dark:text-white">Princípios</h2>
+        <ul class="mt-4 space-y-3 text-white dark:text-gray-300">
+          <li class="flex gap-3">
+            <span class="text-green-500">✓</span>
+            <span><strong>Clareza:</strong> Informações organizadas em cards e seções objetivas</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="text-green-500">✓</span>
+            <span><strong>Organização:</strong> Apps separados por responsabilidade e funcionalidade</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="text-green-500">✓</span>
+            <span><strong>Evolução:</strong> Base pronta para implementar perfil real, gráficos interativos e IA no futuro</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Estrutura -->
+    <div class="mb-12">
+      <h2 class="text-2xl font-semibold text-black dark:text-white mb-6">Como está organizado</h2>
+      <div class="mt-6 grid gap-4 md:grid-cols-3">
+        <div class="rounded-2xl border border-green-600 bg-gray-900/30 p-6 backdrop-blur">
+          <div class="text-sm font-semibold text-white dark:text-green-400">Core</div>
+          <p class="mt-2 text-sm text-white dark:text-gray-300">
+            Páginas principais, landing page e redirecionamentos básicos do sistema.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-green-600 bg-gray-900/30 p-6 backdrop-blur">
+          <div class="text-sm font-semibold text-green-400">Usuários</div>
+          <p class="mt-2 text-sm text-gray-300">
+            Autenticação, login e registro de novos usuários no sistema.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-green-600 bg-gray-900/30 p-6 backdrop-blur">
+          <div class="text-sm font-semibold text-green-400">Questionário</div>
+          <p class="mt-2 text-sm text-gray-300">
+            Identificação do perfil de investidor através de perguntas específicas.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-green-600 bg-gray-900/30 p-6 backdrop-blur">
+          <div class="text-sm font-semibold text-green-400">Dashboard</div>
+          <p class="mt-2 text-sm text-gray-300">
+            Visualização de métricas, gráficos e informações do investidor.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-green-600 bg-gray-900/30 p-6 backdrop-blur">
+          <div class="text-sm font-semibold text-green-400">Simulação</div>
+          <p class="mt-2 text-sm text-gray-300">
+            Ferramenta para simular investimentos e ver projeções fictícias.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-green-600 bg-gray-900/30 p-6 backdrop-blur">
+          <div class="text-sm font-semibold text-green-400">Chat</div>
+          <p class="mt-2 text-sm text-gray-300">
+            Interface de chat para suporte e esclarecimento de dúvidas (simulado).
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diferencial -->
+    <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur">
+      <h2 class="text-2xl font-semibold text-white dark:text-white mb-6">Diferencial</h2>
+      <div class="mt-6 grid gap-6 md:grid-cols-2">
+        <div>
+          <h3 class="font-semibold text-white dark:text-green-400">Simplicidade</h3>
+          <p class="mt-2 text-white dark:text-gray-300">
+            Interface limpa e intuitiva que foca na experiência do usuário, sem poluição visual ou informações desnecessárias.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-green-400">Acessibilidade</h3>
+          <p class="mt-2 text-gray-300">
+            Disponível em modo claro e escuro, com suporte a temas e responsivo para todos os dispositivos.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-green-400">Escalabilidade</h3>
+          <p class="mt-2 text-gray-300">
+            Arquitetura modular que permite adicionar novos recursos e funcionalidades sem comprometer a base existente.
+          </p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-green-400">Educação</h3>
+          <p class="mt-2 text-gray-300">
+            Foco em educar o usuário sobre os diferentes perfis de investidor e como funciona o processo de recomendação.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="mt-12 flex flex-col gap-4 sm:flex-row sm:justify-center">
+      <a href="{% url 'core:funcionalidades' %}" class="rounded-xl border border-green-500 bg-green-600/10 px-6 py-3 text-center font-semibold text-white hover:bg-green-600/20">
+        Ver Funcionalidades
+      </a>
+      <a href="{% url 'questionnaire:form' %}" class="rounded-xl bg-green-600 px-6 py-3 text-center font-semibold text-white hover:bg-green-700">
+        Descobrir Meu Perfil
+      </a>
+    </div>
+  </section>
+{% endblock %}

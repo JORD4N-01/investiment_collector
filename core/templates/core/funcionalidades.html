@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Funcionalidades · Sistema Inteligente de Recomendação de Investimentos{% endblock %}
+
+{% block content %}
+  <section class="py-12">
+    <div class="mb-12">
+      <h1 class="text-4xl font-bold text-black dark:text-white">Funcionalidades</h1>
+      <p class="mt-2 text-lg text-black dark:text-gray-300">Descubra o que você consegue fazer no Sistema de Recomendação</p>
+    </div>
+
+    <!-- Funcionalidades Principais -->
+    <div class="mb-12">
+      <h2 class="text-2xl font-semibold text-black dark:text-white mb-6">Recursos Disponíveis</h2>
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
+        <!-- Questionário -->
+        <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur hover:bg-gray-900/70 transition">
+          <div class="flex items-start gap-4">
+            <div class="text-3xl text-green-500">📋</div>
+            <div class="flex-1">
+              <h3 class="text-xl font-semibold text-white dark:text-white">Identificação de Perfil</h3>
+              <p class="mt-2 text-white dark:text-gray-300">
+                Responda um questionário detalhado que avalia seu objetivo de investimento, 
+                tolerância a risco, prazo e experiência no mercado.
+              </p>
+              <div class="mt-4">
+                <a href="{% url 'questionnaire:form' %}" class="inline-block text-green-400 hover:text-green-300 font-semibold">
+                  Começar questionário →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur hover:bg-gray-900/70 transition">
+          <div class="flex items-start gap-4">
+            <div class="text-3xl text-green-500">📊</div>
+            <div class="flex-1">
+              <h3 class="text-xl font-semibold text-white dark:text-white">Dashboard com Métricas</h3>
+              <p class="mt-2 text-white dark:text-gray-300">
+                Visualize seu perfil de investidor, score educativo, sugestões de diversificação 
+                e área para gráficos e análises em cards organizados.
+              </p>
+              <div class="mt-4">
+                <a href="{% url 'dashboard:index' %}" class="inline-block text-green-400 hover:text-green-300 font-semibold">
+                  Abrir dashboard →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulação -->
+        <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur hover:bg-gray-900/70 transition">
+          <div class="flex items-start gap-4">
+            <div class="text-3xl text-green-500">🎲</div>
+            <div class="flex-1">
+              <h3 class="text-xl font-semibold text-white dark:text-white">Simulação de Investimentos</h3>
+              <p class="mt-2 text-white dark:text-gray-300">
+                Digite um valor e simule projeções fictícias com taxas variáveis por período. 
+                Teste diferentes cenários sem risco real.
+              </p>
+              <div class="mt-4">
+                <a href="{% url 'simulation:index' %}" class="inline-block text-green-400 hover:text-green-300 font-semibold">
+                  Simular agora →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat -->
+        <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur hover:bg-gray-900/70 transition">
+          <div class="flex items-start gap-4">
+            <div class="text-3xl text-green-500">💬</div>
+            <div class="flex-1">
+              <h3 class="text-xl font-semibold text-white dark:text-white">Chat com IA (Simulado)</h3>
+              <p class="mt-2 text-white dark:text-gray-300">
+                Interface de chat para esclarecer dúvidas e entender os próximos passos. 
+                Respostas simuladas para validar a experiência do usuário.
+              </p>
+              <div class="mt-4">
+                <a href="{% url 'chat:index' %}" class="inline-block text-green-400 hover:text-green-300 font-semibold">
+                  Abrir chat →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Perfis de Investidor -->
+    <div class="mb-12">
+      <h2 class="text-2xl font-semibold text-black dark:text-white mb-6">Entenda os Perfis</h2>
+      <div class="grid gap-6 md:grid-cols-3">
+        <div class="rounded-2xl border border-blue-600 bg-gray-900/30 p-6 backdrop-blur">
+          <div class="text-lg font-semibold text-white dark:text-blue-400">🛡️ Conservador</div>
+          <p class="mt-3 text-white dark:text-gray-300">
+            Prioriza segurança e liquidez. Tolera menor variação de capital em troca de retornos mais estáveis. 
+            Ideal para quem quer preservar patrimônio.
+          </p>
+          <div class="mt-4 pt-4 border-t border-gray-700">
+            <p class="text-sm text-gray-400">Alocação típica: 70% renda fixa, 30% ações</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-yellow-600 bg-gray-900/30 p-6 backdrop-blur">
+          <div class="text-lg font-semibold text-white dark:text-yellow-400">⚖️ Moderado</div>
+          <p class="mt-3 text-white dark:text-gray-300">
+            Busca equilíbrio entre segurança e retorno. Tolera variações moderadas em troca de 
+            crescimento gradual. Melhor para investidores com médio prazo.
+          </p>
+          <div class="mt-4 pt-4 border-t border-gray-700">
+            <p class="text-sm text-gray-400">Alocação típica: 50% renda fixa, 50% ações</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-red-600 bg-gray-900/30 p-6 backdrop-blur">
+          <div class="text-lg font-semibold text-white dark:text-red-400">🚀 Arrojado</div>
+          <p class="mt-3 text-white dark:text-gray-300">
+            Maior tolerância a risco. Busca crescimento agressivo aceitando grandes oscilações 
+            no curto prazo. Ideal para longo prazo.
+          </p>
+          <div class="mt-4 pt-4 border-t border-gray-700">
+            <p class="text-sm text-gray-400">Alocação típica: 30% renda fixa, 70% ações</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Benefícios -->
+    <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur">
+      <h2 class="text-2xl font-semibold text-white dark:text-white mb-6">Benefícios do Sistema</h2>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="flex gap-4">
+          <span class="text-green-500 font-bold text-xl">✓</span>
+          <div>
+            <h4 class="font-semibold text-white dark:text-white">Autoconhecimento</h4>
+            <p class="text-white dark:text-gray-300">Identifique seu perfil real de investidor com base em perguntas objetivas</p>
+          </div>
+        </div>
+        <div class="flex gap-4">
+          <span class="text-green-500 font-bold text-xl">✓</span>
+          <div>
+            <h4 class="font-semibold text-white dark:text-white">Sem Risco Real</h4>
+            <p class="text-white dark:text-gray-300">Simule cenários fictícios antes de tomar decisões reais de investimento</p>
+          </div>
+        </div>
+        <div class="flex gap-4">
+          <span class="text-green-500 font-bold text-xl">✓</span>
+          <div>
+            <h4 class="font-semibold text-white dark:text-white">Educação</h4>
+            <p class="text-white dark:text-gray-300">Aprenda sobre perfis, diversificação e como funciona o mercado</p>
+          </div>
+        </div>
+        <div class="flex gap-4">
+          <span class="text-green-500 font-bold text-xl">✓</span>
+          <div>
+            <h4 class="font-semibold text-white dark:text-white">Interface Intuitiva</h4>
+            <p class="text-white dark:text-gray-300">Navegação simples e clara, sem jargão técnico desnecessário</p>
+          </div>
+        </div>
+        <div class="flex gap-4">
+          <span class="text-green-500 font-bold text-xl">✓</span>
+          <div>
+            <h4 class="font-semibold text-white dark:text-white">Acesso 24/7</h4>
+            <p class="text-white dark:text-gray-300">Disponível a qualquer hora, em qualquer dispositivo</p>
+          </div>
+        </div>
+        <div class="flex gap-4">
+          <span class="text-green-500 font-bold text-xl">✓</span>
+          <div>
+            <h4 class="font-semibold text-white dark:text-white">Preparado para Evolução</h4>
+            <p class="text-white dark:text-gray-300">Base tecnológica preparada para integrar IA e dados reais futuramente</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="mt-12 flex flex-col gap-4 sm:flex-row sm:justify-center">
+      <a href="{% url 'core:como_funciona' %}" class="rounded-xl border border-green-500 bg-green-600/10 px-6 py-3 text-center font-semibold text-white hover:bg-green-600/20">
+        Como Funciona
+      </a>
+      <a href="{% url 'questionnaire:form' %}" class="rounded-xl bg-green-600 px-6 py-3 text-center font-semibold text-white hover:bg-green-700">
+        Começar Agora
+      </a>
+    </div>
+  </section>
+{% endblock %}
