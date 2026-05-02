@@ -1,6 +1,18 @@
 from rest_framework import serializers
 from fundos.models import Fundo, FundoInformeDiario, FundoCarteira
 
+
+class FundoListItemSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Fundo
+        fields = ['cnpj', 'nome', 'classe', 'subclasse']
+
+
+class FundoDetailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Fundo
+        fields = ['cnpj', 'nome', 'classe', 'subclasse', 'administrador', 'gestor']
+
 class FundoSerializer(serializers.ModelSerializer):
     class Meta:
         model = Fundo

@@ -35,6 +35,7 @@ DEBUG = os.getenv('DEBUG', 'false').lower() in {'1', 'true', 'yes', 'on'}
 ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
+    'testserver',
 ]
 
 if os.getenv('ALLOWED_HOSTS'):

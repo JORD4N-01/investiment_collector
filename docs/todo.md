@@ -10,6 +10,18 @@ Status: roteiro pratico para fechar o MVP e preparar entrega.
 - Testes minimos passando.
 - Projeto executando com configuracao de producao basica.
 
+## P1 - API CVM (prioridade atual)
+
+- [ ] Fechar o contrato dos endpoints de fundos com base nos dados da CVM.
+- [ ] Garantir que a ingestao populando a base use a fonte correta da CVM e mapeie os campos sem perder informacao.
+- [ ] Implementar filtros por classe e subclasse em `GET /api/fundos/`.
+- [ ] Validar `GET /api/fundos/{cnpj}/`, `GET /api/fundos/{cnpj}/historico/` e `GET /api/fundos/{cnpj}/carteira/` com dados reais.
+- [ ] Revisar idempotencia da importacao para nao duplicar `Fundo`, `FundoInformeDiario` e `FundoCarteira`.
+- [ ] Tratar indisponibilidade da CVM com fallback e mensagens claras no comando de importacao.
+- [ ] Alinhar `docs/cvm.md`, `docs/ARCHITECTURE.md` e `README.md` com o fluxo real implementado.
+- [ ] Criar testes para a importacao e para os endpoints da API de fundos.
+- [ ] Documentar como executar a carga inicial (`python manage.py importar_cvm`) e como atualizar historicos por periodo.
+
 ## P0 - Fechar MVP funcional (alta prioridade)
 
 - [ ] Rodar smoke test completo com seed:
