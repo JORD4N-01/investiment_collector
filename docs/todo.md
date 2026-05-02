@@ -60,10 +60,10 @@ Status: roteiro pratico para fechar o MVP e preparar entrega.
 
 ## P2 - Frontend e experiencia
 
-- [ ] Trocar placeholders por graficos com dados reais (ou mocks alinhados ao banco).
-- [ ] Adicionar filtros de classe/subclasse no dashboard.
-- [ ] Integrar selecao de fundo no simulador com a tabela fundos_fundo.
-- [ ] Melhorar feedback visual de estados vazios/erro/carregamento.
+- [x] Trocar placeholders por graficos com dados reais (ou mocks alinhados ao banco).
+- [x] Adicionar filtros de classe/subclasse no dashboard.
+- [x] Integrar selecao de fundo no simulador com a tabela fundos_fundo.
+- [x] Melhorar feedback visual de estados vazios/erro/carregamento.
 
 ## P2 - Qualidade, seguranca e operacao
 
