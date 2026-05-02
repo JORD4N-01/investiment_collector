@@ -12,6 +12,8 @@ from __future__ import annotations
 import math
 import io
 import zipfile
+import calendar
+from datetime import date
 from typing import Any
 
 import requests
@@ -88,7 +90,8 @@ class Command(BaseCommand):
 
         # Filtros
         df = df[df[sit_col] == SITUACAO_ATIVA]
-        df = df[df[tipo_col].astype(str).str.contains("|".join(TIPOS_FUNDO), na=False)]
+        tipos = df[tipo_col].astype(str).str.strip()
+        df = df[tipos.isin(TIPOS_FUNDO)]
         df = df.drop_duplicates(subset=[cnpj_col])
 
         importados = 0
@@ -154,6 +157,17 @@ class Command(BaseCommand):
             if df.empty:
                 continue
 
+            if force:
+                # Reimportacao: remove previamente o periodo para evitar violacao de unicidade.
+                ano = int(mes[:4])
+                mes_num = int(mes[4:])
+                start = date(ano, mes_num, 1)
+                end = date(ano, mes_num, calendar.monthrange(ano, mes_num)[1])
+                fundos_mes = [fundo_map.get(str(c).strip()) for c in df[cnpj_col].unique()]
+                fundos_mes = [f for f in fundos_mes if f is not None]
+                if fundos_mes:
+                    FundoInformeDiario.objects.filter(fundo__in=fundos_mes, data__range=(start, end)).delete()
+
             objs = []
             for _, row in df.iterrows():
                 fundo = fundo_map.get(str(row[cnpj_col]).strip())
@@ -192,7 +206,7 @@ class Command(BaseCommand):
 
         for mes in meses_tentar:
             url = f"{BASE_CDA}/cda_fi_{mes}.zip"
-            nome_csv = f"cda_fie_{mes}.csv"
+            nome_csv = f"cda_fi_{mes}.csv"
             self.stdout.write(f"    -> Tentando carteira {mes}...")
             try:
                 df = self._baixar_zip_csv_smart(url, nome_csv)
@@ -250,7 +264,13 @@ class Command(BaseCommand):
                 nome_final = nome_esperado
             else:
                 # Tenta encontrar o arquivo mais provavel
-                provaveis = [f for f in arquivos if f.startswith("cda_fie_") or f.startswith("inf_diario_")]
+                provaveis = [
+                    f
+                    for f in arquivos
+                    if f.startswith("cda_fi_")
+                    or f.startswith("cda_fie_")
+                    or f.startswith("inf_diario_")
+                ]
                 if provaveis:
                     nome_final = provaveis[0]
                 else:

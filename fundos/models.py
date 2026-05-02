@@ -4,7 +4,7 @@ from django.db import models
 
 
 class Fundo(models.Model):
-    cnpj = models.CharField(max_length=32)
+    cnpj = models.CharField(max_length=32, unique=True)
     nome = models.CharField(max_length=255)
     classe = models.CharField(max_length=100, blank=True)
     subclasse = models.CharField(max_length=100, blank=True)
@@ -35,6 +35,9 @@ class FundoInformeDiario(models.Model):
         indexes = [
             models.Index(fields=['fundo', 'data']),
         ]
+        constraints = [
+            models.UniqueConstraint(fields=['fundo', 'data'], name='uniq_fundo_informe_por_dia'),
+        ]
 
     def __str__(self) -> str:
         return f"{self.fundo_id} - {self.data}"
@@ -44,6 +47,11 @@ class FundoCarteira(models.Model):
     fundo = models.ForeignKey(Fundo, on_delete=models.CASCADE, related_name='carteiras')
     competencia = models.CharField(max_length=7)
     itens = models.JSONField(default=list)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['fundo', 'competencia'], name='uniq_fundo_carteira_por_competencia'),
+        ]
 
     def __str__(self) -> str:
         return f"{self.fundo_id} - {self.competencia}"

@@ -4,9 +4,14 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotFound, ValidationError
 from django.shortcuts import get_object_or_404
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiTypes,
+    extend_schema,
+    inline_serializer,
+)
 
 from fundos.models import Fundo
 from fundos.selectors import (
@@ -25,7 +30,22 @@ from fundos.serializers import (
 class FundoListAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(responses={200: FundoListItemSerializer(many=True)})
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(name='classe', type=OpenApiTypes.STR, required=False),
+            OpenApiParameter(name='subclasse', type=OpenApiTypes.STR, required=False),
+            OpenApiParameter(name='q', type=OpenApiTypes.STR, required=False),
+        ],
+        responses={
+            200: inline_serializer(
+                name='FundoListResponse',
+                fields={
+                    'count': OpenApiTypes.INT,
+                    'results': FundoListItemSerializer(many=True),
+                },
+            )
+        },
+    )
     def get(self, request):
         classe = request.query_params.get('classe') or None
         subclasse = request.query_params.get('subclasse') or None
@@ -47,7 +67,31 @@ class FundoDetailAPIView(APIView):
 class FundoHistoricoAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(responses={200: FundoInformeDiarioSerializer(many=True)})
+    @extend_schema(
+        parameters=[
+            OpenApiParameter(name='inicio', type=OpenApiTypes.DATE, required=False),
+            OpenApiParameter(name='fim', type=OpenApiTypes.DATE, required=False),
+        ],
+        responses={
+            200: inline_serializer(
+                name='FundoHistoricoResponse',
+                fields={
+                    'cnpj': OpenApiTypes.STR,
+                    'inicio': OpenApiTypes.STR,
+                    'fim': OpenApiTypes.STR,
+                    'series': inline_serializer(
+                        name='FundoHistoricoSerieItem',
+                        fields={
+                            'data': OpenApiTypes.DATE,
+                            'valor_cota': OpenApiTypes.NUMBER,
+                            'patrimonio_liquido': OpenApiTypes.NUMBER,
+                        },
+                        many=True,
+                    ),
+                },
+            )
+        },
+    )
     def get(self, request, cnpj):
         fundo = get_object_or_404(Fundo, cnpj=cnpj)
 
@@ -78,7 +122,19 @@ class FundoHistoricoAPIView(APIView):
 class FundoCarteiraAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(responses={200: FundoCarteiraSerializer})
+    @extend_schema(
+        parameters=[OpenApiParameter(name='competencia', type=OpenApiTypes.STR, required=False)],
+        responses={
+            200: inline_serializer(
+                name='FundoCarteiraResponse',
+                fields={
+                    'cnpj': OpenApiTypes.STR,
+                    'competencia': OpenApiTypes.STR,
+                    'itens': OpenApiTypes.OBJECT,
+                },
+            )
+        },
+    )
     def get(self, request, cnpj):
         fundo = get_object_or_404(Fundo, cnpj=cnpj)
 
@@ -90,7 +146,7 @@ class FundoCarteiraAPIView(APIView):
             carteira = fundo_carteira_recente(fundo=fundo)
 
         if not carteira:
-            return Response({'detail': 'Carteira não encontrada.'}, status=status.HTTP_404_NOT_FOUND)
+            raise NotFound('Carteira não encontrada.')
 
         payload = FundoCarteiraSerializer(carteira).data
         return Response({'cnpj': fundo.cnpj, 'competencia': payload['competencia'], 'itens': payload['itens']})
