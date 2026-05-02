@@ -11,5 +11,18 @@
         {"tipo_ativo": "CAIXA", "percentual": 10.0}
       ]
     }
+  },
+  {
+    "model": "fundos.fundocarteira",
+    "pk": 2,
+    "fields": {
+      "fundo": 2,
+      "competencia": "2026-03",
+      "itens": [
+        {"tipo_ativo": "ACOES", "percentual": 85.0},
+        {"tipo_ativo": "CAIXA", "percentual": 10.0},
+        {"tipo_ativo": "OUTROS", "percentual": 5.0}
+      ]
+    }
   }
 ]

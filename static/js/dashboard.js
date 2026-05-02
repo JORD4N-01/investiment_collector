@@ -154,7 +154,37 @@
     const fundsRoot = $(root, '[data-funds-root]');
     if (!fundsRoot) return;
 
-    const funds = (window.MockData && window.MockData.funds) || [];
+    const API_BASE = '/api/fundos/';
+
+    function qs(params) {
+      const parts = [];
+      Object.keys(params || {}).forEach(function (k) {
+        const v = params[k];
+        if (v == null) return;
+        const s = String(v).trim();
+        if (!s) return;
+        parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(s));
+      });
+      return parts.length ? '?' + parts.join('&') : '';
+    }
+
+    function fetchJson(url) {
+      return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+        if (!r.ok) {
+          return r
+            .json()
+            .catch(function () { return null; })
+            .then(function (payload) {
+              const msg = payload && payload.detail ? payload.detail : 'Falha ao carregar dados.';
+              throw new Error(msg);
+            });
+        }
+        return r.json();
+      });
+    }
+
+    let funds = [];
+    let loading = false;
 
     const searchInput = $(fundsRoot, '[data-funds-search]');
     const classeSelect = $(fundsRoot, '[data-funds-classe]');
@@ -168,6 +198,15 @@
     const returnEl = $(fundsRoot, '[data-fund-return]');
     const riskEl = $(fundsRoot, '[data-fund-risk]');
     const horizonEl = $(fundsRoot, '[data-fund-horizon]');
+
+    function setListMessage(message) {
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      const box = document.createElement('div');
+      box.className = 'rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-sm text-gray-400 backdrop-blur';
+      box.textContent = message;
+      listEl.appendChild(box);
+    }
 
     function uniqueSorted(values) {
       return Array.from(new Set(values.filter(Boolean))).sort();
@@ -208,6 +247,46 @@
       });
     }
 
+    function renderCarteira(fund, carteiraResponse) {
+      if (!fund) return;
+      if (!compEl) return;
+
+      const itens = (carteiraResponse && carteiraResponse.itens) || [];
+      compEl.innerHTML = '';
+
+      (itens || []).forEach(function (row) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'space-y-1';
+
+        const head = document.createElement('div');
+        head.className = 'flex items-center justify-between text-xs text-gray-400';
+        const left = document.createElement('span');
+        left.textContent = row.categoria || row.tipo_ativo || '—';
+        const right = document.createElement('span');
+        right.textContent = formatPercentNumber(row.percentual);
+        head.appendChild(left);
+        head.appendChild(right);
+
+        const bar = document.createElement('div');
+        bar.className = 'h-2 w-full overflow-hidden rounded-full bg-gray-800/40';
+        const fill = document.createElement('div');
+        fill.className = 'h-2 bg-green-600';
+        fill.style.width = Math.max(0, Math.min(100, Number(row.percentual || 0))) + '%';
+        bar.appendChild(fill);
+
+        wrapper.appendChild(head);
+        wrapper.appendChild(bar);
+        compEl.appendChild(wrapper);
+      });
+
+      if (!itens || !itens.length) {
+        const empty = document.createElement('div');
+        empty.className = 'text-sm text-gray-400';
+        empty.textContent = 'Sem composição disponível.';
+        compEl.appendChild(empty);
+      }
+    }
+
     function setSelectedFund(fund) {
       if (!fund) return;
 
@@ -225,44 +304,25 @@
         metaEl.textContent = fund.cnpj + ' · ' + fund.classe + ' / ' + fund.subclasse;
       }
 
-      if (returnEl) returnEl.textContent = formatPct(fund.retorno12m);
-      if (riskEl) riskEl.textContent = fund.risco || '—';
-      if (horizonEl) horizonEl.textContent = fund.prazo || '—';
+      if (returnEl) returnEl.textContent = '—';
+      if (riskEl) riskEl.textContent = '—';
+      if (horizonEl) horizonEl.textContent = '—';
 
       if (compEl) {
         compEl.innerHTML = '';
-        (fund.carteira || []).forEach(function (row) {
-          const wrapper = document.createElement('div');
-          wrapper.className = 'space-y-1';
-
-          const head = document.createElement('div');
-          head.className = 'flex items-center justify-between text-xs text-slate-600';
-          const left = document.createElement('span');
-          left.textContent = row.categoria;
-          const right = document.createElement('span');
-          right.textContent = formatPercentNumber(row.percentual);
-          head.appendChild(left);
-          head.appendChild(right);
-
-          const bar = document.createElement('div');
-          bar.className = 'h-2 w-full overflow-hidden rounded-full bg-slate-100';
-          const fill = document.createElement('div');
-          fill.className = 'h-2 bg-blue-600';
-          fill.style.width = Math.max(0, Math.min(100, Number(row.percentual || 0))) + '%';
-          bar.appendChild(fill);
-
-          wrapper.appendChild(head);
-          wrapper.appendChild(bar);
-          compEl.appendChild(wrapper);
-        });
-
-        if (!(fund.carteira || []).length) {
-          const empty = document.createElement('div');
-          empty.className = 'text-sm text-slate-500';
-          empty.textContent = 'Sem composição disponível no mock.';
-          compEl.appendChild(empty);
-        }
+        const loading = document.createElement('div');
+        loading.className = 'text-sm text-gray-400';
+        loading.textContent = 'Carregando composição...';
+        compEl.appendChild(loading);
       }
+
+      fetchJson(API_BASE + encodeURIComponent(fund.cnpj) + '/carteira/')
+        .then(function (payload) {
+          renderCarteira(fund, payload);
+        })
+        .catch(function () {
+          renderCarteira(fund, { itens: [] });
+        });
 
       document.dispatchEvent(new CustomEvent('fund:selected', { detail: fund }));
     }
@@ -274,7 +334,7 @@
       listEl.innerHTML = '';
       if (!items.length) {
         const empty = document.createElement('div');
-        empty.className = 'rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600';
+        empty.className = 'rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-sm text-gray-400 backdrop-blur';
         empty.textContent = 'Nenhum fundo encontrado com esses filtros.';
         listEl.appendChild(empty);
         return;
@@ -283,12 +343,12 @@
       items.forEach(function (fund) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'w-full rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:bg-slate-50';
+        btn.className = 'w-full rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-left transition hover:bg-gray-900/50 backdrop-blur';
         btn.innerHTML =
-          '<div class="text-sm font-semibold text-slate-900">' +
+          '<div class="text-sm font-semibold text-white">' +
           fund.nome +
           '</div>' +
-          '<div class="mt-1 text-xs text-slate-500">' +
+          '<div class="mt-1 text-xs text-gray-400">' +
           fund.cnpj +
           ' · ' +
           fund.classe +
@@ -299,17 +359,19 @@
         btn.addEventListener('click', function () {
           setSelectedFund(fund);
           $all(listEl, 'button').forEach(function (b) {
-            b.classList.remove('ring-2', 'ring-blue-600', 'border-blue-200');
+            b.classList.remove('ring-2', 'ring-green-600', 'border-green-600');
           });
-          btn.classList.add('ring-2', 'ring-blue-600', 'border-blue-200');
+          btn.classList.add('ring-2', 'ring-green-600', 'border-green-600');
         });
 
         listEl.appendChild(btn);
       });
     }
 
-    // Preenche filtros iniciais
-    fillSelect(classeSelect, uniqueSorted(funds.map(function (f) { return f.classe; })));
+    function fillFiltersFromFunds() {
+      fillSelect(classeSelect, uniqueSorted(funds.map(function (f) { return f.classe; })));
+      refreshSubclasses();
+    }
 
     function refreshSubclasses() {
       const classe = (classeSelect && classeSelect.value) || '';
@@ -334,18 +396,38 @@
       searchInput.addEventListener('input', renderList);
     }
 
-    refreshSubclasses();
-    renderList();
+    function restoreSelectedFund() {
+      try {
+        const raw = localStorage.getItem('selectedFund');
+        if (raw) {
+          const saved = JSON.parse(raw);
+          const match = funds.find(function (f) { return f.cnpj === saved.cnpj; });
+          if (match) setSelectedFund(match);
+        }
+      } catch {}
+    }
 
-    // Restaura fundo selecionado
-    try {
-      const raw = localStorage.getItem('selectedFund');
-      if (raw) {
-        const saved = JSON.parse(raw);
-        const match = funds.find(function (f) { return f.cnpj === saved.cnpj; });
-        if (match) setSelectedFund(match);
-      }
-    } catch {}
+    function loadFunds() {
+      if (loading) return;
+      loading = true;
+      setListMessage('Carregando fundos...');
+
+      fetchJson(API_BASE + qs({}))
+        .then(function (payload) {
+          funds = (payload && payload.results) || [];
+          fillFiltersFromFunds();
+          renderList();
+          restoreSelectedFund();
+        })
+        .catch(function (err) {
+          setListMessage(err && err.message ? err.message : 'Não foi possível carregar os fundos.');
+        })
+        .finally(function () {
+          loading = false;
+        });
+    }
+
+    loadFunds();
   }
 
   document.addEventListener('DOMContentLoaded', function () {

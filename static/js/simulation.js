@@ -40,6 +40,9 @@
     const monthsSlider = $(root, '[data-slider-months]');
     const typeSelect = $(root, '[data-input-type]');
 
+    const fundField = $(root, '[data-fund-field]');
+    const fundSelect = $(root, '[data-input-fund]');
+
     const annualRateHidden = $(root, '[data-hidden-annual-rate]');
     const finalHidden = $(root, '[data-hidden-final]');
 
@@ -58,6 +61,75 @@
       fundos: 0.1,
       acoes: 0.14,
     };
+
+    function setFundFieldVisibility() {
+      if (!fundField || !fundSelect || !typeSelect) return;
+      const visible = typeSelect.value === 'fundos';
+      if (visible) {
+        fundField.classList.remove('hidden');
+        fundSelect.disabled = false;
+      } else {
+        fundField.classList.add('hidden');
+        fundSelect.disabled = true;
+        fundSelect.value = '';
+      }
+    }
+
+    function fillFundSelect(options) {
+      if (!fundSelect) return;
+
+      fundSelect.innerHTML = '';
+      const empty = document.createElement('option');
+      empty.value = '';
+      empty.textContent = 'Sem fundo (opcional)';
+      fundSelect.appendChild(empty);
+
+      (options || []).forEach(function (f) {
+        const o = document.createElement('option');
+        o.value = f.cnpj;
+        o.textContent = f.nome + ' · ' + f.cnpj;
+        fundSelect.appendChild(o);
+      });
+    }
+
+    function restoreSelectedFundPrefill() {
+      if (!fundSelect) return;
+
+      const prefill = fundSelect.getAttribute('data-prefill-fund') || '';
+      if (prefill) {
+        fundSelect.value = prefill;
+        return;
+      }
+
+      try {
+        const raw = localStorage.getItem('selectedFund');
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && saved.cnpj) {
+          fundSelect.value = saved.cnpj;
+        }
+      } catch {}
+    }
+
+    function loadFunds() {
+      if (!fundSelect) return;
+      fetch('/api/fundos/', { credentials: 'same-origin' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('Não foi possível carregar os fundos.');
+          return r.json();
+        })
+        .then(function (payload) {
+          fillFundSelect((payload && payload.results) || []);
+          restoreSelectedFundPrefill();
+        })
+        .catch(function () {
+          fundSelect.innerHTML = '';
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'Não foi possível carregar fundos';
+          fundSelect.appendChild(opt);
+        });
+    }
 
     function showError(message) {
       if (!errEl) return;
@@ -121,6 +193,12 @@
     if (monthsInput) {
       monthsInput.addEventListener('change', function () {
         syncMonths('input');
+      });
+    }
+
+    if (typeSelect) {
+      typeSelect.addEventListener('change', function () {
+        setFundFieldVisibility();
       });
     }
 
@@ -264,6 +342,9 @@
     // Sync inicial
     syncInitial('input');
     syncMonths('input');
+
+    setFundFieldVisibility();
+    loadFunds();
   }
 
   document.addEventListener('DOMContentLoaded', function () {

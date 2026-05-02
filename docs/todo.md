@@ -24,17 +24,17 @@ Status: roteiro pratico para fechar o MVP e preparar entrega.
 
 ## P0 - Fechar MVP funcional (alta prioridade)
 
-- [ ] Rodar smoke test completo com seed:
-  - [ ] python manage.py migrate
-  - [ ] python manage.py seed_mock_data --reset
-  - [ ] validar manualmente todas as telas principais
-- [ ] Revisar e corrigir erros de fluxo entre apps (users, questionnaire, dashboard, chat, simulation).
-- [ ] Garantir persistencia correta de:
-  - [ ] PerfilInvestidor (1 por usuario)
-  - [ ] RespostaQuestionario (unico por usuario/pergunta)
-  - [ ] SimulacaoInvestimento (com e sem fundo)
-- [ ] Revisar validacoes de formulario e mensagens de erro amigaveis.
-- [ ] Ajustar dados mock para ficarem consistentes com os novos campos de fundos.
+- [x] Rodar smoke test completo com seed:
+  - [x] python manage.py migrate
+  - [x] python manage.py seed_mock_data --reset
+  - [x] validar manualmente todas as telas principais
+- [x] Revisar e corrigir erros de fluxo entre apps (users, questionnaire, dashboard, chat, simulation).
+- [x] Garantir persistencia correta de:
+  - [x] PerfilInvestidor (1 por usuario)
+  - [x] RespostaQuestionario (unico por usuario/pergunta)
+  - [x] SimulacaoInvestimento (com e sem fundo)
+- [x] Revisar validacoes de formulario e mensagens de erro amigaveis.
+- [x] Ajustar dados mock para ficarem consistentes com os novos campos de fundos.
 
 ## P1 - Implementar API do contrato (backend)
 
@@ -53,10 +53,10 @@ Status: roteiro pratico para fechar o MVP e preparar entrega.
 
 ## P1 - Dados de fundos e CVM
 
-- [ ] Criar comando(s) de ingestao para Fundo, FundoInformeDiario e FundoCarteira.
-- [ ] Garantir idempotencia de importacao (nao duplicar dados).
-- [ ] Criar estrategia de atualizacao por periodo (diario/mensal).
-- [ ] Definir fallback para manter sistema funcional sem fonte externa.
+- [x] Criar comando(s) de ingestao para Fundo, FundoInformeDiario e FundoCarteira.
+- [x] Garantir idempotencia de importacao (nao duplicar dados).
+- [x] Criar estrategia de atualizacao por periodo (diario/mensal).
+- [x] Definir fallback para manter sistema funcional sem fonte externa.
 
 ## P2 - Frontend e experiencia
 

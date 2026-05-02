@@ -35,6 +35,9 @@
                 <div class="text-sm font-semibold text-white">{{ item.tipo_label }}</div>
                 <div class="mt-1 text-xs text-gray-400">
                   {{ item.obj.criado_em|date:"d/m/Y H:i" }} · {{ item.obj.prazo_meses }} meses · {{ item.obj.taxa_anual|floatformat:2 }}% a.a.
+                  {% if item.obj.fundo %}
+                    · {{ item.obj.fundo.nome }} ({{ item.obj.fundo.cnpj }})
+                  {% endif %}
                 </div>
 
                 <div class="mt-4 grid gap-2 text-sm text-gray-300 sm:grid-cols-3">
@@ -49,7 +52,7 @@
 
               <a
                 class="rounded-xl border border-green-600 bg-gray-900/30 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-gray-800 backdrop-blur"
-                href="{% url 'simulation:index' %}?valor_inicial={{ item.obj.valor_inicial }}&aporte_mensal={{ item.obj.aporte_mensal }}&prazo_meses={{ item.obj.prazo_meses }}&tipo_investimento={{ item.obj.tipo_investimento }}"
+                href="{% url 'simulation:index' %}?valor_inicial={{ item.obj.valor_inicial }}&aporte_mensal={{ item.obj.aporte_mensal }}&prazo_meses={{ item.obj.prazo_meses }}&tipo_investimento={{ item.obj.tipo_investimento }}{% if item.obj.fundo %}&cnpj_fundo={{ item.obj.fundo.cnpj }}{% endif %}"
               >
                 Re-simular
               </a>

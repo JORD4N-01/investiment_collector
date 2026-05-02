@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from django import forms
 
+from fundos.models import Fundo
+
 
 class SimulationForm(forms.Form):
 	amount = forms.CharField(required=True)
@@ -41,3 +43,19 @@ class SimulationSaveForm(forms.Form):
 	# Ex.: 8.50 significa 8,50% ao ano
 	taxa_anual = forms.DecimalField(min_value=0, max_value=100, decimal_places=2, max_digits=5, required=True)
 	valor_final = forms.DecimalField(min_value=0, decimal_places=2, max_digits=12, required=True)
+	cnpj_fundo = forms.CharField(required=False)
+
+	def clean(self):
+		cleaned = super().clean()
+		cnpj = (cleaned.get('cnpj_fundo') or '').strip()
+		if not cnpj:
+			cleaned['fundo'] = None
+			return cleaned
+
+		try:
+			cleaned['fundo'] = Fundo.objects.get(cnpj=cnpj)
+		except Fundo.DoesNotExist:
+			self.add_error('cnpj_fundo', 'Fundo não encontrado.')
+			cleaned['fundo'] = None
+
+		return cleaned

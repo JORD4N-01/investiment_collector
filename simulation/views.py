@@ -35,11 +35,14 @@ def _prefill_from_request(request) -> dict:
 	if tipo not in {'renda_fixa', 'acoes', 'fundos'}:
 		tipo = 'renda_fixa'
 
+	cnpj_fundo = (request.GET.get('cnpj_fundo') or '').strip()
+
 	return {
 		'valor_inicial': _get_decimal('valor_inicial', '1000'),
 		'aporte_mensal': _get_decimal('aporte_mensal', '200'),
 		'prazo_meses': _get_int('prazo_meses', 12),
 		'tipo_investimento': tipo,
+		'cnpj_fundo': cnpj_fundo,
 	}
 
 
@@ -55,11 +58,14 @@ def _prefill_from_post(request) -> dict:
 	if tipo not in {'renda_fixa', 'acoes', 'fundos'}:
 		tipo = 'renda_fixa'
 
+	cnpj_fundo = (request.POST.get('cnpj_fundo') or '').strip()
+
 	return {
 		'valor_inicial': valor_inicial,
 		'aporte_mensal': aporte_mensal,
 		'prazo_meses': prazo_meses,
 		'tipo_investimento': tipo,
+		'cnpj_fundo': cnpj_fundo,
 	}
 
 
@@ -83,6 +89,7 @@ def save_simulation_view(request):
 
 	SimulacaoInvestimento.objects.create(
 		usuario=request.user,
+		fundo=form.cleaned_data.get('fundo'),
 		valor_inicial=form.cleaned_data['valor_inicial'],
 		aporte_mensal=form.cleaned_data['aporte_mensal'],
 		prazo_meses=form.cleaned_data['prazo_meses'],

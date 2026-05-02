@@ -116,6 +116,20 @@
             </select>
           </div>
 
+          <div data-fund-field class="hidden">
+            <label class="text-sm font-semibold text-gray-300" for="cnpj_fundo">Fundo (opcional)</label>
+            <select
+              id="cnpj_fundo"
+              name="cnpj_fundo"
+              class="mt-2 w-full rounded-xl border border-green-700 bg-gray-900/30 px-4 py-3 text-sm text-white outline-none ring-green-600 focus:ring-2 backdrop-blur"
+              data-input-fund
+              data-prefill-fund="{{ prefill.cnpj_fundo|default:'' }}"
+            >
+              <option value="">Carregando fundos...</option>
+            </select>
+            <p class="mt-2 text-xs text-gray-400">Dica: você pode escolher um fundo selecionado no dashboard.</p>
+          </div>
+
           <input type="hidden" name="taxa_anual" data-hidden-annual-rate />
           <input type="hidden" name="valor_final" data-hidden-final />
 
