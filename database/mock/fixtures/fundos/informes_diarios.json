@@ -1,0 +1,35 @@
+[
+  {
+    "model": "fundos.fundoinformediario",
+    "pk": 1,
+    "fields": {
+      "fundo": 1,
+      "data": "2026-04-01",
+      "valor_cota": "1.00000000",
+      "patrimonio_liquido": "1000000.00",
+      "nr_cotistas": 10
+    }
+  },
+  {
+    "model": "fundos.fundoinformediario",
+    "pk": 2,
+    "fields": {
+      "fundo": 1,
+      "data": "2026-04-02",
+      "valor_cota": "1.00100000",
+      "patrimonio_liquido": "1005000.00",
+      "nr_cotistas": 12
+    }
+  },
+  {
+    "model": "fundos.fundoinformediario",
+    "pk": 3,
+    "fields": {
+      "fundo": 2,
+      "data": "2026-04-01",
+      "valor_cota": "10.00000000",
+      "patrimonio_liquido": "500000.00",
+      "nr_cotistas": 3
+    }
+  }
+]

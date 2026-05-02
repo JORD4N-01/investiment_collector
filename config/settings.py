@@ -41,6 +41,11 @@ ALLOWED_HOSTS = [
 if os.getenv('ALLOWED_HOSTS'):
     ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', '').split(',') if h.strip()]
 
+# Necessário para Django test client (e smoke checks locais) mesmo quando ALLOWED_HOSTS vem do ambiente.
+for _host in ('localhost', '127.0.0.1', 'testserver'):
+    if _host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_host)
+
 
 # Application definition
 

@@ -1,0 +1,15 @@
+[
+  {
+    "model": "fundos.fundocarteira",
+    "pk": 1,
+    "fields": {
+      "fundo": 1,
+      "competencia": "2026-03",
+      "itens": [
+        {"tipo_ativo": "TIT_PUBLICO", "percentual": 60.0},
+        {"tipo_ativo": "CDB", "percentual": 30.0},
+        {"tipo_ativo": "CAIXA", "percentual": 10.0}
+      ]
+    }
+  }
+]

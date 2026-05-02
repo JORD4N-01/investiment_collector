@@ -38,7 +38,7 @@ Status: roteiro pratico para fechar o MVP e preparar entrega.
 
 ## P1 - Implementar API do contrato (backend)
 
-- [ ] Implementar endpoints:
+- [x] Implementar endpoints:
   - [x] POST /api/questionario/
   - [x] GET /api/perfil/
   - [x] GET /api/fundos/

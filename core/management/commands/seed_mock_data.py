@@ -6,6 +6,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from chat.models import HistoricoChat
+from fundos.models import Fundo, FundoCarteira, FundoInformeDiario
 from questionnaire.models import Opcao, PerfilInvestidor, Pergunta, RespostaQuestionario
 from simulation.models import SimulacaoInvestimento
 
@@ -25,6 +26,9 @@ class Command(BaseCommand):
 		User = get_user_model()
 
 		HistoricoChat.objects.all().delete()
+		FundoCarteira.objects.all().delete()
+		FundoInformeDiario.objects.all().delete()
+		Fundo.objects.all().delete()
 		SimulacaoInvestimento.objects.all().delete()
 		RespostaQuestionario.objects.all().delete()
 		Opcao.objects.all().delete()
@@ -48,6 +52,9 @@ class Command(BaseCommand):
 			("perguntas", "questionnaire/perguntas.json"),
 			("opções", "questionnaire/opcoes.json"),
 			("respostas", "questionnaire/respostas.json"),
+			("fundos", "fundos/fundos.json"),
+			("informes diários", "fundos/informes_diarios.json"),
+			("carteiras", "fundos/carteiras.json"),
 			("simulações", "simulation/simulacoes.json"),
 			("histórico", "chat/historico.json"),
 		]
