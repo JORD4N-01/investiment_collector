@@ -4,10 +4,10 @@
 
 {% block content %}
   <section class="mx-auto max-w-md">
-    <h1 class="text-2xl font-semibold text-slate-900">Login</h1>
-    <p class="mt-2 text-sm text-slate-600">Entre para acessar questionário, dashboard, simulador e histórico.</p>
+    <h1 class="text-2xl font-semibold text-white">Login</h1>
+    <p class="mt-2 text-sm text-gray-300">Entre para acessar questionário, dashboard, simulador e histórico.</p>
 
-    <div class="mt-6 rounded-3xl border border-slate-200 bg-white p-6">
+    <div class="mt-6 rounded-3xl border border-green-600 bg-gray-900/50 p-6 backdrop-blur">
       <form class="space-y-4" method="post" novalidate>
         {% csrf_token %}
 
@@ -16,7 +16,7 @@
         {% endif %}
 
         {% if form.non_field_errors %}
-          <div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-800 dark:bg-rose-900/30 dark:text-rose-200">
             {{ form.non_field_errors|striptags }}
             <div class="mt-2 text-xs text-rose-700">
               Dica (seed): <span class="font-semibold">conservador@teste.com</span>, <span class="font-semibold">moderado@teste.com</span> ou <span class="font-semibold">arrojado@teste.com</span> · senha: <span class="font-semibold">teste123</span>
@@ -25,34 +25,34 @@
         {% endif %}
 
         <div>
-          <label class="text-sm font-medium text-slate-700" for="email">E-mail</label>
-          <input id="email" name="email" type="email" placeholder="voce@exemplo.com" value="{{ form.email.value|default:'' }}" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2" autocomplete="email" required />
+          <label class="text-sm font-medium text-gray-300" for="email">E-mail</label>
+          <input id="email" name="email" type="email" placeholder="voce@exemplo.com" value="{{ form.email.value|default:'' }}" class="mt-1 w-full rounded-xl border border-green-700 bg-gray-900/30 px-4 py-3 text-sm text-white outline-none ring-green-600 focus:ring-2 backdrop-blur placeholder-gray-500" autocomplete="email" required />
         </div>
 
         <div>
-          <label class="text-sm font-medium text-slate-700" for="password">Senha</label>
-          <input id="password" name="password" type="password" placeholder="••••••••" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none ring-blue-600 focus:ring-2" autocomplete="current-password" required />
+          <label class="text-sm font-medium text-gray-300" for="password">Senha</label>
+          <input id="password" name="password" type="password" placeholder="••••••••" class="mt-1 w-full rounded-xl border border-green-700 bg-gray-900/30 px-4 py-3 text-sm text-white outline-none ring-green-600 focus:ring-2 backdrop-blur placeholder-gray-500" autocomplete="current-password" required />
         </div>
 
-        <button type="submit" class="w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700">
+        <button type="submit" class="w-full rounded-xl bg-green-600 px-4 py-3 text-sm font-semibold text-white hover:bg-green-700">
           Entrar
         </button>
 
         <div class="relative py-2">
           <div class="absolute inset-0 flex items-center" aria-hidden="true">
-            <div class="w-full border-t border-slate-200"></div>
+            <div class="w-full border-t border-green-700"></div>
           </div>
           <div class="relative flex justify-center">
-            <span class="bg-white px-3 text-xs text-slate-500">ou</span>
+            <span class="bg-gray-900 px-3 text-xs text-gray-400">ou</span>
           </div>
         </div>
 
-        <button type="button" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50">
+        <button type="button" class="w-full rounded-xl border border-green-600 bg-gray-900/30 px-4 py-3 text-sm font-semibold text-white hover:bg-gray-800 backdrop-blur">
           Entrar com Google
         </button>
 
-        <p class="text-xs text-slate-500">
-          Não tem conta? <a class="font-semibold text-blue-700 hover:text-blue-800" href="{% url 'users:register' %}">Cadastre-se</a>.
+        <p class="text-xs text-gray-400">
+          Não tem conta? <a class="font-semibold text-green-400 hover:text-green-300" href="{% url 'users:register' %}">Cadastre-se</a>.
         </p>
       </form>
     </div>
