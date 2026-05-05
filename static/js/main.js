@@ -6,16 +6,29 @@
     if (role === 'user') {
       wrapper.className = 'mb-3 flex justify-end';
       bubble.className =
-        'max-w-[85%] rounded-2xl bg-blue-600 px-4 py-2 text-sm text-white';
+        'max-w-[85%] rounded-2xl bg-green-600 px-4 py-2 text-sm text-white';
     } else {
       wrapper.className = 'mb-3 flex justify-start';
       bubble.className =
-        'max-w-[85%] rounded-2xl bg-slate-100 px-4 py-2 text-sm text-slate-800';
+        'max-w-[85%] rounded-2xl bg-gray-800 px-4 py-2 text-sm text-white';
     }
 
+    wrapper.dataset.role = role;
     bubble.textContent = text;
     wrapper.appendChild(bubble);
     return wrapper;
+  }
+
+  function getCookie(name) {
+    if (!document.cookie) return null;
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i += 1) {
+      const cookie = cookies[i].trim();
+      if (cookie.startsWith(name + '=')) {
+        return decodeURIComponent(cookie.slice(name.length + 1));
+      }
+    }
+    return null;
   }
 
   function safeLoadSelectedFund() {
@@ -34,6 +47,38 @@
     const profileLabel = root.getAttribute('data-profile-label') || 'Moderado';
     const fund = safeLoadSelectedFund();
     return { profileLabel, fund };
+  }
+
+  function normalizeRoleFromNode(node) {
+    if (!node) return null;
+    if (node.dataset && node.dataset.role) return node.dataset.role;
+    const cls = String(node.className || '');
+    if (cls.includes('justify-end')) return 'user';
+    if (cls.includes('justify-start')) return 'assistant';
+    return null;
+  }
+
+  function buildHistory(messagesEl) {
+    if (!messagesEl) return [];
+    const items = [];
+
+    Array.from(messagesEl.children).forEach(function (child) {
+      const role = normalizeRoleFromNode(child);
+      if (!role) return;
+      const bubble = child.firstElementChild;
+      if (!bubble) return;
+      const content = (bubble.textContent || '').trim();
+      if (!content) return;
+      items.push({ role: role, content: content });
+    });
+
+    return items.slice(-10);
+  }
+
+  function removeEmptyPlaceholder(messagesEl) {
+    if (!messagesEl) return;
+    const placeholder = messagesEl.querySelector('[data-chat-empty]');
+    if (placeholder) placeholder.remove();
   }
 
   function getHardcodedReply(userText, ctx) {
@@ -143,19 +188,56 @@
       const value = (input && input.value ? input.value : '').trim();
       if (!value) return;
 
+      removeEmptyPlaceholder(messages);
       messages.appendChild(createBubble('user', value));
       input.value = '';
 
       if (typing) typing.classList.remove('hidden');
 
       const ctx = getContext(root);
-      const reply = getHardcodedReply(value, ctx);
+      const payload = {
+        mensagem: value,
+        historico: buildHistory(messages),
+        contexto: ctx.fund ? { fundo: ctx.fund } : {},
+      };
 
-      window.setTimeout(function () {
-        if (typing) typing.classList.add('hidden');
-        messages.appendChild(createBubble('assistant', reply));
-        messages.scrollTop = messages.scrollHeight;
-      }, 650);
+      fetch('/api/assistente/', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken') || '',
+        },
+        body: JSON.stringify(payload),
+      })
+        .then(function (response) {
+          if (!response.ok) {
+            return response
+              .json()
+              .catch(function () { return null; })
+              .then(function (payload) {
+                const msg = payload && payload.error && payload.error.message
+                  ? payload.error.message
+                  : 'Nao foi possivel responder agora. Tente novamente.';
+                throw new Error(msg);
+              });
+          }
+          return response.json();
+        })
+        .then(function (data) {
+          const reply = data && data.resposta ? data.resposta : 'Resposta indisponivel.';
+          messages.appendChild(createBubble('assistant', reply));
+        })
+        .catch(function (err) {
+          const msg = err && err.message
+            ? err.message
+            : 'Nao foi possivel responder agora. Tente novamente.';
+          messages.appendChild(createBubble('assistant', msg));
+        })
+        .finally(function () {
+          if (typing) typing.classList.add('hidden');
+          messages.scrollTop = messages.scrollHeight;
+        });
     });
   }
 

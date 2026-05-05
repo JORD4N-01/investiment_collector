@@ -43,6 +43,11 @@ class AssistenteAPIView(APIView):
 
 		mensagem = serializer.validated_data['mensagem']
 		contexto = montar_contexto(request.user, session=request.session)
+		payload_contexto = serializer.validated_data.get('contexto') or {}
+		if isinstance(payload_contexto, dict):
+			payload_fundo = payload_contexto.get('fundo')
+			if payload_fundo and not contexto.get('fundo'):
+				contexto['fundo'] = payload_fundo
 		resposta = gerar_resposta(
 			mensagem=mensagem,
 			historico=serializer.validated_data.get('historico', []),

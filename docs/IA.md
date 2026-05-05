@@ -15,14 +15,14 @@
 
 ## PASSO 1 — Configurar o Groq
 
-- [ ] Criar conta em https://console.groq.com
-- [ ] Gerar API key gratuita
-- [ ] Adicionar no `.env`:
+- [x] Criar conta em https://console.groq.com
+- [x] Gerar API key gratuita
+- [x] Adicionar no `.env`:
   ```env
   GROQ_API_KEY=sua_chave_aqui
   GROQ_MODEL=llama-3.3-70b-versatile
   ```
-- [ ] Adicionar no `.env.example` (sem o valor real):
+- [x] Adicionar no `.env.example` (sem o valor real):
   ```env
   GROQ_API_KEY=
   GROQ_MODEL=llama-3.3-70b-versatile
@@ -31,8 +31,8 @@
   ```bash
   pip install groq
   ```
-- [ ] Adicionar `groq` ao `requirements.txt`
-- [ ] Confirmar que `settings.py` lê `GROQ_API_KEY` do ambiente:
+- [x] Adicionar `groq` ao `requirements.txt`
+- [x] Confirmar que `settings.py` lê `GROQ_API_KEY` do ambiente:
   ```python
   GROQ_API_KEY = os.environ.get('GROQ_API_KEY')
   GROQ_MODEL = os.environ.get('GROQ_MODEL', 'llama-3.3-70b-versatile')
@@ -45,13 +45,13 @@
 > O RAG consiste em buscar dados reais do banco e injetá-los no prompt antes de chamar a IA.
 > A IA nunca acessa o banco diretamente — você busca os dados e passa no contexto.
 
-- [ ] Criar `chat/services_contexto.py` com função `montar_contexto(usuario)`:
-  - [ ] Buscar perfil do usuário (`PerfilInvestidor`)
-  - [ ] Buscar última simulação do usuário (`SimulacaoInvestimento`)
-  - [ ] Buscar último fundo visualizado (via sessão ou último registro)
-  - [ ] Buscar histórico de cota dos últimos 3 meses do fundo (`FundoInformeDiario`)
-  - [ ] Buscar composição de carteira mais recente do fundo (`FundoCarteira`)
-  - [ ] Retornar dicionário estruturado:
+- [x] Criar `chat/services_contexto.py` com função `montar_contexto(usuario)`:
+  - [x] Buscar perfil do usuário (`PerfilInvestidor`)
+  - [x] Buscar última simulação do usuário (`SimulacaoInvestimento`)
+  - [x] Buscar último fundo visualizado (via sessão ou último registro)
+  - [x] Buscar histórico de cota dos últimos 3 meses do fundo (`FundoInformeDiario`)
+  - [x] Buscar composição de carteira mais recente do fundo (`FundoCarteira`)
+  - [x] Retornar dicionário estruturado:
     ```python
     {
         "perfil": {
@@ -81,15 +81,15 @@
         }
     }
     ```
-- [ ] Tratar casos onde o usuário ainda não tem perfil, fundo ou simulação (retornar campos como `None`)
+- [x] Tratar casos onde o usuário ainda não tem perfil, fundo ou simulação (retornar campos como `None`)
 
 ---
 
 ## PASSO 3 — Criar o serviço de chamada ao Groq
 
-- [ ] Criar `chat/services_groq.py` com função `gerar_resposta(mensagem, historico, contexto)`:
+- [x] Criar `chat/services_groq.py` com função `gerar_resposta(mensagem, historico, contexto)`:
 
-  - [ ] Montar o **system prompt** com contexto educativo:
+  - [x] Montar o **system prompt** com contexto educativo:
     ```
     Você é um assistente de educação financeira da plataforma Investiq.
     Seu papel é explicar conceitos financeiros de forma simples e didática,
@@ -111,7 +111,7 @@
     - Última simulação: R$ {valor_inicial} por {prazo_meses} meses → R$ {valor_final}
     ```
 
-  - [ ] Montar a lista de mensagens para o Groq:
+  - [x] Montar a lista de mensagens para o Groq:
     ```python
     messages = [
         {"role": "system", "content": system_prompt},
@@ -120,7 +120,7 @@
     ]
     ```
 
-  - [ ] Chamar a API do Groq:
+  - [x] Chamar a API do Groq:
     ```python
     from groq import Groq
     client = Groq(api_key=settings.GROQ_API_KEY)
@@ -133,17 +133,17 @@
     return response.choices[0].message.content
     ```
 
-  - [ ] Limitar histórico enviado para no máximo 10 mensagens anteriores
-  - [ ] Tratar `RateLimitError` → retornar mensagem amigável ao usuário
-  - [ ] Tratar `Timeout` → retornar mensagem amigável ao usuário
-  - [ ] Tratar qualquer exceção genérica sem deixar o endpoint quebrar
+  - [x] Limitar histórico enviado para no máximo 10 mensagens anteriores
+  - [x] Tratar `RateLimitError` → retornar mensagem amigável ao usuário
+  - [x] Tratar `Timeout` → retornar mensagem amigável ao usuário
+  - [x] Tratar qualquer exceção genérica sem deixar o endpoint quebrar
 
 ---
 
 ## PASSO 4 — Atualizar o endpoint `/api/assistente/`
 
-- [ ] Abrir a view atual de `POST /api/assistente/` em `chat/views.py`
-- [ ] Substituir a lógica mock pela chamada real:
+- [x] Abrir a view atual de `POST /api/assistente/` em `chat/views.py`
+- [x] Substituir a lógica mock pela chamada real:
   ```python
   from chat.services_contexto import montar_contexto
   from chat.services_groq import gerar_resposta
@@ -155,14 +155,14 @@
       contexto=contexto
   )
   ```
-- [ ] Salvar a troca no banco (`HistoricoChat`):
-  - [ ] Salvar mensagem do usuário com `role='user'`
-  - [ ] Salvar resposta da IA com `role='assistant'`
-- [ ] Retornar resposta no formato do contrato:
+- [x] Salvar a troca no banco (`HistoricoChat`):
+  - [x] Salvar mensagem do usuário com `role='user'`
+  - [x] Salvar resposta da IA com `role='assistant'`
+- [x] Retornar resposta no formato do contrato:
   ```json
   {"resposta": "CDI é uma taxa..."}
   ```
-- [ ] Confirmar que o endpoint ainda retorna erro padronizado em caso de falha
+- [x] Confirmar que o endpoint ainda retorna erro padronizado em caso de falha
 
 ---
 
@@ -183,24 +183,24 @@
 
 ## PASSO 6 — Integrar no frontend (sidebar da IA)
 
-- [ ] Confirmar que o chatbox da sidebar faz `POST /api/assistente/` ao enviar mensagem
-- [ ] Enviar o `historico` das últimas mensagens junto no payload
-- [ ] Exibir indicador de carregamento ("digitando...") enquanto aguarda resposta
-- [ ] Exibir mensagem de erro amigável se o endpoint falhar
-- [ ] Passar `contexto.fundo` baseado no fundo atualmente selecionado no dashboard
+- [x] Confirmar que o chatbox da sidebar faz `POST /api/assistente/` ao enviar mensagem
+- [x] Enviar o `historico` das últimas mensagens junto no payload
+- [x] Exibir indicador de carregamento ("digitando...") enquanto aguarda resposta
+- [x] Exibir mensagem de erro amigável se o endpoint falhar
+- [x] Passar `contexto.fundo` baseado no fundo atualmente selecionado no dashboard
 - [ ] Testar a sidebar com os 3 perfis de usuário
 
 ---
 
 ## PASSO 7 — Documentar
 
-- [ ] Atualizar `docs/contrato.md` com o formato final do `POST /api/assistente/`
-- [ ] Atualizar `claude.md` com a decisão:
+- [x] Atualizar `docs/contrato.md` com o formato final do `POST /api/assistente/`
+- [x] Atualizar `claude.md` com a decisão:
   ```
   2026-04-23: Integração LLM ativada via Groq API (llama-3.3-70b-versatile).
   Assistente usa RAG com dados do banco (perfil, fundo, carteira, simulação).
   ```
-- [ ] Adicionar `GROQ_API_KEY` na lista de variáveis de ambiente do README
+- [x] Adicionar `GROQ_API_KEY` na lista de variáveis de ambiente do README
 
 ---
 
