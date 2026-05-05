@@ -70,24 +70,24 @@ Status: roteiro prático para fechar o MVP e preparar entrega.
 ## ⬜ A fazer
 
 ### Assistente IA — Integração Groq + RAG
-- [ ] Criar conta em console.groq.com e gerar API key gratuita
-- [ ] Adicionar `GROQ_API_KEY` no `.env`
-- [ ] Instalar SDK: `pip install groq`
-- [ ] Criar `chat/services_groq.py` com função de chamada à API Groq
-- [ ] Implementar montagem de contexto com dados reais do banco:
-  - [ ] Perfil do usuário (tipo, score)
-  - [ ] Último fundo visualizado (nome, classe, histórico 3 meses)
-  - [ ] Composição da carteira do fundo
-  - [ ] Última simulação do usuário
-- [ ] Definir system prompt educativo (sem recomendações financeiras reais)
-- [ ] Substituir resposta mock em `POST /api/assistente/` pela chamada real ao Groq
-- [ ] Salvar interações em HistoricoChat (role user + role assistant)
-- [ ] Tratar erros de rate limit e timeout do Groq
+- [x] Criar conta em console.groq.com e gerar API key gratuita
+- [x] Adicionar `GROQ_API_KEY` no `.env`
+- [x] Instalar SDK: `pip install groq`
+- [x] Criar `chat/services_groq.py` com função de chamada à API Groq
+- [x] Implementar montagem de contexto com dados reais do banco:
+  - [x] Perfil do usuário (tipo, score)
+  - [x] Último fundo visualizado (nome, classe, histórico 3 meses)
+  - [x] Composição da carteira do fundo
+  - [x] Última simulação do usuário
+- [x] Definir system prompt educativo (sem recomendações financeiras reais)
+- [x] Substituir resposta mock em `POST /api/assistente/` pela chamada real ao Groq
+- [x] Salvar interações em HistoricoChat (role user + role assistant)
+- [x] Tratar erros de rate limit e timeout do Groq
 - [ ] Testar no Swagger com perguntas sobre CDI, perfil e fundos reais
 
 ### Frontend — UI/UX e integração final
-- [ ] Conectar chatbox da sidebar ao endpoint real `/api/assistente/`
-- [ ] Exibir contexto do fundo selecionado na sidebar da IA
+- [x] Conectar chatbox da sidebar ao endpoint real `/api/assistente/`
+- [x] Exibir contexto do fundo selecionado na sidebar da IA
 - [ ] Revisar layout e consistência visual em todas as páginas
 - [ ] Garantir responsividade mobile em todas as telas
 - [ ] Melhorar microinterações (hover, transições, loading states)
