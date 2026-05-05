@@ -13,6 +13,7 @@ Importante: **não é recomendação financeira**.
 
 ## Decisões registradas
 - **2026-04-15**: Integração com LLM (Anthropic/Claude) **adiada**. O assistente deve funcionar com **mock data / respostas mock** por enquanto.
+- **2026-05-05**: Plano de integração de IA documentado em `docs/IA.md`, mas a execução segue **adiada**; o assistente continua mock.
 - **2026-04-15**: Banco padrão definido como **PostgreSQL** (dev e produção) via `DATABASE_URL`.
 - **2026-04-15**: Criado `contrato.md` para alinhar formatos JSON entre backend e frontend.
 - **2026-04-15**: Documentação automática de API habilitada via **DRF + drf-spectacular** (Swagger/OpenAPI).
@@ -26,6 +27,7 @@ Importante: **não é recomendação financeira**.
 - **2026-04-21**: API REST implementada para os endpoints: `POST /api/questionario/`, `GET /api/perfil/`, `POST /api/simulador/`, `POST /api/assistente/`, com `services.py` por app e `serializers.py` dedicados.
 - **2026-04-21**: Criado roteamento central em `api/urls.py` e padronização de erro em `api/exceptions.py` com formato de contrato (`validation_error`, `unauthorized`, `not_found`).
 - **2026-04-21**: Regras de simulação atualizadas na API: taxa por perfil quando sem fundo (0.5%/0.8%/1.2% ao mês) e tentativa de taxa por histórico quando `cnpj_fundo` é informado.
+- **2026-05-05**: Integracao LLM ativada via Groq (llama-3.3-70b-versatile) com RAG a partir do banco (perfil, fundo, carteira, simulacao).
 
 ## Apps (Django)
 - `core`: páginas gerais/landing
@@ -49,6 +51,9 @@ Escopo atual:
   - regras/heurísticas leves
   - texto educativo e genérico
   - sem recomendações financeiras
+
+Plano futuro:
+- O roteiro de integração (Groq + RAG) está descrito em `docs/IA.md`, mas **não** está ativo no MVP atual.
 
 Contrato (definido):
 - `POST /api/assistente/`

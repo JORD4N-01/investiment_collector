@@ -9,7 +9,8 @@ from dashboard.selectors import get_profile_for_user
 
 from .models import HistoricoChat
 from .serializers import AssistenteRequestSerializer, AssistenteResponseSerializer
-from .services import resposta_mock
+from .services_contexto import montar_contexto
+from .services_groq import gerar_resposta
 from .selectors import get_sidebar_messages
 
 
@@ -41,10 +42,11 @@ class AssistenteAPIView(APIView):
 		serializer.is_valid(raise_exception=True)
 
 		mensagem = serializer.validated_data['mensagem']
-		resposta = resposta_mock(
+		contexto = montar_contexto(request.user, session=request.session)
+		resposta = gerar_resposta(
 			mensagem=mensagem,
 			historico=serializer.validated_data.get('historico', []),
-			contexto=serializer.validated_data.get('contexto', {}),
+			contexto=contexto,
 		)
 
 		HistoricoChat.objects.bulk_create(

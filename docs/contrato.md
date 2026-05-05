@@ -256,7 +256,7 @@ Regras atuais implementadas:
 
 ### POST /api/assistente/
 
-Assistente **mock** (sem LLM por enquanto). Responde com texto educativo.
+Assistente com LLM (Groq) + contexto do banco. Responde com texto educativo.
 
 Request:
 ```json
@@ -283,8 +283,9 @@ Response:
 Status: ✅ Implementado
 
 Regras atuais implementadas:
-- assistente mock (sem LLM externo)
-- dicionário de respostas para keywords: `CDI`, `Selic`, `tesouro direto`, `renda fixa`, `renda variável`, `fundo`, `ação`, `risco`, `diversificação`, `inflação`, `IPCA`
-- fallback educativo para mensagens sem match
-- salva histórico (`HistoricoChat`) para `role=user` e `role=assistant`
-- requer autenticação
+- usa Groq (LLM) com prompt educativo e regras de nao recomendacao
+- injeta contexto do banco (perfil, fundo, carteira, simulacao)
+- limita historico enviado para as ultimas 10 mensagens
+- retorna mensagem amigavel em caso de falha/timeout/limite
+- salva historico (`HistoricoChat`) para `role=user` e `role=assistant`
+- requer autenticacao

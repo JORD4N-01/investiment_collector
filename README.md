@@ -127,6 +127,10 @@ Copie `.env.example` para `.env` e escolha um banco:
 - **PostgreSQL (padrão do projeto):**
 	- `DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/investiment_collector`
 
+- **Groq (opcional):**
+	- `GROQ_API_KEY=sua_chave_aqui`
+	- `GROQ_MODEL=llama-3.3-70b-versatile`
+
 Obs.: para Postgres, garanta que o serviço está rodando e que usuário/senha estão corretos.
 
 ### 3) Aplicar migrações

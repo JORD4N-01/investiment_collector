@@ -1,0 +1,109 @@
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from django.conf import settings
+
+try:
+	from groq import Groq
+	from groq import APITimeoutError, APIError, RateLimitError
+except Exception:  # pragma: no cover - fallback for missing dependency
+	Groq = None
+	RateLimitError = APITimeoutError = APIError = Exception
+
+
+def _format_json(value: Any) -> str:
+	if value in (None, [], {}):
+		return 'Nao informado'
+	return json.dumps(value, ensure_ascii=True)
+
+
+def _build_system_prompt(contexto: dict[str, Any]) -> str:
+	perfil = (contexto or {}).get('perfil') or {}
+	fundo = (contexto or {}).get('fundo') or {}
+	simulacao = (contexto or {}).get('simulacao') or {}
+
+	perfil_tipo = perfil.get('tipo') or 'Nao informado'
+	perfil_score = perfil.get('score') if perfil.get('score') is not None else 'Nao informado'
+
+	fundo_nome = fundo.get('nome') or 'Nao informado'
+	fundo_classe = fundo.get('classe') or 'Nao informado'
+	fundo_historico = _format_json(fundo.get('historico'))
+	fundo_carteira = _format_json(fundo.get('carteira'))
+
+	sim_valor_inicial = simulacao.get('valor_inicial') if simulacao.get('valor_inicial') is not None else 'Nao informado'
+	sim_aporte = simulacao.get('aporte_mensal') if simulacao.get('aporte_mensal') is not None else 'Nao informado'
+	sim_prazo = simulacao.get('prazo_meses') if simulacao.get('prazo_meses') is not None else 'Nao informado'
+	sim_valor_final = simulacao.get('valor_final') if simulacao.get('valor_final') is not None else 'Nao informado'
+
+	return (
+		'Voce e um assistente de educacao financeira da plataforma Investiq.\n'
+		'Seu papel e explicar conceitos financeiros de forma simples e didatica,\n'
+		'ajudar o usuario a entender os graficos do dashboard e interpretar os\n'
+		'dados dos fundos de investimento.\n\n'
+		'Regras obrigatorias:\n'
+		'- Nunca faca recomendacoes financeiras reais\n'
+		'- Nunca garanta rentabilidade\n'
+		'- Sempre reforce o carater educativo da plataforma\n'
+		'- Use linguagem simples, acessivel a iniciantes\n'
+		'- Quando citar numeros, use os dados fornecidos no contexto\n\n'
+		'Dados do usuario:\n'
+		f'- Perfil: {perfil_tipo} (score: {perfil_score})\n'
+		f'- Fundo em analise: {fundo_nome} ({fundo_classe})\n'
+		f'- Historico recente: {fundo_historico}\n'
+		f'- Composicao da carteira: {fundo_carteira}\n'
+		f'- Ultima simulacao: R$ {sim_valor_inicial} + aporte R$ {sim_aporte} por {sim_prazo} meses -> R$ {sim_valor_final}\n'
+	)
+
+
+def _normalize_history(historico: list[dict[str, Any]] | None) -> list[dict[str, str]]:
+	if not historico:
+		return []
+
+	safe: list[dict[str, str]] = []
+	for item in historico[-10:]:
+		if not isinstance(item, dict):
+			continue
+		role = item.get('role')
+		content = item.get('content')
+		if role not in {'user', 'assistant'}:
+			continue
+		if content is None:
+			continue
+		safe.append({'role': role, 'content': str(content)})
+
+	return safe
+
+
+def gerar_resposta(*, mensagem: str, historico: list[dict[str, Any]] | None = None, contexto: dict[str, Any] | None = None) -> str:
+	if Groq is None:
+		return 'Servico de IA indisponivel no momento. Tente novamente mais tarde.'
+
+	if not settings.GROQ_API_KEY:
+		return 'Servico de IA indisponivel no momento. Tente novamente mais tarde.'
+
+	system_prompt = _build_system_prompt(contexto or {})
+	messages = [
+		{'role': 'system', 'content': system_prompt},
+		*_normalize_history(historico),
+		{'role': 'user', 'content': mensagem},
+	]
+
+	client = Groq(api_key=settings.GROQ_API_KEY)
+	try:
+		response = client.chat.completions.create(
+			model=settings.GROQ_MODEL,
+			messages=messages,
+			max_tokens=512,
+			temperature=0.7,
+		)
+		return response.choices[0].message.content
+	except RateLimitError:
+		return 'A IA esta recebendo muitas requisicoes agora. Tente novamente em instantes.'
+	except APITimeoutError:
+		return 'A IA demorou para responder. Tente novamente em instantes.'
+	except APIError:
+		return 'Nao foi possivel obter resposta da IA agora. Tente novamente mais tarde.'
+	except Exception:
+		return 'Nao foi possivel obter resposta da IA agora. Tente novamente mais tarde.'
