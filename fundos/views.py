@@ -4,7 +4,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.exceptions import ValidationError
 import re
 
 from django.shortcuts import get_object_or_404
@@ -163,7 +163,7 @@ class FundoCarteiraAPIView(APIView):
             carteira = fundo_carteira_recente(fundo=fundo)
 
         if not carteira:
-            raise NotFound('Carteira não encontrada.')
+            return Response({'cnpj': fundo.cnpj, 'competencia': competencia, 'itens': []})
 
         payload = FundoCarteiraSerializer(carteira).data
         return Response({'cnpj': fundo.cnpj, 'competencia': payload['competencia'], 'itens': payload['itens']})
