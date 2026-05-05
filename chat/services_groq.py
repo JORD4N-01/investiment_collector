@@ -6,6 +6,11 @@ from typing import Any
 from django.conf import settings
 
 try:
+	import requests
+except Exception:  # pragma: no cover - fallback for missing dependency
+	requests = None
+
+try:
 	from groq import Groq
 	from groq import APITimeoutError, APIError, RateLimitError
 except Exception:  # pragma: no cover - fallback for missing dependency
@@ -76,10 +81,42 @@ def _normalize_history(historico: list[dict[str, Any]] | None) -> list[dict[str,
 	return safe
 
 
-def gerar_resposta(*, mensagem: str, historico: list[dict[str, Any]] | None = None, contexto: dict[str, Any] | None = None) -> str:
-	if Groq is None:
-		return 'Servico de IA indisponivel no momento. Tente novamente mais tarde.'
+def _call_groq_http(messages: list[dict[str, str]]) -> str | None:
+	if requests is None:
+		return None
 
+	url = 'https://api.groq.com/openai/v1/chat/completions'
+	headers = {
+		'Authorization': f'Bearer {settings.GROQ_API_KEY}',
+		'Content-Type': 'application/json',
+	}
+	payload = {
+		'model': settings.GROQ_MODEL,
+		'messages': messages,
+		'max_tokens': 512,
+		'temperature': 0.7,
+	}
+
+	try:
+		response = requests.post(url, headers=headers, json=payload, timeout=20)
+		if response.status_code == 429:
+			return 'A IA esta recebendo muitas requisicoes agora. Tente novamente em instantes.'
+		response.raise_for_status()
+		data = response.json()
+		choices = data.get('choices') if isinstance(data, dict) else None
+		if not choices:
+			return None
+		message = choices[0].get('message') if isinstance(choices[0], dict) else None
+		if not message:
+			return None
+		return message.get('content')
+	except requests.Timeout:
+		return 'A IA demorou para responder. Tente novamente em instantes.'
+	except requests.RequestException:
+		return 'Nao foi possivel obter resposta da IA agora. Tente novamente mais tarde.'
+
+
+def gerar_resposta(*, mensagem: str, historico: list[dict[str, Any]] | None = None, contexto: dict[str, Any] | None = None) -> str:
 	if not settings.GROQ_API_KEY:
 		return 'Servico de IA indisponivel no momento. Tente novamente mais tarde.'
 
@@ -89,6 +126,10 @@ def gerar_resposta(*, mensagem: str, historico: list[dict[str, Any]] | None = No
 		*_normalize_history(historico),
 		{'role': 'user', 'content': mensagem},
 	]
+
+	if Groq is None:
+		fallback = _call_groq_http(messages)
+		return fallback or 'Servico de IA indisponivel no momento. Tente novamente mais tarde.'
 
 	client = Groq(api_key=settings.GROQ_API_KEY)
 	try:
