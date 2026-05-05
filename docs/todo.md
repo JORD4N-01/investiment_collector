@@ -57,13 +57,13 @@ Status: roteiro prático para fechar o MVP e preparar entrega.
 ## 🔄 Em andamento
 
 ### Migração SQLite → PostgreSQL
-- [ ] Confirmar PostgreSQL rodando e banco `investiment_collector` acessível
-- [ ] Atualizar `DATABASE_URL` no `.env` para PostgreSQL
-- [ ] Rodar `python manage.py migrate`
-- [ ] Rodar `python manage.py seed_mock_data --reset`
-- [ ] Rodar `python manage.py importar_cvm`
-- [ ] Validar todos os endpoints no Swagger com dados reais
-- [ ] Testar fluxo completo no navegador com PostgreSQL
+- [x] Confirmar PostgreSQL rodando e banco `investiment_collector` acessível
+- [x] Atualizar `DATABASE_URL` no `.env` para PostgreSQL
+- [x] Rodar `python manage.py migrate`
+- [x] Rodar `python manage.py seed_mock_data --reset`
+- [x] Rodar `python manage.py importar_cvm`
+- [x] Validar todos os endpoints no Swagger com dados reais
+- [x] Testar fluxo completo no navegador com PostgreSQL
 
 ---
 
