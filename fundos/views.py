@@ -5,6 +5,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotFound, ValidationError
+import re
+
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import (
     OpenApiParameter,
@@ -56,12 +58,27 @@ class FundoListAPIView(APIView):
         return Response({'count': len(data), 'results': data})
 
 
+def _normalize_cnpj(raw_cnpj: str) -> str:
+    return re.sub(r"\D", "", raw_cnpj or "")
+
+
+def _get_fundo_or_404(cnpj: str) -> Fundo:
+    # Try exact match first, then a digits-only version for formatted inputs.
+    try:
+        return Fundo.objects.get(cnpj=cnpj)
+    except Fundo.DoesNotExist:
+        normalized = _normalize_cnpj(cnpj)
+        if normalized and normalized != cnpj:
+            return get_object_or_404(Fundo, cnpj=normalized)
+        return get_object_or_404(Fundo, cnpj=cnpj)
+
+
 class FundoDetailAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(responses={200: FundoDetailSerializer})
     def get(self, request, cnpj):
-        fundo = get_object_or_404(Fundo, cnpj=cnpj)
+        fundo = _get_fundo_or_404(cnpj)
         return Response(FundoDetailSerializer(fundo).data)
 
 class FundoHistoricoAPIView(APIView):
@@ -93,7 +110,7 @@ class FundoHistoricoAPIView(APIView):
         },
     )
     def get(self, request, cnpj):
-        fundo = get_object_or_404(Fundo, cnpj=cnpj)
+        fundo = _get_fundo_or_404(cnpj)
 
         inicio = request.query_params.get('inicio') or None
         fim = request.query_params.get('fim') or None
@@ -136,7 +153,7 @@ class FundoCarteiraAPIView(APIView):
         },
     )
     def get(self, request, cnpj):
-        fundo = get_object_or_404(Fundo, cnpj=cnpj)
+        fundo = _get_fundo_or_404(cnpj)
 
         competencia = request.query_params.get('competencia') or None
         carteira = None
