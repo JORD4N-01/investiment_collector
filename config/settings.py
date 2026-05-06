@@ -193,7 +193,7 @@ FIXTURE_DIRS = [BASE_DIR / 'database' / 'mock' / 'fixtures']
 
 # Auth redirects (MVP)
 
-LOGIN_URL = '/login/'
+LOGIN_URL = '/'
 LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/'
 

@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
@@ -14,6 +15,7 @@ from .services_groq import gerar_resposta
 from .selectors import get_sidebar_messages
 
 
+@login_required
 def chat_view(request):
 	"""Chat com IA (simulado/hardcoded inicialmente)."""
 	profile_label = None

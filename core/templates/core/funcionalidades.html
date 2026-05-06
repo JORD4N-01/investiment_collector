@@ -43,9 +43,13 @@
                 e área para gráficos e análises em cards organizados.
               </p>
               <div class="mt-4">
-                <a href="{% url 'dashboard:index' %}" class="inline-block text-green-400 hover:text-green-300 font-semibold">
-                  Abrir dashboard →
-                </a>
+                {% if request.user.is_authenticated %}
+                  <a href="{% url 'dashboard:index' %}" class="inline-block text-green-400 hover:text-green-300 font-semibold">
+                    Abrir dashboard →
+                  </a>
+                {% else %}
+                  <span class="text-sm text-gray-400">Disponível após login</span>
+                {% endif %}
               </div>
             </div>
           </div>
@@ -62,9 +66,13 @@
                 Teste diferentes cenários sem risco real.
               </p>
               <div class="mt-4">
-                <a href="{% url 'simulation:index' %}" class="inline-block text-green-400 hover:text-green-300 font-semibold">
-                  Simular agora →
-                </a>
+                {% if request.user.is_authenticated %}
+                  <a href="{% url 'simulation:index' %}" class="inline-block text-green-400 hover:text-green-300 font-semibold">
+                    Simular agora →
+                  </a>
+                {% else %}
+                  <span class="text-sm text-gray-400">Disponível após login</span>
+                {% endif %}
               </div>
             </div>
           </div>
@@ -181,11 +189,11 @@
 
     <!-- CTA -->
     <div class="mt-12 flex flex-col gap-4 sm:flex-row sm:justify-center">
-      <a href="{% url 'core:como_funciona' %}" class="rounded-xl border border-green-500 bg-green-600/10 px-6 py-3 text-center font-semibold text-white hover:bg-green-600/20">
-        Como Funciona
+      <a href="{% url 'users:register' %}" class="rounded-xl bg-green-600 px-6 py-3 text-center font-semibold text-white hover:bg-green-700">
+        Criar conta
       </a>
-      <a href="{% url 'questionnaire:form' %}" class="rounded-xl bg-green-600 px-6 py-3 text-center font-semibold text-white hover:bg-green-700">
-        Começar Agora
+      <a href="{% url 'users:login' %}" class="rounded-xl border border-green-500 bg-green-600/10 px-6 py-3 text-center font-semibold text-white hover:bg-green-600/20">
+        Fazer login
       </a>
     </div>
   </section>
