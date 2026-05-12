@@ -1,8 +1,10 @@
-from django.db.models import QuerySet
+from django.db.models import Exists, OuterRef, QuerySet
 from fundos.models import Fundo, FundoInformeDiario, FundoCarteira
 
 def fundo_list(*, classe: str | None = None, subclasse: str | None = None, q: str | None = None) -> QuerySet[Fundo]:
-    qs = Fundo.objects.all()
+    qs = Fundo.objects.all().annotate(
+        tem_carteira=Exists(FundoCarteira.objects.filter(fundo_id=OuterRef('pk'))),
+    )
     if classe:
         qs = qs.filter(classe__iexact=classe)
     if subclasse:

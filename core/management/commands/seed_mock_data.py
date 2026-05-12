@@ -47,16 +47,16 @@ class Command(BaseCommand):
 		self._clear_seed_tables()
 
 		fixtures = [
-			("usuários", "users/usuarios.json"),
-			("perfis", "questionnaire/perfis.json"),
-			("perguntas", "questionnaire/perguntas.json"),
-			("opções", "questionnaire/opcoes.json"),
-			("respostas", "questionnaire/respostas.json"),
-			("fundos", "fundos/fundos.json"),
-			("informes diários", "fundos/informes_diarios.json"),
-			("carteiras", "fundos/carteiras.json"),
-			("simulações", "simulation/simulacoes.json"),
-			("histórico", "chat/historico.json"),
+			("usuários", "database/mock/users/usuarios.json"),
+			("perfis", "database/mock/questionnaire/perfis.json"),
+			("perguntas", "database/mock/questionnaire/perguntas.json"),
+			("opções", "database/mock/questionnaire/opcoes.json"),
+			("respostas", "database/mock/questionnaire/respostas.json"),
+			("fundos", "database/mock/fundos/fundos.json"),
+			("informes diários", "database/mock/fundos/informes_diarios.json"),
+			("carteiras", "database/mock/fundos/carteiras.json"),
+			("simulações", "database/mock/simulation/simulacoes.json"),
+			("histórico", "database/mock/chat/historico.json"),
 		]
 
 		total = len(fixtures)

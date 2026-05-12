@@ -170,29 +170,31 @@
         const collapsed = body.classList.toggle('hidden');
         toggleBtn.textContent = collapsed ? 'Expandir' : 'Colapsar';
 
-        const container = root.closest('[data-assistant-sidebar]') || root.parentElement;
-        if (collapsed) {
-          root.style.height = 'auto';
-          if (container) container.style.height = 'auto';
-        } else {
-          root.style.height = '';
-          if (container) container.style.height = '';
-        }
+        toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+        root.setAttribute('data-collapsed', collapsed ? 'true' : 'false');
       });
+
+      // estado inicial acessível
+      toggleBtn.setAttribute('aria-expanded', 'true');
+      root.setAttribute('data-collapsed', 'false');
     }
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
 
       const input = form.querySelector('input[name="message"]');
+      const sendBtn = form.querySelector('button[type="submit"]');
       const value = (input && input.value ? input.value : '').trim();
       if (!value) return;
 
       removeEmptyPlaceholder(messages);
       messages.appendChild(createBubble('user', value));
+      messages.scrollTop = messages.scrollHeight;
       input.value = '';
 
       if (typing) typing.classList.remove('hidden');
+      if (input) input.disabled = true;
+      if (sendBtn) sendBtn.disabled = true;
 
       const ctx = getContext(root);
       const payload = {
@@ -237,6 +239,9 @@
         .finally(function () {
           if (typing) typing.classList.add('hidden');
           messages.scrollTop = messages.scrollHeight;
+          if (input) input.disabled = false;
+          if (sendBtn) sendBtn.disabled = false;
+          if (input) input.focus();
         });
     });
   }
@@ -278,8 +283,34 @@
     });
   }
 
+  function wireMobileNav() {
+    const toggleBtn = document.querySelector('[data-nav-toggle]');
+    const panel = document.querySelector('[data-nav-panel]');
+
+    if (!toggleBtn || !panel) return;
+
+    function setOpen(isOpen) {
+      panel.classList.toggle('hidden', !isOpen);
+      toggleBtn.setAttribute('aria-expanded', String(isOpen));
+      toggleBtn.textContent = isOpen ? 'Fechar' : 'Menu';
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      const isOpen = panel.classList.contains('hidden');
+      setOpen(isOpen);
+    });
+
+    panel.addEventListener('click', function (e) {
+      const target = e.target;
+      if (target && target.matches && target.matches('a')) {
+        setOpen(false);
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-chat-root]').forEach(wireChat);
     initScrollReveal();
+    wireMobileNav();
   });
 })();

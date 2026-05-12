@@ -18,9 +18,10 @@
       const checked = Boolean(input && input.checked);
 
       label.classList.toggle('ring-2', checked);
-      label.classList.toggle('ring-blue-600', checked);
-      label.classList.toggle('border-blue-200', checked);
-      label.classList.toggle('bg-blue-50', checked);
+      // Manter coerência com o tema escuro (evitar "flash" claro ao selecionar)
+      label.classList.toggle('ring-green-600', checked);
+      label.classList.toggle('border-green-500', checked);
+      label.classList.toggle('bg-green-600/10', checked);
     });
   }
 

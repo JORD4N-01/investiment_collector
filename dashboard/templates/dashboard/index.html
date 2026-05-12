@@ -162,7 +162,7 @@
     </div>
 
     <!-- Sidebar Chat -->
-    <div class="h-[70vh] lg:h-auto" data-assistant-sidebar>
+    <div class="mt-6 lg:mt-0" data-assistant-sidebar>
       {% include 'chat/_sidebar.html' %}
     </div>
   </section>
@@ -170,5 +170,5 @@
 
 {% block scripts %}
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="{% static 'js/dashboard.js' %}"></script>
+  <script src="{% static 'js/dashboard.js' %}?v=1"></script>
 {% endblock %}

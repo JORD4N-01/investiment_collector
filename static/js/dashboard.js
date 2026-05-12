@@ -22,6 +22,40 @@
     return pct + '%';
   }
 
+  function normalizeReturn12m(raw) {
+    if (raw == null) return null;
+    const n = Number(raw);
+    if (!Number.isFinite(n)) return null;
+
+    // Alguns seeds guardam 0.1025 para 10.25% (fração). Outros podem vir como 10.25.
+    if (n > -1 && n < 1) return n * 100;
+    return n;
+  }
+
+  function formatReturn12m(raw) {
+    const pct = normalizeReturn12m(raw);
+    if (pct == null) return '—';
+    return pct.toFixed(2).replace('.', ',') + '%';
+  }
+
+  function deriveRiskAndHorizon(fund) {
+    const classe = String((fund && fund.classe) || '').toLowerCase();
+    const subclasse = String((fund && fund.subclasse) || '').toLowerCase();
+    const label = classe + ' ' + subclasse;
+
+    if (label.includes('renda fixa') || label.includes('referenciado') || label.includes('di')) {
+      return { risco: 'Baixo', prazo: 'Curto/Médio' };
+    }
+    if (label.includes('ações') || label.includes('acoes')) {
+      return { risco: 'Alto', prazo: 'Longo' };
+    }
+    if (label.includes('multimerc') || label.includes('fi')) {
+      return { risco: 'Médio', prazo: 'Médio/Longo' };
+    }
+
+    return { risco: '—', prazo: '—' };
+  }
+
   function formatPercentNumber(value) {
     const n = Number(value || 0);
     return n.toFixed(2).replace('.', ',') + '%';
@@ -296,6 +330,8 @@
           nome: fund.nome,
           classe: fund.classe,
           subclasse: fund.subclasse,
+          rentabilidade_12m: fund.rentabilidade_12m,
+          tem_carteira: fund.tem_carteira,
         }));
       } catch {}
 
@@ -304,9 +340,11 @@
         metaEl.textContent = fund.cnpj + ' · ' + fund.classe + ' / ' + fund.subclasse;
       }
 
-      if (returnEl) returnEl.textContent = '—';
-      if (riskEl) riskEl.textContent = '—';
-      if (horizonEl) horizonEl.textContent = '—';
+      if (returnEl) returnEl.textContent = formatReturn12m(fund.rentabilidade_12m);
+
+      const derived = deriveRiskAndHorizon(fund);
+      if (riskEl) riskEl.textContent = derived.risco;
+      if (horizonEl) horizonEl.textContent = derived.prazo;
 
       if (compEl) {
         compEl.innerHTML = '';
@@ -316,13 +354,27 @@
         compEl.appendChild(loading);
       }
 
-      fetchJson(API_BASE + encodeURIComponent(fund.cnpj) + '/carteira/')
-        .then(function (payload) {
-          renderCarteira(fund, payload);
-        })
-        .catch(function () {
-          renderCarteira(fund, { itens: [] });
-        });
+      const maybeHasCarteira = fund.tem_carteira;
+      if (maybeHasCarteira === false) {
+        renderCarteira(fund, { itens: [] });
+      } else {
+        fetchJson(API_BASE + encodeURIComponent(fund.cnpj) + '/carteira/')
+          .then(function (payload) {
+            renderCarteira(fund, payload);
+          })
+          .catch(function () {
+            renderCarteira(fund, { itens: [] });
+          });
+      }
+
+      // Caso o list endpoint não tenha trazido rentabilidade_12m, buscar no detalhe.
+      if (fund.rentabilidade_12m == null) {
+        fetchJson(API_BASE + encodeURIComponent(fund.cnpj) + '/')
+          .then(function (detail) {
+            if (returnEl) returnEl.textContent = formatReturn12m(detail && detail.rentabilidade_12m);
+          })
+          .catch(function () { /* ignore */ });
+      }
 
       document.dispatchEvent(new CustomEvent('fund:selected', { detail: fund }));
     }
@@ -344,9 +396,14 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'w-full rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-left transition hover:bg-gray-900/50 backdrop-blur';
+        const badge = fund.tem_carteira === false
+          ? '<span class="ml-2 rounded-full border border-gray-700 bg-gray-900/30 px-2 py-0.5 text-[10px] font-semibold text-gray-300">Sem composição</span>'
+          : '';
+
         btn.innerHTML =
           '<div class="text-sm font-semibold text-white">' +
           fund.nome +
+          badge +
           '</div>' +
           '<div class="mt-1 text-xs text-gray-400">' +
           fund.cnpj +
