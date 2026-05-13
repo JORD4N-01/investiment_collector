@@ -3,7 +3,7 @@
     "model": "auth.user",
     "pk": 1,
     "fields": {
-      "password": "pbkdf2_sha256$1200000$Bf2MfO4V4fFX6DIFdgBOSu$msReiCaYo0dt7Z+X6aQogILRFZhwsm5Jgy2Cdzjp6mQ=",
+      "password": "pbkdf2_sha256$1200000$WDJGpc0zMqOxGb1YgMjAY2$vQ2MZtUI7hbOBoEqcCoinY+3jyngy4caglh4z+6gWbM=",
       "last_login": null,
       "is_superuser": false,
       "username": "conservador",
@@ -21,7 +21,7 @@
     "model": "auth.user",
     "pk": 2,
     "fields": {
-      "password": "pbkdf2_sha256$1200000$Bf2MfO4V4fFX6DIFdgBOSu$msReiCaYo0dt7Z+X6aQogILRFZhwsm5Jgy2Cdzjp6mQ=",
+      "password": "pbkdf2_sha256$1200000$WDJGpc0zMqOxGb1YgMjAY2$vQ2MZtUI7hbOBoEqcCoinY+3jyngy4caglh4z+6gWbM=",
       "last_login": null,
       "is_superuser": false,
       "username": "moderado",
@@ -39,7 +39,7 @@
     "model": "auth.user",
     "pk": 3,
     "fields": {
-      "password": "pbkdf2_sha256$1200000$Bf2MfO4V4fFX6DIFdgBOSu$msReiCaYo0dt7Z+X6aQogILRFZhwsm5Jgy2Cdzjp6mQ=",
+      "password": "pbkdf2_sha256$1200000$WDJGpc0zMqOxGb1YgMjAY2$vQ2MZtUI7hbOBoEqcCoinY+3jyngy4caglh4z+6gWbM=",
       "last_login": null,
       "is_superuser": false,
       "username": "arrojado",

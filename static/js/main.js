@@ -121,21 +121,21 @@
     }
     if (text.includes('simul') || text.includes('simulação')) {
       return (
-        `Você pode testar a simulação educativa no simulador para comparar cenários. ` +
+        `Você pode testar a simulação no simulador para comparar cenários. ` +
         `Depois, veja o histórico para revisar parâmetros.` +
         fundLine
       );
     }
     if (text.includes('carteira') || text.includes('composição') || text.includes('composicao')) {
       return (
-        `A composição mostra em que o fundo investe (ex.: títulos públicos, crédito privado, caixa). ` +
-        `No dashboard você vê isso em percentuais (mock).` +
-        fundLine
+      `A composição mostra em que o fundo investe (ex.: títulos públicos, crédito privado, caixa). ` +
+      `No dashboard você vê isso em percentuais.` +
+      fundLine
       );
     }
 
     return (
-      `Entendi. No MVP eu respondo com mensagens fixas para validar a interface. ` +
+      `Entendi. Neste protótipo eu respondo com mensagens fixas para validar a interface. ` +
       `Seu perfil atual é ${profileLabel}.` +
       fundLine
     );

@@ -7,14 +7,19 @@
     return Array.from(root.querySelectorAll(selector));
   }
 
-  function safeJsonFromScriptTag(id) {
-    const el = document.getElementById(id);
-    if (!el) return null;
-    try {
-      return JSON.parse(el.textContent || 'null');
-    } catch {
-      return null;
-    }
+  function fetchJson(url) {
+    return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok) {
+        return r
+          .json()
+          .catch(function () { return null; })
+          .then(function (payload) {
+            const msg = payload && payload.detail ? payload.detail : 'Falha ao carregar dados.';
+            throw new Error(msg);
+          });
+      }
+      return r.json();
+    });
   }
 
   function formatPct(value) {
@@ -61,27 +66,43 @@
     return n.toFixed(2).replace('.', ',') + '%';
   }
 
+  function formatIsoDateShort(iso) {
+    if (!iso || typeof iso !== 'string') return '';
+    // YYYY-MM-DD -> DD/MM
+    const parts = iso.split('-');
+    if (parts.length !== 3) return iso;
+    return parts[2] + '/' + parts[1];
+  }
+
+  function riskLabelToScore(label) {
+    if (label === 'Baixo') return 3;
+    if (label === 'Médio') return 6;
+    if (label === 'Alto') return 9;
+    return 0;
+  }
+
   function initCharts(root) {
-    const data = safeJsonFromScriptTag('dashboard-data');
-    if (!data || typeof Chart === 'undefined') return;
+    if (typeof Chart === 'undefined') return;
 
     const allocCanvas = $(root, '[data-chart-allocation]');
     const wealthCanvas = $(root, '[data-chart-wealth]');
     const rrCanvas = $(root, '[data-chart-riskreturn]');
-    const horizonSelect = $(root, '[data-dashboard-horizon]');
 
-    const allocation = data.allocation || {};
-    const wealth = data.wealth || { labels: [], values: [] };
-    const riskReturn = data.risk_return || { labels: [], risk: [], return: [] };
-
+    let allocationChart = null;
     let wealthChart = null;
+    let rrChart = null;
+    let lastFilteredFunds = [];
+    let selectedFund = null;
 
-    if (allocCanvas) {
-      new Chart(allocCanvas.getContext('2d'), {
+    function ensureAllocationChart() {
+      if (!allocCanvas) return null;
+      if (allocationChart) return allocationChart;
+
+      allocationChart = new Chart(allocCanvas.getContext('2d'), {
         type: 'doughnut',
         data: {
-          labels: Object.keys(allocation),
-          datasets: [{ data: Object.values(allocation) }],
+          labels: [],
+          datasets: [{ data: [] }],
         },
         options: {
           responsive: true,
@@ -90,50 +111,22 @@
           },
         },
       });
+
+      return allocationChart;
     }
 
-    function buildWealthSeries(targetMonths) {
-      const baseLabels = wealth.labels || [];
-      const baseValues = wealth.values || [];
-      if (!baseValues.length) return { labels: [], values: [] };
-
-      const months = Math.max(2, Number(targetMonths || 12));
-      const labels = [];
-      const values = [];
-
-      for (let i = 0; i < months; i += 1) {
-        const label = baseLabels[i % baseLabels.length] + (months > baseLabels.length ? ' +' + Math.floor(i / baseLabels.length) : '');
-        labels.push(label);
-
-        const last = values.length ? values[values.length - 1] : baseValues[0];
-        const base = baseValues[i % baseValues.length];
-        const drift = (base - baseValues[0]) / Math.max(1, baseLabels.length - 1);
-        const next = Math.max(0, last + drift);
-        values.push(Number(next.toFixed(2)));
-      }
-
-      return { labels, values };
-    }
-
-    function renderWealth(months) {
-      const series = buildWealthSeries(months);
-      if (!wealthCanvas) return;
-
-      if (wealthChart) {
-        wealthChart.data.labels = series.labels;
-        wealthChart.data.datasets[0].data = series.values;
-        wealthChart.update();
-        return;
-      }
+    function ensureWealthChart() {
+      if (!wealthCanvas) return null;
+      if (wealthChart) return wealthChart;
 
       wealthChart = new Chart(wealthCanvas.getContext('2d'), {
         type: 'line',
         data: {
-          labels: series.labels,
+          labels: [],
           datasets: [
             {
-              label: 'Patrimônio (mock)',
-              data: series.values,
+              label: 'Patrimônio',
+              data: [],
               tension: 0.3,
               fill: false,
             },
@@ -149,26 +142,21 @@
           },
         },
       });
+
+      return wealthChart;
     }
 
-    if (wealthCanvas) {
-      renderWealth(horizonSelect ? horizonSelect.value : 12);
-    }
+    function ensureRiskReturnChart() {
+      if (!rrCanvas) return null;
+      if (rrChart) return rrChart;
 
-    if (horizonSelect) {
-      horizonSelect.addEventListener('change', function () {
-        renderWealth(horizonSelect.value);
-      });
-    }
-
-    if (rrCanvas) {
-      new Chart(rrCanvas.getContext('2d'), {
+      rrChart = new Chart(rrCanvas.getContext('2d'), {
         type: 'bar',
         data: {
-          labels: riskReturn.labels || [],
+          labels: [],
           datasets: [
-            { label: 'Risco', data: riskReturn.risk || [] },
-            { label: 'Retorno', data: riskReturn.return || [] },
+            { label: 'Risco', data: [], yAxisID: 'yRisk' },
+            { label: 'Retorno (12m, %)', data: [], yAxisID: 'yReturn' },
           ],
         },
         options: {
@@ -177,11 +165,137 @@
             legend: { position: 'bottom' },
           },
           scales: {
-            y: { beginAtZero: true, max: 10 },
+            yRisk: { beginAtZero: true, max: 10, position: 'left' },
+            yReturn: { beginAtZero: false, position: 'right', grid: { drawOnChartArea: false } },
           },
         },
       });
+
+      return rrChart;
     }
+
+    function updateAllocationForFund(fund) {
+      const chart = ensureAllocationChart();
+      if (!chart || !fund || !fund.cnpj) return;
+
+      fetchJson('/api/fundos/' + encodeURIComponent(fund.cnpj) + '/carteira/')
+        .then(function (payload) {
+          const itens = (payload && payload.itens) || [];
+          const labels = [];
+          const values = [];
+          (itens || []).forEach(function (row) {
+            const label = row.categoria || row.tipo_ativo || '—';
+            const value = Number(row.percentual || 0);
+            if (!label) return;
+            if (!Number.isFinite(value) || value <= 0) return;
+            labels.push(label);
+            values.push(value);
+          });
+
+          chart.data.labels = labels;
+          chart.data.datasets[0].data = values;
+          chart.update();
+        })
+        .catch(function () {
+          chart.data.labels = [];
+          chart.data.datasets[0].data = [];
+          chart.update();
+        });
+    }
+
+    function updateWealthForFund(fund) {
+      const chart = ensureWealthChart();
+      if (!chart || !fund || !fund.cnpj) return;
+
+      // Puxa um recorte recente para manter o gráfico leve.
+      const now = new Date();
+      const start = new Date(now);
+      start.setDate(start.getDate() - 180);
+
+      const pad2 = function (n) { return String(n).padStart(2, '0'); };
+      const inicio = start.getFullYear() + '-' + pad2(start.getMonth() + 1) + '-' + pad2(start.getDate());
+
+      fetchJson('/api/fundos/' + encodeURIComponent(fund.cnpj) + '/historico/?inicio=' + encodeURIComponent(inicio))
+        .then(function (payload) {
+          const series = (payload && payload.series) || [];
+          const slice = series.slice(-60);
+
+          chart.data.labels = slice.map(function (row) { return formatIsoDateShort(row.data); });
+          chart.data.datasets[0].data = slice.map(function (row) {
+            const n = Number(row.patrimonio_liquido);
+            return Number.isFinite(n) ? n : null;
+          });
+          chart.update();
+        })
+        .catch(function () {
+          chart.data.labels = [];
+          chart.data.datasets[0].data = [];
+          chart.update();
+        });
+    }
+
+    function updateRiskReturnFromFunds(funds) {
+      const chart = ensureRiskReturnChart();
+      if (!chart) return;
+
+      const maxBars = 10;
+
+      let items = (funds || [])
+        .filter(function (f) { return f && f.nome && f.cnpj; })
+        .map(function (f) {
+          const ret = normalizeReturn12m(f.rentabilidade_12m);
+          const derived = deriveRiskAndHorizon(f);
+          const risk = riskLabelToScore(derived.risco);
+          return { cnpj: f.cnpj, nome: f.nome, retorno: ret, risco: risk };
+        })
+        .filter(function (x) { return x.retorno != null; })
+
+        .sort(function (a, b) { return b.retorno - a.retorno; });
+
+      if (selectedFund && selectedFund.cnpj) {
+        const already = items.some(function (x) { return x.cnpj === selectedFund.cnpj; });
+        if (!already) {
+          const match = (funds || []).find(function (f) { return f && f.cnpj === selectedFund.cnpj; });
+          if (match) {
+            const ret = normalizeReturn12m(match.rentabilidade_12m);
+            if (ret != null) {
+              const derived = deriveRiskAndHorizon(match);
+              items.push({ cnpj: match.cnpj, nome: match.nome, retorno: ret, risco: riskLabelToScore(derived.risco) });
+            }
+          }
+        }
+      }
+
+      items = items.slice(0, maxBars);
+
+      chart.data.labels = items.map(function (x) {
+        const name = String(x.nome);
+        return name.length > 18 ? name.slice(0, 18) + '…' : name;
+      });
+      chart.data.datasets[0].data = items.map(function (x) { return x.risco; });
+      chart.data.datasets[1].data = items.map(function (x) { return Number(x.retorno.toFixed(2)); });
+      chart.update();
+    }
+
+    document.addEventListener('fund:selected', function (e) {
+      const fund = e && e.detail ? e.detail : null;
+      selectedFund = fund;
+      updateAllocationForFund(fund);
+      updateWealthForFund(fund);
+      updateRiskReturnFromFunds(lastFilteredFunds);
+    });
+
+    document.addEventListener('funds:loaded', function (e) {
+      const payload = e && e.detail ? e.detail : null;
+      lastFilteredFunds = payload && payload.funds ? payload.funds : [];
+      updateRiskReturnFromFunds(lastFilteredFunds);
+    });
+
+    document.addEventListener('funds:filtered', function (e) {
+      const payload = e && e.detail ? e.detail : null;
+      lastFilteredFunds = payload && payload.funds ? payload.funds : [];
+      updateRiskReturnFromFunds(lastFilteredFunds);
+    });
   }
 
   function initFunds(root) {
@@ -200,21 +314,6 @@
         parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(s));
       });
       return parts.length ? '?' + parts.join('&') : '';
-    }
-
-    function fetchJson(url) {
-      return fetch(url, { credentials: 'same-origin' }).then(function (r) {
-        if (!r.ok) {
-          return r
-            .json()
-            .catch(function () { return null; })
-            .then(function (payload) {
-              const msg = payload && payload.detail ? payload.detail : 'Falha ao carregar dados.';
-              throw new Error(msg);
-            });
-        }
-        return r.json();
-      });
     }
 
     let funds = [];
@@ -279,6 +378,10 @@
         }
         return true;
       });
+    }
+
+    function emitFilteredFunds(list) {
+      document.dispatchEvent(new CustomEvent('funds:filtered', { detail: { funds: list || [] } }));
     }
 
     function renderCarteira(fund, carteiraResponse) {
@@ -383,6 +486,8 @@
       if (!listEl) return;
       const items = filterFunds();
 
+      emitFilteredFunds(items);
+
       listEl.innerHTML = '';
       if (!items.length) {
         const empty = document.createElement('div');
@@ -472,6 +577,7 @@
       fetchJson(API_BASE + qs({}))
         .then(function (payload) {
           funds = (payload && payload.results) || [];
+          document.dispatchEvent(new CustomEvent('funds:loaded', { detail: { funds: funds } }));
           fillFiltersFromFunds();
           renderList();
           restoreSelectedFund();

@@ -12,7 +12,7 @@ def get_initial_messages() -> list[dict[str, str]]:
 	return [
 		{
 			'role': 'assistant',
-			'content': 'Olá! Posso te ajudar a entender seu perfil e sugerir investimentos (simulado).',
+			'content': 'Olá! Posso te ajudar a entender seu perfil e sugerir investimentos.',
 		},
 		{'role': 'user', 'content': 'Quero investir com segurança. Por onde começo?'},
 		{
@@ -38,7 +38,7 @@ def get_sidebar_messages(*, user: User | None, profile_label: str | None = None,
 	return [
 		{
 			'role': 'assistant',
-			'content': f'Olá! Seu perfil atual é {label}. Me diga seu objetivo e prazo para eu te ajudar (mock).',
+			'content': f'Olá! Seu perfil atual é {label}. Me diga seu objetivo e prazo para eu te ajudar.',
 		},
 		{
 			'role': 'assistant',

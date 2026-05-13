@@ -252,7 +252,7 @@
           labels: series.labels,
           datasets: [
             {
-              label: 'Evolução (mock)',
+              label: 'Evolução',
               data: series.values,
               tension: 0.3,
               fill: false,
