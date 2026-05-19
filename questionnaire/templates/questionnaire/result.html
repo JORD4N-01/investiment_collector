@@ -35,7 +35,7 @@
             <div class="text-sm font-semibold text-white">{{ score }}</div>
           </div>
           <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-gray-700">
-            <div class="h-2 bg-green-600" style="width: {{ score_pct }}%"></div>
+            <div class="h-2 bg-green-600" data-score-width="{{ score_pct }}"></div>
           </div>
           <p class="mt-2 text-xs text-gray-400">Este score é informativo e não representa recomendação financeira.</p>
         </div>
@@ -71,4 +71,16 @@
       </aside>
     </div>
   </section>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    document.querySelectorAll('[data-score-width]').forEach((bar) => {
+      const rawValue = bar.getAttribute('data-score-width');
+      const numericValue = Number.parseFloat(rawValue);
+      if (Number.isFinite(numericValue)) {
+        bar.style.width = `${numericValue}%`;
+      }
+    });
+  </script>
 {% endblock %}
