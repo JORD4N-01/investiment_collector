@@ -310,7 +310,7 @@
 
   function wireAssistantSidebar() {
     const toggleBtn = document.querySelector('[data-assistant-toggle]');
-    const sidebar = document.querySelector('[data-assistant-sidebar]');
+    const sidebar = document.querySelector('[data-secondary-sidebar]');
     const pageBody = document.body;
 
     if (!toggleBtn) return;
@@ -329,7 +329,7 @@
     }
 
     toggleBtn.addEventListener('click', function () {
-      const isOpen = sidebar.classList.contains('hidden');
+      const isOpen = !pageBody.classList.contains('assistant-open');
       setOpen(isOpen);
     });
 

@@ -26,7 +26,7 @@
     </div>
   </section>
 
-  <section class="relative" data-dashboard-layout>
+  <section class="relative">
     <!-- Main -->
     <div class="space-y-6">
       <!-- Resumo -->
@@ -52,30 +52,36 @@
         </div>
       </div>
 
-      <!-- Gráficos -->
-      <div class="grid gap-4 lg:grid-cols-3" data-dashboard-charts>
-        <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-6 backdrop-blur">
-          <div class="text-sm font-semibold text-white">Alocação</div>
-          <div class="mt-1 text-xs text-gray-400">Composição do fundo selecionado.</div>
-          <div class="mt-4">
-            <canvas height="220" data-chart-allocation></canvas>
+      <!-- Gráficos + Second Sidebar -->
+      <div class="grid gap-4" data-dashboard-charts-layout>
+        <div class="grid gap-4 lg:grid-cols-3" data-dashboard-charts>
+          <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-6 backdrop-blur">
+            <div class="text-sm font-semibold text-white">Alocação</div>
+            <div class="mt-1 text-xs text-gray-400">Composição do fundo selecionado.</div>
+            <div class="mt-4">
+              <canvas height="220" data-chart-allocation></canvas>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-6 backdrop-blur">
+            <div class="text-sm font-semibold text-white">Patrimônio</div>
+            <div class="mt-1 text-xs text-gray-400">Histórico do fundo selecionado.</div>
+            <div class="mt-4">
+              <canvas height="220" data-chart-wealth></canvas>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-6 backdrop-blur">
+            <div class="text-sm font-semibold text-white">Risco x Retorno</div>
+            <div class="mt-1 text-xs text-gray-400">Comparativo por fundo (retorno 12m e risco derivado).</div>
+            <div class="mt-4">
+              <canvas height="220" data-chart-riskreturn></canvas>
+            </div>
           </div>
         </div>
 
-        <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-6 backdrop-blur">
-          <div class="text-sm font-semibold text-white">Patrimônio</div>
-          <div class="mt-1 text-xs text-gray-400">Histórico do fundo selecionado.</div>
-          <div class="mt-4">
-            <canvas height="220" data-chart-wealth></canvas>
-          </div>
-        </div>
-
-        <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-6 backdrop-blur">
-          <div class="text-sm font-semibold text-white">Risco x Retorno</div>
-          <div class="mt-1 text-xs text-gray-400">Comparativo por fundo (retorno 12m e risco derivado).</div>
-          <div class="mt-4">
-            <canvas height="220" data-chart-riskreturn></canvas>
-          </div>
+        <div data-secondary-sidebar>
+          {% include 'chat/_sidebar.html' %}
         </div>
       </div>
 
@@ -146,10 +152,6 @@
 
     </div>
 
-    <!-- Sidebar Chat -->
-    <div data-assistant-sidebar>
-      {% include 'chat/_sidebar.html' %}
-    </div>
   </section>
 {% endblock %}
 
