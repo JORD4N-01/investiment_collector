@@ -564,9 +564,14 @@
         if (raw) {
           const saved = JSON.parse(raw);
           const match = funds.find(function (f) { return f.cnpj === saved.cnpj; });
-          if (match) setSelectedFund(match);
+          if (match) {
+            setSelectedFund(match);
+            return true;
+          }
         }
       } catch {}
+
+      return false;
     }
 
     function loadFunds() {
@@ -580,7 +585,15 @@
           document.dispatchEvent(new CustomEvent('funds:loaded', { detail: { funds: funds } }));
           fillFiltersFromFunds();
           renderList();
-          restoreSelectedFund();
+          const restored = restoreSelectedFund();
+
+          if (!restored && funds.length) {
+            setSelectedFund(funds[0]);
+            const firstBtn = listEl ? listEl.querySelector('button') : null;
+            if (firstBtn) {
+              firstBtn.classList.add('ring-2', 'ring-green-600', 'border-green-600');
+            }
+          }
         })
         .catch(function (err) {
           setListMessage(err && err.message ? err.message : 'Não foi possível carregar os fundos.');

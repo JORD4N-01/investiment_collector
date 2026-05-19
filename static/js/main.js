@@ -308,9 +308,38 @@
     });
   }
 
+  function wireAssistantSidebar() {
+    const toggleBtn = document.querySelector('[data-assistant-toggle]');
+    const sidebar = document.querySelector('[data-assistant-sidebar]');
+    const pageBody = document.body;
+
+    if (!toggleBtn) return;
+
+    if (!sidebar) {
+      toggleBtn.classList.add('hidden');
+      return;
+    }
+
+    toggleBtn.classList.remove('hidden');
+
+    function setOpen(isOpen) {
+      pageBody.classList.toggle('assistant-open', isOpen);
+      toggleBtn.setAttribute('aria-expanded', String(isOpen));
+      toggleBtn.textContent = isOpen ? 'Fechar assistente' : 'Assistente IA';
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      const isOpen = sidebar.classList.contains('hidden');
+      setOpen(isOpen);
+    });
+
+    setOpen(false);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('[data-chat-root]').forEach(wireChat);
     initScrollReveal();
     wireMobileNav();
+    wireAssistantSidebar();
   });
 })();
