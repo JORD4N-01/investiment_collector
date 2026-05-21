@@ -27,9 +27,30 @@
     return pct + '%';
   }
 
+  function parseLocaleNumber(value) {
+    if (value == null) return null;
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    const raw = String(value).trim();
+    if (!raw) return null;
+
+    if (raw.includes(',') && raw.includes('.')) {
+      const normalized = raw.replace(/\./g, '').replace(',', '.');
+      const parsed = Number(normalized);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    if (raw.includes(',')) {
+      const parsed = Number(raw.replace(',', '.'));
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
   function normalizeReturn12m(raw) {
     if (raw == null) return null;
-    const n = Number(raw);
+    const n = parseLocaleNumber(raw);
     if (!Number.isFinite(n)) return null;
 
     // Alguns seeds guardam 0.1025 para 10.25% (fração). Outros podem vir como 10.25.
@@ -62,7 +83,7 @@
   }
 
   function formatPercentNumber(value) {
-    const n = Number(value || 0);
+    const n = parseLocaleNumber(value) || 0;
     return n.toFixed(2).replace('.', ',') + '%';
   }
 
@@ -82,32 +103,59 @@
   }
 
   function initCharts(root) {
-    if (typeof Chart === 'undefined') return;
+    const hasChartJs = typeof Chart !== 'undefined';
+    const hasLightweight = typeof LightweightCharts !== 'undefined';
+    if (!hasChartJs && !hasLightweight) return;
+
+    const chartTextColor = '#e5e7eb';
+    const chartMutedTextColor = '#94a3b8';
+    const chartGridColor = 'rgba(148, 163, 184, 0.2)';
+    const chartPalette = ['#22c55e', '#14b8a6', '#38bdf8', '#f97316', '#a855f7', '#facc15', '#e11d48'];
 
     const allocCanvas = $(root, '[data-chart-allocation]');
-    const wealthCanvas = $(root, '[data-chart-wealth]');
+    const wealthContainer = $(root, '[data-chart-wealth]');
+    const wealthEmpty = $(root, '[data-chart-wealth-empty]');
     const rrCanvas = $(root, '[data-chart-riskreturn]');
+    const chartsGrid = $(root, '[data-dashboard-charts]');
+    const allocationCard = allocCanvas ? allocCanvas.closest('[data-chart-allocation-card]') : null;
+    const riskReturnCard = rrCanvas ? rrCanvas.closest('[data-chart-riskreturn-card]') : null;
 
     let allocationChart = null;
     let wealthChart = null;
+    let wealthSeries = null;
+    let wealthResizeObserver = null;
     let rrChart = null;
     let lastFilteredFunds = [];
     let selectedFund = null;
 
     function ensureAllocationChart() {
-      if (!allocCanvas) return null;
+      if (!allocCanvas || !hasChartJs) return null;
       if (allocationChart) return allocationChart;
 
       allocationChart = new Chart(allocCanvas.getContext('2d'), {
         type: 'doughnut',
         data: {
           labels: [],
-          datasets: [{ data: [] }],
+          datasets: [{ data: [], backgroundColor: chartPalette, borderColor: '#0b0f14', borderWidth: 2 }],
         },
         options: {
           responsive: true,
+          maintainAspectRatio: false,
+          cutout: '65%',
           plugins: {
-            legend: { position: 'bottom' },
+            legend: {
+              position: 'bottom',
+              labels: { color: chartMutedTextColor, font: { size: 11 } },
+            },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  const label = ctx.label || '';
+                  const value = Number(ctx.parsed || 0);
+                  return label + ': ' + value.toFixed(1).replace('.', ',') + '%';
+                },
+              },
+            },
           },
         },
       });
@@ -115,39 +163,54 @@
       return allocationChart;
     }
 
+    function setAllocationVisibility(show) {
+      if (!allocationCard || !chartsGrid || !riskReturnCard) return;
+      allocationCard.style.display = show ? '' : 'none';
+      if (show) {
+        chartsGrid.classList.remove('allocation-hidden');
+      } else {
+        chartsGrid.classList.add('allocation-hidden');
+      }
+    }
+
     function ensureWealthChart() {
-      if (!wealthCanvas) return null;
+      if (!wealthContainer || !hasLightweight) return null;
       if (wealthChart) return wealthChart;
 
-      wealthChart = new Chart(wealthCanvas.getContext('2d'), {
-        type: 'line',
-        data: {
-          labels: [],
-          datasets: [
-            {
-              label: 'Patrimônio',
-              data: [],
-              tension: 0.3,
-              fill: false,
-            },
-          ],
+      wealthChart = LightweightCharts.createChart(wealthContainer, {
+        layout: {
+          background: { color: 'transparent' },
+          textColor: chartMutedTextColor,
         },
-        options: {
-          responsive: true,
-          plugins: {
-            legend: { display: false },
-          },
-          scales: {
-            y: { beginAtZero: false },
-          },
+        grid: {
+          vertLines: { color: 'rgba(148, 163, 184, 0.15)' },
+          horzLines: { color: 'rgba(148, 163, 184, 0.15)' },
         },
+        timeScale: { borderVisible: false },
+        rightPriceScale: { borderVisible: false },
+        crosshair: { mode: 0 },
       });
+
+      wealthSeries = wealthChart.addAreaSeries({
+        lineColor: '#22c55e',
+        topColor: 'rgba(34, 197, 94, 0.35)',
+        bottomColor: 'rgba(34, 197, 94, 0.05)',
+      });
+
+      if (wealthResizeObserver) wealthResizeObserver.disconnect();
+      wealthResizeObserver = new ResizeObserver(function (entries) {
+        const entry = entries && entries[0];
+        if (!entry) return;
+        const rect = entry.contentRect;
+        wealthChart.applyOptions({ width: Math.floor(rect.width), height: Math.floor(rect.height) });
+      });
+      wealthResizeObserver.observe(wealthContainer);
 
       return wealthChart;
     }
 
     function ensureRiskReturnChart() {
-      if (!rrCanvas) return null;
+      if (!rrCanvas || !hasChartJs) return null;
       if (rrChart) return rrChart;
 
       rrChart = new Chart(rrCanvas.getContext('2d'), {
@@ -155,18 +218,61 @@
         data: {
           labels: [],
           datasets: [
-            { label: 'Risco', data: [], yAxisID: 'yRisk' },
-            { label: 'Retorno (12m, %)', data: [], yAxisID: 'yReturn' },
+            {
+              label: 'Risco',
+              data: [],
+              yAxisID: 'yRisk',
+              backgroundColor: 'rgba(249, 115, 22, 0.65)',
+              borderColor: '#f97316',
+              borderWidth: 1,
+              borderRadius: 6,
+              maxBarThickness: 28,
+            },
+            {
+              label: 'Retorno (12m, %)',
+              data: [],
+              yAxisID: 'yReturn',
+              backgroundColor: 'rgba(34, 197, 94, 0.65)',
+              borderColor: '#22c55e',
+              borderWidth: 1,
+              borderRadius: 6,
+              maxBarThickness: 28,
+            },
           ],
         },
         options: {
           responsive: true,
+          maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'bottom' },
+            legend: {
+              position: 'bottom',
+              labels: { color: chartMutedTextColor, font: { size: 11 } },
+            },
+            tooltip: {
+              callbacks: {
+                label: function (ctx) {
+                  const value = Number(ctx.parsed.y || 0);
+                  if (ctx.datasetIndex === 0) return 'Risco: ' + value.toFixed(0);
+                  return 'Retorno: ' + value.toFixed(2).replace('.', ',') + '%';
+                },
+              },
+            },
           },
           scales: {
-            yRisk: { beginAtZero: true, max: 10, position: 'left' },
-            yReturn: { beginAtZero: false, position: 'right', grid: { drawOnChartArea: false } },
+            x: { ticks: { color: chartMutedTextColor }, grid: { color: 'transparent' } },
+            yRisk: {
+              beginAtZero: true,
+              max: 10,
+              position: 'left',
+              ticks: { color: chartMutedTextColor },
+              grid: { color: chartGridColor },
+            },
+            yReturn: {
+              beginAtZero: false,
+              position: 'right',
+              ticks: { color: chartMutedTextColor },
+              grid: { drawOnChartArea: false },
+            },
           },
         },
       });
@@ -176,7 +282,10 @@
 
     function updateAllocationForFund(fund) {
       const chart = ensureAllocationChart();
-      if (!chart || !fund || !fund.cnpj) return;
+      if (!chart || !fund || !fund.cnpj) {
+        setAllocationVisibility(false);
+        return;
+      }
 
       fetchJson('/api/fundos/' + encodeURIComponent(fund.cnpj) + '/carteira/')
         .then(function (payload) {
@@ -185,18 +294,32 @@
           const values = [];
           (itens || []).forEach(function (row) {
             const label = row.categoria || row.tipo_ativo || '—';
-            const value = Number(row.percentual || 0);
+            let value = parseLocaleNumber(row.percentual) || 0;
+            if (value > 0 && value < 1) value = value * 100;
             if (!label) return;
             if (!Number.isFinite(value) || value <= 0) return;
             labels.push(label);
             values.push(value);
           });
 
+          if (!values.length) {
+            setAllocationVisibility(false);
+            chart.data.labels = [];
+            chart.data.datasets[0].data = [];
+            chart.update();
+            return;
+          }
+
+          setAllocationVisibility(true);
           chart.data.labels = labels;
           chart.data.datasets[0].data = values;
+          chart.data.datasets[0].backgroundColor = labels.map(function (_, idx) {
+            return chartPalette[idx % chartPalette.length];
+          });
           chart.update();
         })
         .catch(function () {
+          setAllocationVisibility(false);
           chart.data.labels = [];
           chart.data.datasets[0].data = [];
           chart.update();
@@ -205,7 +328,11 @@
 
     function updateWealthForFund(fund) {
       const chart = ensureWealthChart();
-      if (!chart || !fund || !fund.cnpj) return;
+      if (!chart || !fund || !fund.cnpj) {
+        if (wealthSeries) wealthSeries.setData([]);
+        if (wealthEmpty) wealthEmpty.style.display = '';
+        return;
+      }
 
       // Puxa um recorte recente para manter o gráfico leve.
       const now = new Date();
@@ -219,18 +346,21 @@
         .then(function (payload) {
           const series = (payload && payload.series) || [];
           const slice = series.slice(-60);
+          const data = slice
+            .map(function (row) {
+              const n = parseLocaleNumber(row.patrimonio_liquido);
+              if (!Number.isFinite(n)) return null;
+              if (!row.data) return null;
+              return { time: row.data, value: n };
+            })
+            .filter(Boolean);
 
-          chart.data.labels = slice.map(function (row) { return formatIsoDateShort(row.data); });
-          chart.data.datasets[0].data = slice.map(function (row) {
-            const n = Number(row.patrimonio_liquido);
-            return Number.isFinite(n) ? n : null;
-          });
-          chart.update();
+          if (wealthSeries) wealthSeries.setData(data);
+          if (wealthEmpty) wealthEmpty.style.display = data.length ? 'none' : '';
         })
         .catch(function () {
-          chart.data.labels = [];
-          chart.data.datasets[0].data = [];
-          chart.update();
+          if (wealthSeries) wealthSeries.setData([]);
+          if (wealthEmpty) wealthEmpty.style.display = '';
         });
     }
 

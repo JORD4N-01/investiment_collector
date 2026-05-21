@@ -8,6 +8,30 @@ html {
   scroll-behavior: smooth;
 }
 
+.dashboard-chart-card canvas {
+  width: 100% !important;
+  height: 260px !important;
+}
+
+.dashboard-chart-card [data-chart-wealth] {
+  width: 100%;
+  height: 260px;
+}
+
+[data-dashboard-charts].allocation-hidden [data-chart-riskreturn-card] {
+  grid-column: auto / span 1;
+}
+
+@media (min-width: 1024px) {
+  .dashboard-chart-card canvas {
+    height: 300px !important;
+  }
+
+  .dashboard-chart-card [data-chart-wealth] {
+    height: 300px;
+  }
+}
+
 /* Second sidebar do assistente (dashboard) */
 [data-secondary-sidebar] {
   display: none;
