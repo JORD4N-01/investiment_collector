@@ -25,9 +25,23 @@ from fundos.selectors import (
 from fundos.serializers import (
     FundoListItemSerializer,
     FundoDetailSerializer,
-    FundoInformeDiarioSerializer,
     FundoCarteiraSerializer,
 )
+
+
+MONTH_ABBR = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
+
+
+def _format_periodo(inicio: date | None, fim: date | None) -> str:
+    if not inicio or not fim:
+        return ''
+    start_label = MONTH_ABBR[inicio.month - 1]
+    end_label = MONTH_ABBR[fim.month - 1]
+    if inicio.year == fim.year:
+        if inicio.month == fim.month:
+            return f"{start_label} {inicio.year}"
+        return f"{start_label}-{end_label} {inicio.year}"
+    return f"{start_label} {inicio.year}-{end_label} {fim.year}"
 
 class FundoListAPIView(APIView):
     permission_classes = [IsAuthenticated]
@@ -94,14 +108,14 @@ class FundoHistoricoAPIView(APIView):
                 name='FundoHistoricoResponse',
                 fields={
                     'cnpj': OpenApiTypes.STR,
-                    'inicio': OpenApiTypes.STR,
-                    'fim': OpenApiTypes.STR,
+                    'variacao_total': OpenApiTypes.NUMBER,
+                    'periodo': OpenApiTypes.STR,
                     'series': inline_serializer(
                         name='FundoHistoricoSerieItem',
                         fields={
                             'data': OpenApiTypes.DATE,
                             'valor_cota': OpenApiTypes.NUMBER,
-                            'patrimonio_liquido': OpenApiTypes.NUMBER,
+                            'normalizado': OpenApiTypes.NUMBER,
                         },
                         many=True,
                     ),
@@ -125,16 +139,42 @@ class FundoHistoricoAPIView(APIView):
             raise ValidationError({'inicio': ['Data inválida. Use YYYY-MM-DD.'], 'fim': ['Data inválida. Use YYYY-MM-DD.']}) from exc
 
         historico = fundo_historico_list(fundo=fundo, inicio=inicio, fim=fim)
-        series = [
-            {
-                'data': item.data,
-                'valor_cota': item.valor_cota,
-                'patrimonio_liquido': item.patrimonio_liquido,
-            }
-            for item in historico
-        ]
+        series = []
+        first_cota = None
+        first_date = None
+        last_cota = None
+        last_date = None
 
-        return Response({'cnpj': fundo.cnpj, 'inicio': inicio, 'fim': fim, 'series': series})
+        for item in historico:
+            valor_cota = float(item.valor_cota)
+            if first_cota is None:
+                first_cota = valor_cota
+                first_date = item.data
+            last_cota = valor_cota
+            last_date = item.data
+
+            normalizado = None
+            if first_cota:
+                normalizado = round((valor_cota / first_cota) * 100, 2)
+
+            series.append({
+                'data': item.data,
+                'valor_cota': valor_cota,
+                'normalizado': normalizado,
+            })
+
+        variacao_total = None
+        if first_cota and last_cota is not None:
+            variacao_total = round(((last_cota - first_cota) / first_cota) * 100, 2)
+
+        periodo = _format_periodo(first_date, last_date)
+
+        return Response({
+            'cnpj': fundo.cnpj,
+            'variacao_total': variacao_total,
+            'periodo': periodo,
+            'series': series,
+        })
 
 class FundoCarteiraAPIView(APIView):
     permission_classes = [IsAuthenticated]

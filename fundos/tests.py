@@ -54,7 +54,13 @@ class FundosAPITests(TestCase):
         self.assertIn('results', payload)
         self.assertEqual(payload['count'], 1)
         self.assertEqual(payload['results'][0]['cnpj'], self.cnpj)
-        self.assertEqual(set(payload['results'][0].keys()), {'cnpj', 'nome', 'classe', 'subclasse'})
+        self.assertEqual(
+            set(payload['results'][0].keys()),
+            {'cnpj', 'nome', 'classe', 'subclasse', 'rentabilidade_12m', 'volatilidade', 'tem_carteira'},
+        )
+        self.assertIsNone(payload['results'][0]['rentabilidade_12m'])
+        self.assertEqual(payload['results'][0]['volatilidade'], 'Indisponível')
+        self.assertTrue(payload['results'][0]['tem_carteira'])
 
     def test_detail(self) -> None:
         self.client.login(username='u', password='p')
@@ -79,10 +85,11 @@ class FundosAPITests(TestCase):
         self.assertEqual(resp.status_code, 200)
         payload = resp.json()
         self.assertEqual(payload['cnpj'], self.cnpj)
-        self.assertEqual(payload['inicio'], '2026-01-01')
-        self.assertEqual(payload['fim'], '2026-01-02')
+        self.assertIn('variacao_total', payload)
+        self.assertIn('periodo', payload)
         self.assertIn('series', payload)
         self.assertEqual(payload['series'][0]['data'], '2026-01-01')
+        self.assertIn('normalizado', payload['series'][0])
 
     def test_carteira_wrapper(self) -> None:
         self.client.login(username='u', password='p')
