@@ -1,3 +1,5 @@
+import Chart from 'chart.js/auto';
+
 (function () {
   function $(root, selector) {
     return root.querySelector(selector);

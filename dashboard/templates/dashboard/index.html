@@ -162,8 +162,8 @@
 </div>
 {% endblock %}
 
+{% load manifest %}
 {% block scripts %}
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-  <script src="{% static 'js/dashboard.js' %}?v=5"></script>
+  <script src="{% manifest 'dist/chart-vendor.js' %}"></script>
+  <script src="{% manifest 'dist/dashboard.js' %}"></script>
 {% endblock %}

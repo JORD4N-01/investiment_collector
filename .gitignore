@@ -17,3 +17,10 @@ Thumbs.db
 
 # CVM datasets (local)
 api_cvm/
+
+# Node / Tailwind
+node_modules/
+static/css/tailwind.css
+
+# Vite build output
+static/dist/
