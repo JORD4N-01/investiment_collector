@@ -5,6 +5,7 @@ export default defineConfig({
   build: {
     outDir: 'static/dist',
     emptyOutDir: true,
+    manifest: true,
     rollupOptions: {
       input: {
         dashboard: path.resolve(__dirname, 'static/js/dashboard.js'),

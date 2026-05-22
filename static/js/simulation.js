@@ -1,4 +1,5 @@
 import Chart from 'chart.js/auto';
+import { safeLoadSelectedFund } from './dashboard-helpers.js';
 
 (function () {
   function $(root, selector) {
@@ -77,10 +78,14 @@ import Chart from 'chart.js/auto';
       }
     }
 
+    function clearSelect(sel) {
+      while (sel.firstChild) sel.removeChild(sel.firstChild);
+    }
+
     function fillFundSelect(options) {
       if (!fundSelect) return;
 
-      fundSelect.innerHTML = '';
+      clearSelect(fundSelect);
       const empty = document.createElement('option');
       empty.value = '';
       empty.textContent = 'Sem fundo (opcional)';
@@ -103,14 +108,10 @@ import Chart from 'chart.js/auto';
         return;
       }
 
-      try {
-        const raw = localStorage.getItem('selectedFund');
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (saved && saved.cnpj) {
-          fundSelect.value = saved.cnpj;
-        }
-      } catch {}
+      const saved = safeLoadSelectedFund();
+      if (saved && saved.cnpj) {
+        fundSelect.value = saved.cnpj;
+      }
     }
 
     function loadFunds() {
@@ -125,7 +126,7 @@ import Chart from 'chart.js/auto';
           restoreSelectedFundPrefill();
         })
         .catch(function () {
-          fundSelect.innerHTML = '';
+          clearSelect(fundSelect);
           const opt = document.createElement('option');
           opt.value = '';
           opt.textContent = 'Não foi possível carregar fundos';

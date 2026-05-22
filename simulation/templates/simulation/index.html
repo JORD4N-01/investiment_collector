@@ -198,7 +198,7 @@
 </div>
 {% endblock %}
 
+{% load manifest %}
 {% block scripts %}
-  <script src="{% static 'dist/chart-vendor.js' %}"></script>
-  <script src="{% static 'dist/simulation.js' %}"></script>
+  <script type="module" src="{% manifest 'dist/simulation.js' %}"></script>
 {% endblock %}

@@ -28,5 +28,7 @@ def _build_lookup():
 @register.simple_tag
 def manifest(asset_path):
     lookup = _build_lookup()
-    hashed = lookup.get(asset_path, asset_path)
-    return static(hashed)
+    hashed = lookup.get(asset_path)
+    if hashed:
+        return static('dist/' + hashed)
+    return static(asset_path)

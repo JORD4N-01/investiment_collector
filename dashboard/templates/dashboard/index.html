@@ -164,6 +164,5 @@
 
 {% load manifest %}
 {% block scripts %}
-  <script src="{% manifest 'dist/chart-vendor.js' %}"></script>
-  <script src="{% manifest 'dist/dashboard.js' %}"></script>
+  <script type="module" src="{% manifest 'dist/dashboard.js' %}"></script>
 {% endblock %}

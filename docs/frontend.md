@@ -9,7 +9,7 @@
 | CSS Custom     | `static/css/styles.css` (563 linhas)        |
 | JavaScript     | ES Modules → Vite (bundled em `static/dist/`) |
 | Gráficos       | Chart.js + Lightweight Charts (npm)          |
-| Build/Bundler  | Tailwind CLI + Vite (`npm run build`)        |
+| Build/Bundler  | Tailwind CLI + Vite (`npm run build`) — hashes automáticos via manifest.json |
 | Gerenciador    | `package.json` com todas as deps npm         |
 
 ---
@@ -18,15 +18,15 @@
 
 - [x] **Tailwind via CDN em produção** — Gera todo o CSS no browser, bloqueando renderização. Migrar para a CLI do Tailwind com build estático e purge.
 - [x] **Mover dependências para npm** — Chart.js, Lightweight Charts e Tailwind estão via CDN sem versão fixa (exceto Lightweight). Instalar via npm e usar um bundler.
-- [ ] **Cache busting manual** — `dashboard.js?v=5` é frágil. Adotar um bundler que gere hashes nos arquivos.
+- [x] **Cache busting manual** — `dashboard.js?v=5` é frágil. Adotar um bundler que gere hashes nos arquivos.
 
 ## 🟡 Arquitetura JS
 
-- [ ] **Modularizar `dashboard.js` (963 linhas)** — Dividir em `dashboard-charts.js` e `dashboard-funds.js`.
-- [ ] **Remover duplicação** — `safeLoadSelectedFund` existe tanto em `main.js` quanto em `dashboard.js`.
-- [ ] **Substituir `innerHTML` por `document.createElement`** — Mitiga risco XSS e é mais performático.
-- [ ] **Adicionar `AbortController`** — Requests concorrentes no dashboard (troca rápida de fundos) não têm cancelamento.
-- [x] **Adotar um bundler leve** — `esbuild` ou `Vite` para substituir as IIFE por módulos ES6 com `import`/`export`.
+- [x] **Modularizar `dashboard.js` (963 linhas)** — Dividir em `dashboard-charts.js` e `dashboard-funds.js`.
+- [x] **Remover duplicação** — `safeLoadSelectedFund` consolidado em `dashboard-helpers.js` e importado por `dashboard-funds.js` e `simulation.js`.
+- [x] **Substituir `innerHTML` por `document.createElement`** — Mitiga risco XSS e é mais performático.
+- [x] **Adicionar `AbortController`** — Requests concorrentes no dashboard (troca rápida de fundos) não têm cancelamento.
+- [x] **Adotar um bundler leve** — Vite configurado com code splitting e manifest.
 
 ## 🟢 CSS
 
