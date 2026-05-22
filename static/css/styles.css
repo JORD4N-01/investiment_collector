@@ -8,6 +8,15 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Impede transbordamento em cards quando sidebar empurra o conteudo */
+main,
+main > *,
+main .grid,
+main .flex {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
 .dashboard-chart-card canvas {
   width: 100% !important;
   height: 260px !important;
@@ -234,16 +243,15 @@ html {
 
 [data-secondary-sidebar] {
   position: fixed;
-  top: 0;
+  top: var(--header-height, 70px);
   right: 0;
-  bottom: 0;
+  bottom: var(--footer-height, 0px);
   width: 320px;
   z-index: 50;
   background-color: #0b0f14;
   border-left: 1px solid #1f2937;
   display: flex;
   flex-direction: column;
-  padding-top: var(--header-height, 70px);
   box-shadow: -8px 0 30px rgba(0, 0, 0, 0.4);
 }
 
@@ -255,7 +263,7 @@ html {
   border-radius: 0 !important;
   border: none !important;
   box-shadow: none !important;
-  background: transparent !important;
+  background-color: #0b0f14 !important;
 }
 
 [data-secondary-sidebar] .assistant-resizer {
@@ -272,7 +280,7 @@ html {
 [data-secondary-sidebar] .assistant-resizer::before {
   content: '';
   position: absolute;
-  top: var(--header-height, 70px);
+  top: 1rem;
   left: 50%;
   bottom: 1rem;
   width: 2px;

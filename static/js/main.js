@@ -327,9 +327,15 @@
       return window.innerWidth > bp;
     }
 
-    function pushContent(value) {
+    function shiftMain(value) {
       if (!mainEl) return;
-      mainEl.style.marginRight = isDesktop() ? value + 'px' : '';
+      if (isDesktop()) {
+        mainEl.style.marginRight = value + 'px';
+        mainEl.style.maxWidth = 'calc(100% - ' + value + 'px)';
+      } else {
+        mainEl.style.marginRight = '';
+        mainEl.style.maxWidth = '';
+      }
     }
 
     function clampWidth(width) {
@@ -339,7 +345,7 @@
     function setWidth(width, persist) {
       const value = clampWidth(width);
       sidebar.style.width = value + 'px';
-      pushContent(value);
+      shiftMain(value);
       if (persist) {
         try {
           localStorage.setItem(widthKey, String(value));
@@ -357,7 +363,7 @@
     setWidth(initialWidth, false);
 
     window.addEventListener('resize', function () {
-      pushContent(parseInt(sidebar.style.width) || defaultWidth);
+      shiftMain(parseInt(sidebar.style.width) || defaultWidth);
     });
 
     resizer.addEventListener('pointerdown', function (event) {
