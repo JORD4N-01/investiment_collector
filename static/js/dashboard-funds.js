@@ -1,7 +1,14 @@
 import {
-  $, $all, clearChildren, fetchJson, parseLocaleNumber,
-  normalizeReturn12m, formatReturn12m, formatPercentNumber,
-  deriveRiskAndHorizon, safeLoadSelectedFund,
+  $,
+  $all,
+  clearChildren,
+  fetchJson,
+  parseLocaleNumber,
+  normalizeReturn12m,
+  formatReturn12m,
+  formatPercentNumber,
+  deriveRiskAndHorizon,
+  safeLoadSelectedFund,
 } from './dashboard-helpers.js';
 
 export function initFunds(root) {
@@ -46,7 +53,7 @@ export function initFunds(root) {
     if (!listEl) return;
     clearChildren(listEl);
     const box = document.createElement('div');
-    box.className = 'rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-sm text-gray-400 backdrop-blur';
+    box.className = 'rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-sm text-gray-300 backdrop-blur';
     box.textContent = message;
     listEl.appendChild(box);
   }
@@ -146,7 +153,7 @@ export function initFunds(root) {
       wrapper.className = 'space-y-1';
 
       const head = document.createElement('div');
-      head.className = 'flex items-center justify-between text-xs text-gray-400';
+      head.className = 'flex items-center justify-between text-xs text-gray-300';
       const left = document.createElement('span');
       left.textContent = row.categoria || row.tipo_ativo || '—';
       const right = document.createElement('span');
@@ -169,7 +176,7 @@ export function initFunds(root) {
 
     if (!itens || !itens.length) {
       const empty = document.createElement('div');
-      empty.className = 'text-sm text-gray-400';
+      empty.className = 'text-sm text-gray-300';
       empty.textContent = 'Sem composição disponível.';
       compEl.appendChild(empty);
     }
@@ -181,14 +188,17 @@ export function initFunds(root) {
     window.fundoAtual = fund.cnpj || null;
 
     try {
-      localStorage.setItem('selectedFund', JSON.stringify({
-        cnpj: fund.cnpj,
-        nome: fund.nome,
-        classe: fund.classe,
-        subclasse: fund.subclasse,
-        rentabilidade_12m: fund.rentabilidade_12m,
-        tem_carteira: fund.tem_carteira,
-      }));
+      localStorage.setItem(
+        'selectedFund',
+        JSON.stringify({
+          cnpj: fund.cnpj,
+          nome: fund.nome,
+          classe: fund.classe,
+          subclasse: fund.subclasse,
+          rentabilidade_12m: fund.rentabilidade_12m,
+          tem_carteira: fund.tem_carteira,
+        }),
+      );
     } catch {}
 
     if (nameEl) nameEl.textContent = fund.nome;
@@ -205,7 +215,7 @@ export function initFunds(root) {
     if (compEl) {
       clearChildren(compEl);
       const loading = document.createElement('div');
-      loading.className = 'text-sm text-gray-400';
+      loading.className = 'text-sm text-gray-300';
       loading.textContent = 'Carregando composição...';
       compEl.appendChild(loading);
     }
@@ -246,7 +256,7 @@ export function initFunds(root) {
     clearChildren(listEl);
     if (!items.length) {
       const empty = document.createElement('div');
-      empty.className = 'rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-sm text-gray-400 backdrop-blur';
+      empty.className = 'rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-sm text-gray-300 backdrop-blur';
       empty.textContent = 'Nenhum fundo encontrado com esses filtros.';
       listEl.appendChild(empty);
       return;
@@ -255,7 +265,8 @@ export function initFunds(root) {
     items.forEach(function (fund) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'fund-card w-full rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-left transition hover:bg-gray-900/50 backdrop-blur';
+      btn.className =
+        'fund-card w-full rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-left transition hover:bg-gray-900/50 backdrop-blur';
       btn.dataset.cnpj = fund.cnpj || '';
       btn.setAttribute('aria-pressed', 'false');
       const retornoLabel = formatReturn12m(fund.rentabilidade_12m);
@@ -268,13 +279,14 @@ export function initFunds(root) {
 
       if (fund.tem_carteira === false) {
         const badge = document.createElement('span');
-        badge.className = 'ml-2 rounded-full border border-gray-700 bg-gray-900/30 px-2 py-0.5 text-[10px] font-semibold text-gray-300';
+        badge.className =
+          'ml-2 rounded-full border border-gray-700 bg-gray-900/30 px-2 py-0.5 text-[10px] font-semibold text-gray-300';
         badge.textContent = 'Sem composição';
         nameDiv.appendChild(badge);
       }
 
       const metaDiv = document.createElement('div');
-      metaDiv.className = 'mt-1 text-xs text-gray-400';
+      metaDiv.className = 'mt-1 text-xs text-gray-300';
       metaDiv.textContent = fund.cnpj + ' · ' + fund.classe + ' / ' + fund.subclasse;
 
       const badgesDiv = document.createElement('div');
@@ -306,15 +318,26 @@ export function initFunds(root) {
   }
 
   function fillFiltersFromFunds() {
-    fillSelect(classeSelect, uniqueSorted(funds.map(function (f) { return f.classe; })));
+    fillSelect(
+      classeSelect,
+      uniqueSorted(
+        funds.map(function (f) {
+          return f.classe;
+        }),
+      ),
+    );
     refreshSubclasses();
   }
 
   function refreshSubclasses() {
     const classe = (classeSelect && classeSelect.value) || '';
     const subs = funds
-      .filter(function (f) { return !classe || f.classe === classe; })
-      .map(function (f) { return f.subclasse; });
+      .filter(function (f) {
+        return !classe || f.classe === classe;
+      })
+      .map(function (f) {
+        return f.subclasse;
+      });
     fillSelect(subclasseSelect, uniqueSorted(subs));
   }
 
@@ -336,7 +359,9 @@ export function initFunds(root) {
   function restoreSelectedFund() {
     const saved = safeLoadSelectedFund();
     if (!saved) return false;
-    const match = funds.find(function (f) { return f.cnpj === saved.cnpj; });
+    const match = funds.find(function (f) {
+      return f.cnpj === saved.cnpj;
+    });
     if (match) {
       setSelectedFund(match);
       markActiveByCnpj(match.cnpj);

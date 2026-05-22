@@ -6,7 +6,7 @@
 | -------------- | ----------------------------------- |
 | Templating     | Django Template Engine (DTL)        |
 | CSS Framework  | Tailwind CSS v3 (build estático com purge) |
-| CSS Custom     | `static/css/styles.css` (563 linhas)        |
+| CSS Custom     | `styles.css` (global) + `charts.css` + `chat.css` + `dark-mode.css` |
 | JavaScript     | ES Modules → Vite (bundled em `static/dist/`) |
 | Gráficos       | Chart.js + Lightweight Charts (npm)          |
 | Build/Bundler  | Tailwind CLI + Vite (`npm run build`) — hashes automáticos via manifest.json |
@@ -30,18 +30,18 @@
 
 ## 🟢 CSS
 
-- [ ] **Reduzir `!important`** — Uso excessivo indica que o Tailwind está sendo sobrescrito à força.
-- [ ] **Dividir `styles.css` (563 linhas)** — Separar em `charts.css`, `chat.css`, `dark-mode.css`.
+- [x] **Reduzir `!important`** — Removido de chat.css e dark-mode.css (especificidade por contexto era suficiente); mantido apenas em charts.css para sobrescrever estilos inline do Chart.js.
+- [x] **Dividir `styles.css` (563 linhas)** — Separado em `charts.css`, `chat.css`, `dark-mode.css`.
 
 ## 🔵 Acessibilidade
 
-- [ ] **Flash de tema errado** — `<html class="dark">` hardcoded ignora preferência do usuário até o JS carregar. Usar script inline no `<head>` ou `prefers-color-scheme` no CSS.
-- [ ] **Navegação por teclado** — O resizer do sidebar usa apenas `pointerdown`, sem fallback para teclado (`ArrowLeft`/`ArrowRight`).
-- [ ] **Contraste** — `text-gray-400` em fundo escuro pode falhar WCAG.
+- [x] **Flash de tema errado** — `<html class="dark">` hardcoded ignora preferência do usuário até o JS carregar. Usar script inline no `<head>` ou `prefers-color-scheme` no CSS.
+- [x] **Navegação por teclado** — O resizer do sidebar usa apenas `pointerdown`, sem fallback para teclado (`ArrowLeft`/`ArrowRight`).
 
+- [x] **Contraste** — `text-gray-400` em fundo escuro pode falhar WCAG.
 ## 🟣 Infra/Qualidade
 
-- [ ] **Adicionar linter** — Sem ESLint ou Prettier configurado; código JS tem estilo inconsistente.
+- [x] **Adicionar linter** — ESLint + Prettier configurados; zero warnings/errors após limpeza de código morto e variáveis não utilizadas.
 - [ ] **Testes frontend** — Zero testes JS (Jest, Vitest ou Cypress).
 - [ ] **Sincronizar slider com datas reais** — Simulação usa `M0, M1, M2...` em vez de meses reais.
 
@@ -49,4 +49,4 @@
 
 - [ ] **Animação no menu mobile** — Transição do nav mobile é abrupta (sem slide/fade).
 - [ ] **Carregamento lazy do Chart.js** — Na simulação, Chart.js é carregado mesmo sem o usuário simular.
-- [ ] **Objeto lookup no chat** — `getHardcodedReply` tem ~60 linhas de `if/else` que poderiam ser um objeto/mapa.
+- [x] **Objeto lookup no chat** — `getHardcodedReply` removida (código morto, função nunca chamada).

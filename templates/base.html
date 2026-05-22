@@ -1,13 +1,25 @@
 {% load static %}
 <!doctype html>
-<html lang="pt-br" class="dark">
+<html lang="pt-br">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{% block title %}INVEST IA{% endblock %}</title>
+    <script>
+      (function() {
+        var theme = localStorage.getItem('investiment-theme');
+        if (!theme) {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.className = theme;
+      })();
+    </script>
 
     <link rel="stylesheet" href="{% static 'css/tailwind.css' %}" />
     <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/charts.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/chat.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/dark-mode.css' %}" />
   </head>
 
   <body class="min-h-screen bg-black text-white">

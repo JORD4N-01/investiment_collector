@@ -7,9 +7,17 @@
     "build:js": "vite build",
     "watch:js": "vite build --watch",
     "build": "npm run build:css && npm run build:js",
-    "dev": "npm run build:css && npm run build:js"
+    "dev": "npm run build:css && npm run build:js",
+    "lint": "eslint static/js/ --ext .js",
+    "lint:fix": "eslint static/js/ --ext .js --fix",
+    "format": "prettier --write 'static/js/**/*.js'",
+    "format:check": "prettier --check 'static/js/**/*.js'"
   },
   "devDependencies": {
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.5",
+    "prettier": "^3.8.3",
     "tailwindcss": "^3.4.17",
     "vite": "^8.0.14"
   },

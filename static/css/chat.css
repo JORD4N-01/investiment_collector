@@ -1,0 +1,217 @@
+/* Chat sidebar (standalone - página /chat/) */
+.chat-sidebar {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: var(--header-height, 70px);
+  right: 2rem;
+  width: 100%;
+  max-width: 20rem;
+  height: calc(100vh - var(--header-height, 70px) - var(--footer-height, 80px) - 1rem);
+  z-index: 40;
+  border-radius: 1.5rem;
+  border: 1px solid #1f2937;
+  background-color: #0b0f14;
+  box-shadow: 0 20px 40px -24px rgba(15, 23, 42, 0.9);
+}
+
+.chat-wrapper {
+  width: 100%;
+  height: auto;
+}
+
+/* ==============================
+   Second Sidebar (fixed à direita)
+   ============================== */
+
+[data-secondary-sidebar] {
+  position: fixed;
+  top: var(--header-height, 70px);
+  right: 0;
+  bottom: var(--footer-height, 0px);
+  width: 320px;
+  z-index: 50;
+  background-color: #0b0f14;
+  border-left: 1px solid #1f2937;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.4);
+}
+
+[data-secondary-sidebar] .chat-sidebar {
+  position: static;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  background-color: #0b0f14;
+}
+
+[data-secondary-sidebar] .assistant-resizer {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 5;
+}
+
+[data-secondary-sidebar] .assistant-resizer::before {
+  content: '';
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  bottom: 1rem;
+  width: 2px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.3);
+  transform: translateX(-50%);
+}
+
+body.assistant-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+body.assistant-resizing [data-secondary-sidebar] .assistant-resizer::before {
+  background: rgba(34, 197, 94, 0.7);
+}
+
+@media (max-width: 1024px) {
+  [data-secondary-sidebar] {
+    width: 100%;
+    max-width: none;
+    border-left: none;
+    box-shadow: none;
+  }
+  [data-secondary-sidebar] .assistant-resizer {
+    display: none;
+  }
+}
+
+/* Seção do header do chat */
+.chat-sidebar > div:first-child {
+  flex-shrink: 0;
+  border-bottom: 1px solid #1f2937;
+}
+
+/* Corpo do chat com mensagens */
+.chat-sidebar [data-chat-body] {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Container de mensagens com scroll independente */
+.chat-sidebar [data-chat-messages] {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.6) rgba(15, 23, 42, 0.6);
+}
+
+/* Barra de scroll customizada - webkit browsers */
+.chat-sidebar [data-chat-messages]::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-sidebar [data-chat-messages]::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.6);
+  border-radius: 10px;
+}
+
+.chat-sidebar [data-chat-messages]::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.6);
+  border-radius: 10px;
+  border: 2px solid rgba(15, 23, 42, 0.6);
+}
+
+.chat-sidebar [data-chat-messages]::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.7);
+}
+
+/* Formulário fixo no rodapé do chat */
+.chat-sidebar [data-chat-form] {
+  flex-shrink: 0;
+  border-top: 1px solid #1f2937;
+}
+
+/* Responsividade em desktop grande */
+@media (min-width: 1536px) {
+  .chat-sidebar {
+    right: calc((100vw - 72rem) / 2 + 2rem);
+  }
+}
+
+/* Responsividade em laptop */
+@media (max-width: 1280px) {
+  .chat-sidebar {
+    right: 1.5rem;
+    max-width: 18rem;
+  }
+}
+
+/* Responsividade em tablet (<= 1024px) */
+@media (max-width: 1024px) {
+  .chat-sidebar {
+    position: fixed;
+    top: var(--header-height, 70px);
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 20rem;
+    z-index: 40;
+    border-radius: 1.5rem 0 0 1.5rem;
+    border: 1px solid #1f2937;
+    background-color: #0b0f14;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chat-sidebar > div:first-child {
+    border-radius: 1.5rem 0 0 0;
+  }
+
+  [data-secondary-sidebar] {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    border-left: none;
+    z-index: 50;
+  }
+
+  [data-secondary-sidebar] .assistant-resizer {
+    display: none;
+  }
+}
+
+/* Responsividade em mobile (<= 768px) */
+@media (max-width: 768px) {
+  .chat-sidebar {
+    max-width: none;
+    border-radius: 0;
+  }
+
+  .chat-sidebar > div:first-child {
+    border-radius: 0;
+  }
+
+  [data-secondary-sidebar] {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    border-left: none;
+  }
+
+  [data-secondary-sidebar] .assistant-resizer {
+    display: none;
+  }
+}

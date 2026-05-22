@@ -44,7 +44,7 @@
       0,
       steps.findIndex(function (el) {
         return !el.hasAttribute('hidden');
-      })
+      }),
     );
     if (current < 0) current = 0;
 

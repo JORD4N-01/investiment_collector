@@ -59,7 +59,7 @@
                 data-slider-initial
               />
             </div>
-            <p class="mt-2 text-xs text-gray-400">Dica: use o slider para ajustes rápidos.</p>
+            <p class="mt-2 text-xs text-gray-300">Dica: use o slider para ajustes rápidos.</p>
           </div>
 
           <div>
@@ -127,7 +127,7 @@
             >
               <option value="">Carregando fundos...</option>
             </select>
-            <p class="mt-2 text-xs text-gray-400">Dica: você pode escolher um fundo selecionado no dashboard.</p>
+            <p class="mt-2 text-xs text-gray-300">Dica: você pode escolher um fundo selecionado no dashboard.</p>
           </div>
 
           <input type="hidden" name="taxa_anual" data-hidden-annual-rate />
@@ -147,7 +147,7 @@
             </button>
           </div>
 
-          <p class="text-xs text-gray-400">
+          <p class="text-xs text-gray-300">
             <span class="font-semibold">Aviso:</span> Simulação. Não representa rentabilidade real e não é recomendação financeira.
           </p>
         </form>
@@ -159,9 +159,9 @@
           <div class="flex items-center justify-between">
             <div>
                 <div class="text-sm font-semibold text-white">Resultado</div>
-                  <div class="mt-1 text-xs text-gray-400">Valores calculados no navegador.</div>
+                  <div class="mt-1 text-xs text-gray-300">Valores calculados no navegador.</div>
             </div>
-            <div class="text-xs font-semibold text-gray-400" data-result-rate>—</div>
+            <div class="text-xs font-semibold text-gray-300" data-result-rate>—</div>
           </div>
 
           <div class="mt-5 grid gap-3 sm:grid-cols-3">
@@ -193,7 +193,7 @@
 
 {% block sidebar %}
 <div data-secondary-sidebar>
-  <div class="assistant-resizer" data-assistant-resizer role="separator" aria-orientation="vertical"></div>
+  <div class="assistant-resizer" data-assistant-resizer role="separator" aria-orientation="vertical" tabindex="0" aria-valuemin="260" aria-valuemax="520"></div>
   {% include 'chat/_sidebar.html' %}
 </div>
 {% endblock %}

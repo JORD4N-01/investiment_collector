@@ -5,7 +5,6 @@
 
 (function () {
   const THEME_KEY = 'investiment-theme';
-  const DARK_CLASS = 'dark';
 
   /**
    * Obtém o tema preferido pelo usuário ou do sistema
@@ -49,14 +48,11 @@
     ['line', { x1: '18.36', y1: '5.64', x2: '19.78', y2: '4.22' }],
   ];
 
-  const MOON_SHAPE = [
-    ['path', { d: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' }],
-  ];
+  const MOON_SHAPE = [['path', { d: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' }]];
 
   function applyTheme(theme) {
     document.documentElement.classList.remove('dark', 'light');
     document.documentElement.classList.add(theme);
-    setCookie('theme', theme, 365);
 
     const button = document.getElementById('theme-toggle-btn');
     if (!button) return;

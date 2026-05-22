@@ -5,12 +5,10 @@
 
     if (role === 'user') {
       wrapper.className = 'mb-3 flex justify-end';
-      bubble.className =
-        'max-w-[85%] rounded-2xl bg-green-600 px-4 py-2 text-sm text-white';
+      bubble.className = 'max-w-[85%] rounded-2xl bg-green-600 px-4 py-2 text-sm text-white';
     } else {
       wrapper.className = 'mb-3 flex justify-start';
-      bubble.className =
-        'max-w-[85%] rounded-2xl bg-gray-800 px-4 py-2 text-sm text-white';
+      bubble.className = 'max-w-[85%] rounded-2xl bg-gray-800 px-4 py-2 text-sm text-white';
     }
 
     wrapper.dataset.role = role;
@@ -79,66 +77,6 @@
     if (!messagesEl) return;
     const placeholder = messagesEl.querySelector('[data-chat-empty]');
     if (placeholder) placeholder.remove();
-  }
-
-  function getHardcodedReply(userText, ctx) {
-    const text = (userText || '').toLowerCase();
-    const profileLabel = (ctx && ctx.profileLabel) || 'Moderado';
-    const fund = ctx && ctx.fund;
-    const fundLine = fund
-      ? ` Considerando o fundo selecionado (${fund.nome || fund.cnpj} · ${fund.classe}/${fund.subclasse}), eu posso explicar risco, prazo e composição.`
-      : '';
-
-    if (text.includes('cdi')) {
-      return (
-        `CDI é uma taxa de referência muito usada em renda fixa (explicação educativa). ` +
-        `Para o perfil ${profileLabel}, é comum começar entendendo CDI, liquidez e risco.` +
-        fundLine
-      );
-    }
-
-    if (text.includes('ipca') || text.includes('inflação') || text.includes('inflacao')) {
-      return (
-        `IPCA é um índice de inflação. Alguns investimentos buscam render acima do IPCA (explicação educativa). ` +
-        `No perfil ${profileLabel}, o ponto central é alinhar inflação, prazo e tolerância a oscilações.` +
-        fundLine
-      );
-    }
-
-    if (text.includes('seguro') || text.includes('segurança') || text.includes('risco')) {
-      return (
-        `Para mais segurança, priorize reserva, diversificação e prazo compatível (ex.: renda fixa). ` +
-        `Isso costuma combinar com o perfil ${profileLabel}.` +
-        fundLine
-      );
-    }
-    if (text.includes('prazo') || text.includes('tempo')) {
-      return (
-        `Prazo curto tende a pedir mais conservadorismo; prazo longo permite maior oscilação com disciplina. ` +
-        `Para o perfil ${profileLabel}, ajuste aportes e horizonte antes de escolher produtos.` +
-        fundLine
-      );
-    }
-    if (text.includes('simul') || text.includes('simulação')) {
-      return (
-        `Você pode testar a simulação no simulador para comparar cenários. ` +
-        `Depois, veja o histórico para revisar parâmetros.` +
-        fundLine
-      );
-    }
-    if (text.includes('carteira') || text.includes('composição') || text.includes('composicao')) {
-      return (
-      `A composição mostra em que o fundo investe (ex.: títulos públicos, crédito privado, caixa). ` +
-      `No dashboard você vê isso em percentuais.` +
-      fundLine
-      );
-    }
-
-    return (
-      `Entendi. Neste protótipo eu respondo com mensagens fixas para validar a interface. ` +
-      `Seu perfil atual é ${profileLabel}.` +
-      fundLine
-    );
   }
 
   function wireChat(root) {
@@ -216,11 +154,14 @@
           if (!response.ok) {
             return response
               .json()
-              .catch(function () { return null; })
+              .catch(function () {
+                return null;
+              })
               .then(function (payload) {
-                const msg = payload && payload.error && payload.error.message
-                  ? payload.error.message
-                  : 'Nao foi possivel responder agora. Tente novamente.';
+                const msg =
+                  payload && payload.error && payload.error.message
+                    ? payload.error.message
+                    : 'Nao foi possivel responder agora. Tente novamente.';
                 throw new Error(msg);
               });
           }
@@ -231,9 +172,7 @@
           messages.appendChild(createBubble('assistant', reply));
         })
         .catch(function (err) {
-          const msg = err && err.message
-            ? err.message
-            : 'Nao foi possivel responder agora. Tente novamente.';
+          const msg = err && err.message ? err.message : 'Nao foi possivel responder agora. Tente novamente.';
           messages.appendChild(createBubble('assistant', msg));
         })
         .finally(function () {
@@ -275,7 +214,7 @@
           observer.unobserve(el);
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.12 },
     );
 
     items.forEach(function (el) {
@@ -346,6 +285,7 @@
       const value = clampWidth(width);
       sidebar.style.width = value + 'px';
       shiftMain(value);
+      resizer.setAttribute('aria-valuenow', String(Math.round(value)));
       if (persist) {
         try {
           localStorage.setItem(widthKey, String(value));
@@ -388,6 +328,20 @@
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onUp);
     });
+
+    resizer.addEventListener('keydown', function (event) {
+      const current = parseFloat(sidebar.style.width) || 320;
+      const step = event.shiftKey ? 40 : 10;
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        setWidth(current - step, true);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        setWidth(current + step, true);
+      }
+    });
+
+    resizer.setAttribute('aria-valuenow', String(Math.round(parseFloat(sidebar.style.width) || 320)));
   }
 
   document.addEventListener('DOMContentLoaded', function () {

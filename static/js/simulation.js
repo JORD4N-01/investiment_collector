@@ -9,10 +9,7 @@ import { safeLoadSelectedFund } from './dashboard-helpers.js';
   function parseNumber(raw) {
     const s = String(raw || '').trim();
     if (!s) return 0;
-    const normalized = s
-      .replace(/\s/g, '')
-      .replace(/\./g, '')
-      .replace(',', '.');
+    const normalized = s.replace(/\s/g, '').replace(/\./g, '').replace(',', '.');
     const n = Number(normalized);
     return Number.isFinite(n) ? n : 0;
   }

@@ -24,7 +24,9 @@ export function fetchJson(url, signal) {
     if (!r.ok) {
       return r
         .json()
-        .catch(function () { return null; })
+        .catch(function () {
+          return null;
+        })
         .then(function (payload) {
           const msg = payload && payload.detail ? payload.detail : 'Falha ao carregar dados.';
           throw new Error(msg);

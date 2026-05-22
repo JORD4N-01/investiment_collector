@@ -1,8 +1,14 @@
 import Chart from 'chart.js/auto';
 import * as LightweightCharts from 'lightweight-charts';
 import {
-  $, clearChildren, buildTooltipLine, fetchJson, parseLocaleNumber,
-  formatCota, formatIsoDateShort, formatIsoDateLong, formatSignedPercent,
+  $,
+  clearChildren,
+  buildTooltipLine,
+  fetchJson,
+  parseLocaleNumber,
+  formatCota,
+  formatIsoDateLong,
+  formatSignedPercent,
 } from './dashboard-helpers.js';
 
 export function initCharts(root) {
@@ -10,32 +16,25 @@ export function initCharts(root) {
   const hasLightweight = typeof LightweightCharts !== 'undefined';
   if (!hasChartJs && !hasLightweight) return;
 
-  const chartTextColor = '#e5e7eb';
   const chartMutedTextColor = '#94a3b8';
   const chartGridColor = 'rgba(148, 163, 184, 0.2)';
   const chartPalette = ['#2ecc8a', '#c9a84c', '#4a9eff', '#e05c5c'];
   const outrosColor = '#6b8078';
   const volatilityColors = {
-    'Baixa': '#2ecc8a',
-    'Média': '#c9a84c',
-    'Alta': '#e05c5c',
-    'Indisponível': '#6b8078',
+    Baixa: '#2ecc8a',
+    Média: '#c9a84c',
+    Alta: '#e05c5c',
+    Indisponível: '#6b8078',
   };
 
   const allocCanvas = $(root, '[data-chart-allocation]');
   const allocationShell = $(root, '[data-chart-allocation-shell]');
-  const allocationEmpty = $(root, '[data-chart-allocation-empty]');
-  const allocationLoading = $(root, '[data-chart-allocation-loading]');
   const wealthShell = $(root, '[data-chart-wealth-shell]');
   const wealthContainer = $(root, '[data-chart-wealth]');
-  const wealthEmpty = $(root, '[data-chart-wealth-empty]');
-  const wealthLoading = $(root, '[data-chart-wealth-loading]');
   const wealthBadge = $(root, '[data-chart-wealth-badge]');
   const wealthTooltip = $(root, '[data-chart-wealth-tooltip]');
   const rrCanvas = $(root, '[data-chart-riskreturn]');
   const riskReturnShell = $(root, '[data-chart-riskreturn-shell]');
-  const riskReturnEmpty = $(root, '[data-chart-riskreturn-empty]');
-  const riskReturnLoading = $(root, '[data-chart-riskreturn-loading]');
   const chartsGrid = $(root, '[data-dashboard-charts]');
   const allocationCard = allocCanvas ? allocCanvas.closest('[data-chart-allocation-card]') : null;
   const riskReturnCard = rrCanvas ? rrCanvas.closest('[data-chart-riskreturn-card]') : null;
@@ -353,10 +352,15 @@ export function initCharts(root) {
     const start = new Date(now);
     start.setDate(start.getDate() - 180);
 
-    const pad2 = function (n) { return String(n).padStart(2, '0'); };
+    const pad2 = function (n) {
+      return String(n).padStart(2, '0');
+    };
     const inicio = start.getFullYear() + '-' + pad2(start.getMonth() + 1) + '-' + pad2(start.getDate());
 
-    fetchJson('/api/fundos/' + encodeURIComponent(fund.cnpj) + '/historico/?inicio=' + encodeURIComponent(inicio), wealthAbort.signal)
+    fetchJson(
+      '/api/fundos/' + encodeURIComponent(fund.cnpj) + '/historico/?inicio=' + encodeURIComponent(inicio),
+      wealthAbort.signal,
+    )
       .then(function (payload) {
         const series = (payload && payload.series) || [];
         const slice = series.slice(-60);
@@ -401,19 +405,29 @@ export function initCharts(root) {
     const maxBars = 10;
 
     let items = (funds || [])
-      .filter(function (f) { return f && f.nome && f.cnpj; })
+      .filter(function (f) {
+        return f && f.nome && f.cnpj;
+      })
       .map(function (f) {
         const ret = parseLocaleNumber(f.rentabilidade_12m);
         const vol = f.volatilidade || 'Indisponível';
         return { cnpj: f.cnpj, nome: f.nome, retorno: ret, volatilidade: vol };
       })
-      .filter(function (x) { return x.retorno != null; })
-      .sort(function (a, b) { return b.retorno - a.retorno; });
+      .filter(function (x) {
+        return x.retorno != null;
+      })
+      .sort(function (a, b) {
+        return b.retorno - a.retorno;
+      });
 
     if (selectedFund && selectedFund.cnpj) {
-      const already = items.some(function (x) { return x.cnpj === selectedFund.cnpj; });
+      const already = items.some(function (x) {
+        return x.cnpj === selectedFund.cnpj;
+      });
       if (!already) {
-        const match = (funds || []).find(function (f) { return f && f.cnpj === selectedFund.cnpj; });
+        const match = (funds || []).find(function (f) {
+          return f && f.cnpj === selectedFund.cnpj;
+        });
         if (match) {
           const ret = parseLocaleNumber(match.rentabilidade_12m);
           if (ret != null) {
@@ -449,7 +463,9 @@ export function initCharts(root) {
       const shortName = name.length > 18 ? name.slice(0, 18) + '…' : name;
       return shortName + ' · ' + x.volatilidade;
     });
-    chart.data.datasets[0].data = items.map(function (x) { return Number(x.retorno.toFixed(1)); });
+    chart.data.datasets[0].data = items.map(function (x) {
+      return Number(x.retorno.toFixed(1));
+    });
     chart.data.datasets[0].backgroundColor = items.map(function (x) {
       return volatilityColors[x.volatilidade] || volatilityColors['Indisponível'];
     });
