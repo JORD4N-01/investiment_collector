@@ -11,12 +11,12 @@
       <div>
         <h1 class="text-2xl font-semibold text-white">Dashboard</h1>
         <p class="mt-1 text-sm text-gray-300">
-          Olá, <span class="font-semibold">{{ user_display_name }}</span> · Perfil: <span class="font-semibold">{{ investor_profile }}</span>
+          Olá, <span class="font-semibold">{{ user_first_name }}</span> · Perfil: <span class="font-semibold">{{ investor_profile }}</span>
         </p>
       </div>
 
       <div class="flex flex-col gap-2 sm:flex-row">
-        <a href="{% url 'questionnaire:result' %}" class="rounded-xl border border-green-600 bg-gray-900/30 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-gray-800 backdrop-blur">
+        <a href="{% url 'questionnaire:result' %}" class="rounded-xl border border-green-600 bg-transparent px-4 py-2 text-center text-sm font-semibold text-white hover:bg-green-900/20">
           Ver resultado
         </a>
         <a href="{% url 'simulation:index' %}" class="rounded-xl bg-green-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-green-700">
@@ -87,15 +87,18 @@
             <div class="grid gap-3 sm:grid-cols-3">
               <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-4 backdrop-blur space-y-1">
                 <div class="text-xs text-gray-400">Rentab. (12m)</div>
-                <div class="text-sm font-semibold text-white" data-fund-return>—</div>
+                <div class="text-lg font-semibold text-white" data-fund-return>—</div>
+                <div class="text-xs text-gray-400" data-fund-return-subtitle>—</div>
               </div>
               <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-4 backdrop-blur space-y-1">
-                <div class="text-xs text-gray-400">Risco</div>
-                <div class="text-sm font-semibold text-white" data-fund-risk>—</div>
+                <div class="text-xs text-gray-400">Volatilidade</div>
+                <div class="text-lg font-semibold text-white" data-fund-volatility>—</div>
+                <div class="text-xs text-gray-400" data-fund-volatility-subtitle>—</div>
               </div>
               <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-4 backdrop-blur space-y-1">
                 <div class="text-xs text-gray-400">Prazo</div>
-                <div class="text-sm font-semibold text-white" data-fund-horizon>—</div>
+                <div class="text-lg font-semibold text-white" data-fund-horizon>—</div>
+                <div class="text-xs text-gray-400">Recomendado para perfil {{ investor_profile }}</div>
               </div>
             </div>
           </div>

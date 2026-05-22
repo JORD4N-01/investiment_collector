@@ -626,7 +626,9 @@
     const compEl = $(fundsRoot, '[data-fund-composition]');
 
     const returnEl = $(fundsRoot, '[data-fund-return]');
-    const riskEl = $(fundsRoot, '[data-fund-risk]');
+    const returnSubtitleEl = $(fundsRoot, '[data-fund-return-subtitle]');
+    const volatilityEl = $(fundsRoot, '[data-fund-volatility]');
+    const volatilitySubtitleEl = $(fundsRoot, '[data-fund-volatility-subtitle]');
     const horizonEl = $(fundsRoot, '[data-fund-horizon]');
 
     function setListMessage(message) {
@@ -636,6 +638,46 @@
       box.className = 'rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-sm text-gray-400 backdrop-blur';
       box.textContent = message;
       listEl.appendChild(box);
+    }
+
+    function volatilityTone(label) {
+      if (label === 'Baixa') return 'is-low';
+      if (label === 'Média') return 'is-mid';
+      if (label === 'Alta') return 'is-high';
+      return 'is-neutral';
+    }
+
+    function markActiveByCnpj(cnpj) {
+      if (!listEl) return;
+      $all(listEl, '.fund-card').forEach(function (btn) {
+        const isActive = cnpj && btn.dataset.cnpj === cnpj;
+        btn.classList.toggle('is-active', Boolean(isActive));
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+    }
+
+    function returnSubtitle(raw) {
+      const n = normalizeReturn12m(raw);
+      if (n == null) return '—';
+      return n >= 0 ? 'acima do CDI' : 'abaixo do CDI';
+    }
+
+    function setReturnDisplay(raw) {
+      if (returnEl) returnEl.textContent = formatReturn12m(raw);
+      if (returnSubtitleEl) returnSubtitleEl.textContent = returnSubtitle(raw);
+    }
+
+    function volatilitySubtitle(label) {
+      if (label === 'Baixa') return '🛡️ Baixa';
+      if (label === 'Média') return '⚖️ Média';
+      if (label === 'Alta') return '⚡ Alta';
+      return '—';
+    }
+
+    function setVolatilityDisplay(label) {
+      const value = label || 'Indisponível';
+      if (volatilityEl) volatilityEl.textContent = value;
+      if (volatilitySubtitleEl) volatilitySubtitleEl.textContent = volatilitySubtitle(value);
     }
 
     function uniqueSorted(values) {
@@ -743,10 +785,10 @@
         metaEl.textContent = fund.cnpj + ' · ' + fund.classe + ' / ' + fund.subclasse;
       }
 
-      if (returnEl) returnEl.textContent = formatReturn12m(fund.rentabilidade_12m);
+      setReturnDisplay(fund.rentabilidade_12m);
+      setVolatilityDisplay(fund.volatilidade);
 
       const derived = deriveRiskAndHorizon(fund);
-      if (riskEl) riskEl.textContent = derived.risco;
       if (horizonEl) horizonEl.textContent = derived.prazo;
 
       if (compEl) {
@@ -774,7 +816,7 @@
       if (fund.rentabilidade_12m == null) {
         fetchJson(API_BASE + encodeURIComponent(fund.cnpj) + '/')
           .then(function (detail) {
-            if (returnEl) returnEl.textContent = formatReturn12m(detail && detail.rentabilidade_12m);
+            setReturnDisplay(detail && detail.rentabilidade_12m);
           })
           .catch(function () { /* ignore */ });
       }
@@ -800,10 +842,15 @@
       items.forEach(function (fund) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'w-full rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-left transition hover:bg-gray-900/50 backdrop-blur';
+        btn.className = 'fund-card w-full rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-left transition hover:bg-gray-900/50 backdrop-blur';
+        btn.dataset.cnpj = fund.cnpj || '';
+        btn.setAttribute('aria-pressed', 'false');
         const badge = fund.tem_carteira === false
           ? '<span class="ml-2 rounded-full border border-gray-700 bg-gray-900/30 px-2 py-0.5 text-[10px] font-semibold text-gray-300">Sem composição</span>'
           : '';
+        const retornoLabel = formatReturn12m(fund.rentabilidade_12m);
+        const volLabel = fund.volatilidade || 'Indisponível';
+        const volClass = volatilityTone(volLabel);
 
         btn.innerHTML =
           '<div class="text-sm font-semibold text-white">' +
@@ -816,18 +863,21 @@
           fund.classe +
           ' / ' +
           fund.subclasse +
+          '</div>' +
+          '<div class="mt-3 flex flex-wrap gap-2">' +
+          '<span class="fund-badge is-return">Rentab. 12m: ' + retornoLabel + '</span>' +
+          '<span class="fund-badge ' + volClass + '">Volatilidade: ' + volLabel + '</span>' +
           '</div>';
 
         btn.addEventListener('click', function () {
           setSelectedFund(fund);
-          $all(listEl, 'button').forEach(function (b) {
-            b.classList.remove('ring-2', 'ring-green-600', 'border-green-600');
-          });
-          btn.classList.add('ring-2', 'ring-green-600', 'border-green-600');
+          markActiveByCnpj(fund.cnpj);
         });
 
         listEl.appendChild(btn);
       });
+
+      markActiveByCnpj(window.fundoAtual || null);
     }
 
     function fillFiltersFromFunds() {
@@ -866,6 +916,7 @@
           const match = funds.find(function (f) { return f.cnpj === saved.cnpj; });
           if (match) {
             setSelectedFund(match);
+            markActiveByCnpj(match.cnpj);
             return true;
           }
         }
@@ -890,10 +941,7 @@
 
           if (!restored && funds.length) {
             setSelectedFund(funds[0]);
-            const firstBtn = listEl ? listEl.querySelector('button') : null;
-            if (firstBtn) {
-              firstBtn.classList.add('ring-2', 'ring-green-600', 'border-green-600');
-            }
+            markActiveByCnpj(funds[0].cnpj);
           }
         })
         .catch(function (err) {

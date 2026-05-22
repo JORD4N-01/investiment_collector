@@ -4,9 +4,9 @@ from chat.selectors import get_sidebar_messages
 from questionnaire.models import PerfilInvestidor
 
 
-def _display_name(user) -> str:
+def _first_name(user) -> str:
 	name = (getattr(user, 'first_name', '') or '').strip()
-	return name or getattr(user, 'username', 'Usuário')
+	return name or 'Usuario'
 
 
 def get_profile_for_user(*, user, session) -> PerfilInvestidor:
@@ -30,7 +30,7 @@ def get_dashboard_context(*, user, session) -> dict:
 	profile = get_profile_for_user(user=user, session=session)
 
 	return {
-		'user_display_name': _display_name(user),
+		'user_first_name': _first_name(user),
 		'investor_profile': profile.get_tipo_display(),
 		'investor_profile_type': profile.tipo,
 		'investor_score': profile.score,

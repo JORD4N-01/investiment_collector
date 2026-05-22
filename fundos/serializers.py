@@ -68,12 +68,21 @@ class FundoListItemSerializer(serializers.ModelSerializer):
                 .order_by('data')
                 .values_list('valor_cota', flat=True)
             )
-            valores = [float(v) for v in recent if v is not None]
-            if len(valores) >= 2:
-                desvio = pstdev(valores)
+            valores = [float(v) if v is not None else None for v in recent]
+            retornos = []
+            ultimo_valor = None
+            for valor in valores:
+                if valor is None:
+                    continue
+                if ultimo_valor is not None and ultimo_valor != 0:
+                    retornos.append(valor / ultimo_valor - 1)
+                ultimo_valor = valor
+
+            if len(retornos) >= 2:
+                desvio = pstdev(retornos)
                 if desvio < 0.005:
                     volatilidade = 'Baixa'
-                elif desvio < 0.02:
+                elif desvio < 0.015:
                     volatilidade = 'Média'
                 else:
                     volatilidade = 'Alta'
