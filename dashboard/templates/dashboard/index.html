@@ -26,8 +26,7 @@
     </div>
   </section>
 
-  <section class="relative">
-    <!-- Main -->
+  <section>
     <div class="space-y-6">
       <!-- Filtros de fundos -->
       <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-5 backdrop-blur">
@@ -105,7 +104,7 @@
         </div>
       </div>
 
-      <!-- Gráficos + Second Sidebar -->
+      <!-- Gráficos -->
       <div class="grid gap-4" data-dashboard-charts-layout>
         <div class="grid gap-4 lg:grid-cols-2" data-dashboard-charts>
           <div class="dashboard-chart-card rounded-3xl border border-green-600 bg-gray-900/50 p-6 backdrop-blur" data-chart-allocation-card>
@@ -150,15 +149,17 @@
             </div>
           </div>
         </div>
-
-        <div data-secondary-sidebar>
-          {% include 'chat/_sidebar.html' %}
-        </div>
       </div>
 
     </div>
-
   </section>
+{% endblock %}
+
+{% block sidebar %}
+<div data-secondary-sidebar>
+  <div class="assistant-resizer" data-assistant-resizer role="separator" aria-orientation="vertical"></div>
+  {% include 'chat/_sidebar.html' %}
+</div>
 {% endblock %}
 
 {% block scripts %}

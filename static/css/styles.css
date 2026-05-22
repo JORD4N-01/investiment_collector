@@ -206,51 +206,7 @@ html {
   }
 }
 
-/* Second sidebar do assistente (dashboard) */
-[data-secondary-sidebar] {
-  display: none;
-  position: sticky;
-  top: calc(var(--header-height, 70px) + 1rem);
-  align-self: start;
-  height: calc(100vh - var(--header-height, 70px) - 2rem);
-  padding: 0;
-}
-
-body.assistant-open [data-secondary-sidebar] {
-  display: block;
-}
-
-[data-secondary-sidebar] .chat-sidebar {
-  position: static !important;
-  top: auto !important;
-  right: auto !important;
-  width: 100% !important;
-  max-width: none !important;
-  height: 100% !important;
-  border-radius: 1.5rem;
-}
-
-body.assistant-open [data-dashboard-charts-layout] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 1.5rem;
-}
-
-body.assistant-open [data-secondary-sidebar] .chat-sidebar {
-  box-shadow: none;
-}
-
-[data-dashboard-charts-layout] {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-/* Container wrapper para manter o espaço no layout */
-.chat-wrapper {
-  width: 100%;
-  height: auto;
-}
-
-/* Chat sidebar responsivo e fixo */
+/* Chat sidebar (standalone - página /chat/) */
 .chat-sidebar {
   display: flex;
   flex-direction: column;
@@ -267,13 +223,83 @@ body.assistant-open [data-secondary-sidebar] .chat-sidebar {
   box-shadow: 0 20px 40px -24px rgba(15, 23, 42, 0.9);
 }
 
+.chat-wrapper {
+  width: 100%;
+  height: auto;
+}
+
+/* ==============================
+   Second Sidebar (fixed à direita)
+   ============================== */
+
+[data-secondary-sidebar] {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 320px;
+  z-index: 50;
+  background-color: #0b0f14;
+  border-left: 1px solid #1f2937;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--header-height, 70px);
+  box-shadow: -8px 0 30px rgba(0, 0, 0, 0.4);
+}
+
 [data-secondary-sidebar] .chat-sidebar {
   position: static !important;
-  top: auto !important;
-  right: auto !important;
   width: 100% !important;
   max-width: none !important;
   height: 100% !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+[data-secondary-sidebar] .assistant-resizer {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 5;
+}
+
+[data-secondary-sidebar] .assistant-resizer::before {
+  content: '';
+  position: absolute;
+  top: var(--header-height, 70px);
+  left: 50%;
+  bottom: 1rem;
+  width: 2px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.3);
+  transform: translateX(-50%);
+}
+
+body.assistant-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+body.assistant-resizing [data-secondary-sidebar] .assistant-resizer::before {
+  background: rgba(34, 197, 94, 0.7);
+}
+
+@media (max-width: 1024px) {
+  [data-secondary-sidebar] {
+    width: 100% !important;
+    max-width: none !important;
+    border-left: none !important;
+    box-shadow: none !important;
+  }
+  [data-secondary-sidebar] .assistant-resizer {
+    display: none !important;
+  }
 }
 
 /* Seção do header do chat */
@@ -341,74 +367,76 @@ body.assistant-open [data-secondary-sidebar] .chat-sidebar {
     right: 1.5rem;
     max-width: 18rem;
   }
-
-  [data-secondary-sidebar] {
-    width: 320px;
-  }
-
-  body.assistant-open [data-dashboard-charts-layout] {
-    grid-template-columns: minmax(0, 1fr) 320px;
-  }
 }
 
-/* Responsividade em tablet */
+/* Responsividade em tablet (<= 1024px) */
 @media (max-width: 1024px) {
   .chat-sidebar {
-    /* Em telas menores, virar bloco no fluxo para não cobrir conteúdo */
-    position: static;
-    top: auto;
-    right: auto;
-    left: auto;
+    position: fixed;
+    top: var(--header-height, 70px);
+    right: 0;
+    bottom: 0;
     width: 100%;
-    max-width: none;
-    height: auto;
+    max-width: 20rem;
+    z-index: 40;
+    border-radius: 1.5rem 0 0 1.5rem;
+    border: 1px solid #1f2937;
+    background-color: #0b0f14;
+    display: flex;
+    flex-direction: column;
   }
 
-  .chat-sidebar [data-chat-messages] {
-    max-height: 50vh;
-  }
-
-  body.assistant-open [data-dashboard-charts-layout] {
-    display: block;
+  .chat-sidebar > div:first-child {
+    border-radius: 1.5rem 0 0 0;
   }
 
   [data-secondary-sidebar] {
-    position: static;
-    width: 100%;
-    height: auto;
-    margin-top: 1.5rem;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    border-left: none !important;
+    z-index: 50;
   }
 
-  [data-secondary-sidebar] .chat-sidebar {
-    height: auto;
+  [data-secondary-sidebar] .assistant-resizer {
+    display: none !important;
   }
 }
 
-/* Responsividade em mobile grande */
+/* Responsividade em mobile (<= 768px) */
 @media (max-width: 768px) {
   .chat-sidebar {
-    position: static;
-    width: 100%;
-    height: auto;
-  }
-}
-
-/* Responsividade em mobile pequeno */
-@media (max-width: 480px) {
-  .chat-sidebar {
-    position: static;
-    width: 100%;
-    height: auto;
     max-width: none;
-    border-radius: 1rem;
+    border-radius: 0;
+  }
+
+  .chat-sidebar > div:first-child {
+    border-radius: 0;
+  }
+
+  [data-secondary-sidebar] {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    border-left: none !important;
+  }
+
+  [data-secondary-sidebar] .assistant-resizer {
+    display: none !important;
   }
 }
 
-/* Dark Mode - Chat Sidebar */
+/* Dark Mode - Chat Sidebar (standalone) */
 .dark .chat-sidebar {
   border-color: #1f2937;
   background-color: #0b0f14;
   box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.6);
+}
+
+/* Second sidebar em dark mode */
+.dark [data-secondary-sidebar] {
+  border-left-color: #1f2937;
+  background-color: #0b0f14;
 }
 
 .dark .chat-sidebar > div:first-child {
@@ -504,7 +532,9 @@ body.assistant-open [data-secondary-sidebar] .chat-sidebar {
 .dark [data-fund-name],
 .dark [data-fund-meta],
 .dark [data-fund-return],
-.dark [data-fund-risk],
+.dark [data-fund-return-subtitle],
+.dark [data-fund-volatility],
+.dark [data-fund-volatility-subtitle],
 .dark [data-fund-horizon] {
   color: rgb(241, 245, 249) !important;
 }

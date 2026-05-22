@@ -311,29 +311,77 @@
   function wireAssistantSidebar() {
     const toggleBtn = document.querySelector('[data-assistant-toggle]');
     const sidebar = document.querySelector('[data-secondary-sidebar]');
-    const pageBody = document.body;
+    const resizer = sidebar ? sidebar.querySelector('[data-assistant-resizer]') : null;
+    const mainEl = document.querySelector('main');
 
-    if (!toggleBtn) return;
+    if (toggleBtn) toggleBtn.classList.add('hidden');
+    if (!sidebar || !resizer) return;
 
-    if (!sidebar) {
-      toggleBtn.classList.add('hidden');
-      return;
+    const widthKey = 'assistantSidebarWidth';
+    const minWidth = 260;
+    const maxWidth = 520;
+    const defaultWidth = 320;
+    const bp = 1024;
+
+    function isDesktop() {
+      return window.innerWidth > bp;
     }
 
-    toggleBtn.classList.remove('hidden');
-
-    function setOpen(isOpen) {
-      pageBody.classList.toggle('assistant-open', isOpen);
-      toggleBtn.setAttribute('aria-expanded', String(isOpen));
-      toggleBtn.textContent = isOpen ? 'Fechar assistente' : 'Assistente IA';
+    function pushContent(value) {
+      if (!mainEl) return;
+      mainEl.style.marginRight = isDesktop() ? value + 'px' : '';
     }
 
-    toggleBtn.addEventListener('click', function () {
-      const isOpen = !pageBody.classList.contains('assistant-open');
-      setOpen(isOpen);
+    function clampWidth(width) {
+      return Math.min(Math.max(width, minWidth), maxWidth);
+    }
+
+    function setWidth(width, persist) {
+      const value = clampWidth(width);
+      sidebar.style.width = value + 'px';
+      pushContent(value);
+      if (persist) {
+        try {
+          localStorage.setItem(widthKey, String(value));
+        } catch {}
+      }
+    }
+
+    let initialWidth = defaultWidth;
+    try {
+      const storedWidth = Number(localStorage.getItem(widthKey));
+      if (Number.isFinite(storedWidth)) {
+        initialWidth = storedWidth;
+      }
+    } catch {}
+    setWidth(initialWidth, false);
+
+    window.addEventListener('resize', function () {
+      pushContent(parseInt(sidebar.style.width) || defaultWidth);
     });
 
-    setOpen(false);
+    resizer.addEventListener('pointerdown', function (event) {
+      event.preventDefault();
+      document.body.classList.add('assistant-resizing');
+      resizer.setPointerCapture(event.pointerId);
+
+      function onMove(moveEvent) {
+        const width = window.innerWidth - moveEvent.clientX;
+        setWidth(width, true);
+      }
+
+      function onUp(upEvent) {
+        document.body.classList.remove('assistant-resizing');
+        resizer.releasePointerCapture(upEvent.pointerId);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function () {

@@ -5,7 +5,7 @@
 {% block title %}Simulação · INVEST IA{% endblock %}
 
 {% block content %}
-  <section class="mx-auto max-w-6xl" data-sim-root>
+  <section data-sim-root>
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h1 class="text-2xl font-semibold text-white">Simulador</h1>
@@ -189,6 +189,13 @@
       </div>
     </div>
   </section>
+{% endblock %}
+
+{% block sidebar %}
+<div data-secondary-sidebar>
+  <div class="assistant-resizer" data-assistant-resizer role="separator" aria-orientation="vertical"></div>
+  {% include 'chat/_sidebar.html' %}
+</div>
 {% endblock %}
 
 {% block scripts %}
