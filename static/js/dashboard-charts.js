@@ -276,6 +276,16 @@ export function initCharts(root) {
       return;
     }
 
+    if (fund.tem_carteira === false) {
+      setShellLoading(allocationShell, false);
+      setShellEmpty(allocationShell, false);
+      setAllocationVisibility(false);
+      chart.data.labels = [];
+      chart.data.datasets[0].data = [];
+      chart.update();
+      return;
+    }
+
     setAllocationVisibility(true);
     setShellLoading(allocationShell, true);
     setShellEmpty(allocationShell, false);
@@ -321,8 +331,8 @@ export function initCharts(root) {
       })
       .catch(function () {
         setShellLoading(allocationShell, false);
-        setShellEmpty(allocationShell, true);
-        setAllocationVisibility(true);
+        setShellEmpty(allocationShell, false);
+        setAllocationVisibility(false);
         chart.data.labels = [];
         chart.data.datasets[0].data = [];
         chart.update();
