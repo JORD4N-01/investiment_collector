@@ -171,6 +171,8 @@ import Chart from 'chart.js/auto';
       const series = computeSeries();
       renderChart(series);
       setResults(series);
+
+      document.dispatchEvent(new CustomEvent('simulation:done', { detail: series }));
     }
 
     if (simulateBtn) {
@@ -207,7 +209,6 @@ import Chart from 'chart.js/auto';
         if (hiddenMonths) hiddenMonths.value = String(months);
       });
     }
-
   }
 
   document.addEventListener('DOMContentLoaded', function () {

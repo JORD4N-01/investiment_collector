@@ -1,4 +1,37 @@
 (function () {
+  const SUGGESTIONS = {
+    dashboard_no_fund: ['O que é CDI?', 'O que é renda fixa?', 'Como usar o dashboard?'],
+    dashboard_with_fund: [
+      'Esse fundo é adequado para meu perfil?',
+      'O que esse fundo tem dentro?',
+      'Qual é o risco desse fundo?',
+    ],
+    simulation_done: ['Esse rendimento é bom?', 'O que são juros compostos?', 'Vale a pena aumentar o aporte?'],
+  };
+
+  function getCurrentPageContext() {
+    const path = window.location.pathname || '';
+    if (path.includes('/simulador/')) {
+      return 'simulation';
+    }
+    if (path.includes('/dashboard/') || document.querySelector('[data-funds-root]')) {
+      return 'dashboard';
+    }
+    return 'other';
+  }
+
+  function hasFundSelected() {
+    if (window.fundoAtual) return true;
+    try {
+      const raw = localStorage.getItem('selectedFund');
+      if (!raw) return false;
+      const fund = JSON.parse(raw);
+      return !!(fund && fund.cnpj);
+    } catch {
+      return false;
+    }
+  }
+
   function createBubble(role, text) {
     const wrapper = document.createElement('div');
     const bubble = document.createElement('div');
@@ -15,6 +48,90 @@
     bubble.textContent = text;
     wrapper.appendChild(bubble);
     return wrapper;
+  }
+
+  function clearSuggestions(chatRoot) {
+    if (!chatRoot) return;
+    const pillsContainer = chatRoot.querySelector('[data-suggestions-pills]');
+    const label = chatRoot.querySelector('[data-suggestions-label]');
+    const suggestionsWrapper = chatRoot.querySelector('[data-chat-suggestions]');
+
+    if (pillsContainer) {
+      while (pillsContainer.firstChild) {
+        pillsContainer.removeChild(pillsContainer.firstChild);
+      }
+    }
+    if (label) label.classList.add('hidden');
+    if (suggestionsWrapper) {
+      suggestionsWrapper.classList.add('hidden');
+      suggestionsWrapper.style.display = 'none';
+    }
+  }
+
+  function showSuggestions(chatRoot, suggestionsKey) {
+    if (!chatRoot) return;
+    const suggestions = SUGGESTIONS[suggestionsKey];
+    if (!suggestions || !suggestions.length) return;
+
+    const pillsContainer = chatRoot.querySelector('[data-suggestions-pills]');
+    const label = chatRoot.querySelector('[data-suggestions-label]');
+    const suggestionsWrapper = chatRoot.querySelector('[data-chat-suggestions]');
+    const form = chatRoot.querySelector('[data-chat-form]');
+
+    if (!pillsContainer) return;
+
+    clearSuggestions(chatRoot);
+
+    if (suggestionsWrapper) {
+      suggestionsWrapper.classList.remove('hidden');
+      suggestionsWrapper.style.display = '';
+    }
+    if (label) label.classList.remove('hidden');
+
+    suggestions.forEach(function (text) {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className =
+        'rounded-full border border-slate-700/70 bg-slate-900/60 px-3 py-1.5 text-xs text-slate-200 hover:border-slate-500 hover:bg-slate-800/80 transition-all duration-150';
+      pill.textContent = text;
+
+      pill.addEventListener('click', function () {
+        if (!form) return;
+        const input = form.querySelector('input[name="message"]');
+        if (!input) return;
+
+        input.value = text;
+
+        const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
+        form.dispatchEvent(submitEvent);
+      });
+
+      pillsContainer.appendChild(pill);
+    });
+  }
+
+  function updateSuggestionsByContext(chatRoot) {
+    const page = getCurrentPageContext();
+
+    if (page === 'simulation') {
+      if (window._simulationDone) {
+        showSuggestions(chatRoot, 'simulation_done');
+        return;
+      }
+      clearSuggestions(chatRoot);
+      return;
+    }
+
+    if (page === 'dashboard') {
+      if (hasFundSelected()) {
+        showSuggestions(chatRoot, 'dashboard_with_fund');
+      } else {
+        showSuggestions(chatRoot, 'dashboard_no_fund');
+      }
+      return;
+    }
+
+    clearSuggestions(chatRoot);
   }
 
   function getCookie(name) {
@@ -98,9 +215,17 @@
     }
 
     setFundLabel();
+    clearSuggestions(root);
+    updateSuggestionsByContext(root);
 
     document.addEventListener('fund:selected', function () {
       setFundLabel();
+      updateSuggestionsByContext(root);
+    });
+
+    document.addEventListener('simulation:done', function () {
+      window._simulationDone = true;
+      updateSuggestionsByContext(root);
     });
 
     if (toggleBtn && body) {
@@ -127,6 +252,8 @@
       messages.appendChild(createBubble('user', value));
       messages.scrollTop = messages.scrollHeight;
       input.value = '';
+
+      clearSuggestions(root);
 
       if (typing) typing.classList.remove('hidden');
       if (input) input.disabled = true;
