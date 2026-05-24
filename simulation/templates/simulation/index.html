@@ -38,28 +38,16 @@
 
           <div>
             <label class="text-sm font-semibold text-gray-300" for="valor_inicial">Valor inicial</label>
-            <div class="mt-2 grid gap-3 sm:grid-cols-[1fr_1fr]">
-              <input
-                id="valor_inicial"
-                name="valor_inicial"
-                type="text"
-                inputmode="decimal"
-                value="{{ prefill.valor_inicial }}"
-                class="w-full rounded-xl border border-green-700 bg-gray-900/30 px-4 py-3 text-sm text-white outline-none ring-green-600 focus:ring-2 backdrop-blur placeholder-gray-500"
-                data-input-initial
-                required
-              />
-              <input
-                type="range"
-                min="0"
-                max="100000"
-                step="100"
-                value="{{ prefill.valor_inicial }}"
-                class="w-full"
-                data-slider-initial
-              />
-            </div>
-            <p class="mt-2 text-xs text-gray-300">Dica: use o slider para ajustes rápidos.</p>
+            <input
+              id="valor_inicial"
+              name="valor_inicial"
+              type="text"
+              inputmode="decimal"
+              value="{{ prefill.valor_inicial }}"
+              class="mt-2 w-full rounded-xl border border-green-700 bg-gray-900/30 px-4 py-3 text-sm text-white outline-none ring-green-600 focus:ring-2 backdrop-blur placeholder-gray-500"
+              data-input-initial
+              required
+            />
           </div>
 
           <div>
@@ -77,29 +65,36 @@
           </div>
 
           <div>
-            <label class="text-sm font-semibold text-gray-300" for="prazo_meses">Prazo (meses)</label>
-            <div class="mt-2 grid gap-3 sm:grid-cols-[1fr_1fr]">
-              <input
-                id="prazo_meses"
-                name="prazo_meses"
-                type="number"
-                min="1"
-                max="600"
-                value="{{ prefill.prazo_meses }}"
-                class="w-full rounded-xl border border-green-700 bg-gray-900/30 px-4 py-3 text-sm text-white outline-none ring-green-600 focus:ring-2 backdrop-blur placeholder-gray-500"
-                data-input-months
-                required
-              />
-              <input
-                type="range"
-                min="1"
-                max="600"
-                step="1"
-                value="{{ prefill.prazo_meses }}"
-                class="w-full"
-                data-slider-months
-              />
+            <label class="text-sm font-semibold text-gray-300">Prazo</label>
+            <div class="mt-2 grid gap-3 sm:grid-cols-2">
+              <div>
+                <label class="text-xs text-gray-400" for="prazo_anos">Anos</label>
+                <input
+                  id="prazo_anos"
+                  type="number"
+                  min="0"
+                  max="50"
+                  value="{{ prefill.prazo_anos }}"
+                  class="w-full rounded-xl border border-green-700 bg-gray-900/30 px-4 py-3 text-sm text-white outline-none ring-green-600 focus:ring-2 backdrop-blur placeholder-gray-500"
+                  data-input-years
+                  required
+                />
+              </div>
+              <div>
+                <label class="text-xs text-gray-400" for="prazo_meses_resto">Meses</label>
+                <input
+                  id="prazo_meses_resto"
+                  type="number"
+                  min="0"
+                  max="11"
+                  value="{{ prefill.prazo_meses_resto }}"
+                  class="w-full rounded-xl border border-green-700 bg-gray-900/30 px-4 py-3 text-sm text-white outline-none ring-green-600 focus:ring-2 backdrop-blur placeholder-gray-500"
+                  data-input-months-remainder
+                  required
+                />
+              </div>
             </div>
+            <input type="hidden" name="prazo_meses" data-hidden-months />
           </div>
 
           <div>
@@ -114,20 +109,6 @@
               <option value="acoes" {% if prefill.tipo_investimento == 'acoes' %}selected{% endif %}>Renda variável</option>
               <option value="fundos" {% if prefill.tipo_investimento == 'fundos' %}selected{% endif %}>Misto</option>
             </select>
-          </div>
-
-          <div data-fund-field class="hidden">
-            <label class="text-sm font-semibold text-gray-300" for="cnpj_fundo">Fundo (opcional)</label>
-            <select
-              id="cnpj_fundo"
-              name="cnpj_fundo"
-              class="mt-2 w-full rounded-xl border border-green-700 bg-gray-900/30 px-4 py-3 text-sm text-white outline-none ring-green-600 focus:ring-2 backdrop-blur"
-              data-input-fund
-              data-prefill-fund="{{ prefill.cnpj_fundo|default:'' }}"
-            >
-              <option value="">Carregando fundos...</option>
-            </select>
-            <p class="mt-2 text-xs text-gray-300">Dica: você pode escolher um fundo selecionado no dashboard.</p>
           </div>
 
           <input type="hidden" name="taxa_anual" data-hidden-annual-rate />

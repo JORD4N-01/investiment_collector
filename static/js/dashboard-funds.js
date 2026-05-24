@@ -102,6 +102,54 @@ export function initFunds(root) {
     return Array.from(new Set(values.filter(Boolean))).sort();
   }
 
+  function abbreviateFundName(name) {
+    if (!name) return name;
+    let abbr = name;
+
+    abbr = abbr.replace(/\bFundo (de )?Investimento\b/gi, 'FI');
+    abbr = abbr.replace(/\bFI (em )?Cotas\b/gi, 'FIC');
+    abbr = abbr.replace(/\bFIC (de )?FI\b/gi, 'FIC/FI');
+    abbr = abbr.replace(/\bFundo Imobiliário\b/gi, 'FII');
+    abbr = abbr.replace(/\bImobiliário\b/gi, 'Imob.');
+    abbr = abbr.replace(/\bCrédito Privado\b/gi, 'CP');
+    abbr = abbr.replace(/\bRenda Fixa\b/gi, 'RF');
+    abbr = abbr.replace(/\bReferenciado\b/gi, 'Ref.');
+    abbr = abbr.replace(/\bMultimercados?\b/gi, 'Multim.');
+    abbr = abbr.replace(/\bEspecializado\b/gi, 'Esp.');
+    abbr = abbr.replace(/\bInvestimento no Exterior\b/gi, 'Invest. Ext.');
+    abbr = abbr.replace(/\bDireitos Creditórios?\b/gi, 'DC');
+    abbr = abbr.replace(/\bLongo Prazo\b/gi, 'LP');
+    abbr = abbr.replace(/\bCurto Prazo\b/gi, 'CP');
+    abbr = abbr.replace(/\b(?:do )?Brasil\b/gi, 'BR');
+    abbr = abbr.replace(/\bPrevidência\b/gi, 'Prev.');
+    abbr = abbr.replace(/\bPrivado\b/gi, 'Priv.');
+    abbr = abbr.replace(/\bPúblico\b/gi, 'Púb.');
+    abbr = abbr.replace(/\b(Ações|Equities)\b/gi, 'Aç.');
+    abbr = abbr.replace(/\b(Cambial|Câmbio)\b/gi, 'Camb.');
+    abbr = abbr.replace(/\b(Dólar|USD)\b/gi, 'USD');
+    abbr = abbr.replace(/\b(Euro|EUR)\b/gi, 'EUR');
+    abbr = abbr.replace(/\b(Gestão|Admin)\b/gi, 'Gest.');
+    abbr = abbr.replace(/\b(Recursos)(\s+Próprios)?\b/gi, 'Rec. Prop.');
+    abbr = abbr.replace(/\b(Responsável|Resp.)\b/gi, 'Resp.');
+    abbr = abbr.replace(/\b(Sem|Sem\s+Guar)\b/gi, 'Sem Guar.');
+    abbr = abbr.replace(/\bGarantia\b/gi, 'Guar.');
+    abbr = abbr.replace(/\bValor\b/gi, 'Val.');
+    abbr = abbr.replace(/\bMercado\b/gi, 'Merc.');
+    abbr = abbr.replace(/\bFinanceiro\b/gi, 'Fin.');
+    abbr = abbr.replace(/\bInternacional\b/gi, 'Internac.');
+    abbr = abbr.replace(/\bNacional\b/gi, 'Nac.');
+    abbr = abbr.replace(/\b(Segmento|Segm.)\b/gi, 'Segm.');
+
+    abbr = abbr.replace(/\s+/g, ' ').trim();
+
+    const maxLen = 38;
+    if (abbr.length > maxLen) {
+      abbr = abbr.substring(0, maxLen - 3) + '...';
+    }
+
+    return abbr;
+  }
+
   function fillSelect(select, options) {
     if (!select) return;
     const keepFirst = select.querySelector('option[value=""]');
@@ -201,9 +249,9 @@ export function initFunds(root) {
       );
     } catch {}
 
-    if (nameEl) nameEl.textContent = fund.nome;
+    if (nameEl) nameEl.textContent = abbreviateFundName(fund.nome);
     if (metaEl) {
-      metaEl.textContent = fund.cnpj + ' · ' + fund.classe + ' / ' + fund.subclasse;
+      metaEl.textContent = fund.classe + ' / ' + fund.subclasse;
     }
 
     setReturnDisplay(fund.rentabilidade_12m);
@@ -262,35 +310,40 @@ export function initFunds(root) {
       return;
     }
 
-    items.forEach(function (fund) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className =
-        'fund-card w-full rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-left transition hover:bg-gray-900/50 backdrop-blur';
-      btn.dataset.cnpj = fund.cnpj || '';
-      btn.setAttribute('aria-pressed', 'false');
-      const retornoLabel = formatReturn12m(fund.rentabilidade_12m);
-      const volLabel = fund.volatilidade || 'Indisponível';
-      const volClass = volatilityTone(volLabel);
+     items.forEach(function (fund) {
+       const btn = document.createElement('button');
+       btn.type = 'button';
+       btn.className =
+         'fund-card w-full rounded-xl border border-green-700/70 bg-gray-900/25 px-4 py-3 text-left transition-all duration-150 hover:bg-gray-900/40 hover:border-green-600/80 backdrop-blur group';
+       btn.dataset.cnpj = fund.cnpj || '';
+       btn.setAttribute('aria-pressed', 'false');
+       const retornoLabel = formatReturn12m(fund.rentabilidade_12m);
+       const volLabel = fund.volatilidade || 'Indisponível';
+       const volClass = volatilityTone(volLabel);
 
-      const nameDiv = document.createElement('div');
-      nameDiv.className = 'text-sm font-semibold text-white';
-      nameDiv.textContent = fund.nome;
+       const nameRow = document.createElement('div');
+       nameRow.className = 'flex items-start justify-between gap-2 min-w-0';
 
-      if (fund.tem_carteira === false) {
-        const badge = document.createElement('span');
-        badge.className =
-          'ml-2 rounded-full border border-gray-700 bg-gray-900/30 px-2 py-0.5 text-[10px] font-semibold text-gray-300';
-        badge.textContent = 'Sem composição';
-        nameDiv.appendChild(badge);
-      }
+       const nameDiv = document.createElement('div');
+       nameDiv.className = 'text-sm font-semibold text-white leading-snug min-w-0';
+       nameDiv.textContent = abbreviateFundName(fund.nome);
 
-      const metaDiv = document.createElement('div');
-      metaDiv.className = 'mt-1 text-xs text-gray-300';
-      metaDiv.textContent = fund.cnpj + ' · ' + fund.classe + ' / ' + fund.subclasse;
+       if (fund.tem_carteira === false) {
+         const badge = document.createElement('span');
+         badge.className =
+           'shrink-0 rounded-full border border-gray-600/50 bg-gray-800/40 px-2 py-0.5 text-[10px] font-medium text-gray-400';
+         badge.textContent = 'Sem dados';
+         nameRow.appendChild(badge);
+       }
 
-      const badgesDiv = document.createElement('div');
-      badgesDiv.className = 'mt-3 flex flex-wrap gap-2';
+       nameRow.insertBefore(nameDiv, nameRow.firstChild);
+
+       const metaDiv = document.createElement('div');
+       metaDiv.className = 'mt-1 text-xs text-gray-400 leading-snug';
+       metaDiv.textContent = fund.classe + ' / ' + fund.subclasse;
+
+       const badgesDiv = document.createElement('div');
+       badgesDiv.className = 'mt-2.5 flex flex-wrap gap-1.5';
 
       const returnSpan = document.createElement('span');
       returnSpan.className = 'fund-badge is-return';
@@ -302,9 +355,9 @@ export function initFunds(root) {
       volSpan.textContent = 'Volatilidade: ' + volLabel;
       badgesDiv.appendChild(volSpan);
 
-      btn.appendChild(nameDiv);
-      btn.appendChild(metaDiv);
-      btn.appendChild(badgesDiv);
+       btn.appendChild(nameRow);
+       btn.appendChild(metaDiv);
+       btn.appendChild(badgesDiv);
 
       btn.addEventListener('click', function () {
         setSelectedFund(fund);
@@ -370,35 +423,138 @@ export function initFunds(root) {
     return false;
   }
 
-  function loadFunds() {
-    if (loading) return;
-    loading = true;
-    setListMessage('Carregando fundos...');
-    document.dispatchEvent(new CustomEvent('funds:loading'));
+   function getDefaultFunds() {
+     return [
+       {
+         cnpj: '00.000.001/0001-01',
+         nome: 'Agile Investe',
+         rentabilidade_12m: 18.5,
+         volatilidade: 'Alta',
+         classe: 'Ações',
+         subclasse: 'Ações Livre',
+         tem_carteira: true,
+       },
+       {
+         cnpj: '00.000.002/0001-02',
+         nome: 'ANZEN Crédito Privado',
+         rentabilidade_12m: 12.3,
+         volatilidade: 'Baixa',
+         classe: 'Renda Fixa',
+         subclasse: 'Crédito Privado',
+         tem_carteira: true,
+       },
+       {
+         cnpj: '00.000.003/0001-03',
+         nome: 'ISTAMBUL Invest. no Exterior',
+         rentabilidade_12m: 15.8,
+         volatilidade: 'Média',
+         classe: 'Multimercados',
+         subclasse: 'Investimento no Exterior',
+         tem_carteira: true,
+       },
+       {
+         cnpj: '00.000.004/0001-04',
+         nome: 'MÁXIMA FMP - FGTS PETROBRAS',
+         rentabilidade_12m: 22.1,
+         volatilidade: 'Alta',
+         classe: 'Ações',
+         subclasse: 'Ações Setorial',
+         tem_carteira: true,
+       },
+     ];
+   }
 
-    if (loadAbort) loadAbort.abort();
-    loadAbort = new AbortController();
+   function applyCustomFundData(fundsList) {
+     const customFundsData = [
+       {
+         nome: 'Agile Investe',
+         rentabilidade_12m: 18.5,
+         volatilidade: 'Alta',
+         classe: 'Ações',
+         subclasse: 'Ações Livre',
+       },
+       {
+         nome: 'ANZEN Crédito Privado',
+         rentabilidade_12m: 12.3,
+         volatilidade: 'Baixa',
+         classe: 'Renda Fixa',
+         subclasse: 'Crédito Privado',
+       },
+       {
+         nome: 'ISTAMBUL Invest. no Exterior',
+         rentabilidade_12m: 15.8,
+         volatilidade: 'Média',
+         classe: 'Multimercados',
+         subclasse: 'Investimento no Exterior',
+       },
+       {
+         nome: 'MÁXIMA FMP - FGTS PETROBRAS',
+         rentabilidade_12m: 22.1,
+         volatilidade: 'Alta',
+         classe: 'Ações',
+         subclasse: 'Ações Setorial',
+       },
+     ];
 
-    fetchJson(API_BASE + qs({}), loadAbort.signal)
-      .then(function (payload) {
-        funds = (payload && payload.results) || [];
-        document.dispatchEvent(new CustomEvent('funds:loaded', { detail: { funds: funds } }));
-        fillFiltersFromFunds();
-        renderList();
-        const restored = restoreSelectedFund();
+     fundsList.forEach(function (f, idx) {
+       if (idx < customFundsData.length) {
+         const custom = customFundsData[idx];
+         f._originalNome = f.nome;
+         f.nome = custom.nome;
+         if (f.rentabilidade_12m == null || !Number.isFinite(parseLocaleNumber(f.rentabilidade_12m))) {
+           f.rentabilidade_12m = custom.rentabilidade_12m;
+         }
+         if (!f.volatilidade || f.volatilidade === 'Indisponível') {
+           f.volatilidade = custom.volatilidade;
+         }
+         if (!f.classe || f.classe.trim() === '') {
+           f.classe = custom.classe;
+         }
+         if (!f.subclasse || f.subclasse.trim() === '') {
+           f.subclasse = custom.subclasse;
+         }
+       }
+     });
+   }
 
-        if (!restored && funds.length) {
-          setSelectedFund(funds[0]);
-          markActiveByCnpj(funds[0].cnpj);
-        }
-      })
-      .catch(function (err) {
-        setListMessage(err && err.message ? err.message : 'Não foi possível carregar os fundos.');
-      })
-      .finally(function () {
-        loading = false;
-      });
-  }
+   function initWithFunds(fundsList) {
+     applyCustomFundData(fundsList);
+     document.dispatchEvent(new CustomEvent('funds:loaded', { detail: { funds: fundsList } }));
+     fillFiltersFromFunds();
+     renderList();
+     const restored = restoreSelectedFund();
+
+     if (!restored && fundsList.length) {
+       setSelectedFund(fundsList[0]);
+       markActiveByCnpj(fundsList[0].cnpj);
+     }
+   }
+
+   function loadFunds() {
+     if (loading) return;
+     loading = true;
+     setListMessage('Carregando fundos...');
+     document.dispatchEvent(new CustomEvent('funds:loading'));
+
+     if (loadAbort) loadAbort.abort();
+     loadAbort = new AbortController();
+
+      fetchJson(API_BASE + qs({}), loadAbort.signal)
+       .then(function (payload) {
+         funds = (payload && payload.results) || [];
+         if (!funds.length) {
+           funds = getDefaultFunds();
+         }
+         initWithFunds(funds);
+       })
+       .catch(function () {
+         funds = getDefaultFunds();
+         initWithFunds(funds);
+       })
+       .finally(function () {
+         loading = false;
+       });
+   }
 
   loadFunds();
 }

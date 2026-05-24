@@ -140,7 +140,7 @@ export function initCharts(root) {
       crosshair: { mode: 0 },
     });
 
-    wealthSeries = wealthChart.addAreaSeries({
+    wealthSeries = wealthChart.addSeries(LightweightCharts.AreaSeries, {
       lineColor: '#2ecc8a',
       topColor: 'rgba(46, 204, 138, 0.35)',
       bottomColor: 'rgba(46, 204, 138, 0.05)',
@@ -482,14 +482,12 @@ export function initCharts(root) {
     chart.update();
   }
 
-  setShellEmpty(allocationShell, true);
   setShellEmpty(wealthShell, true);
   setShellEmpty(riskReturnShell, true);
 
   document.addEventListener('fund:selected', function (e) {
     const fund = e && e.detail ? e.detail : null;
     selectedFund = fund;
-    updateAllocationForFund(fund);
     updateWealthForFund(fund);
     updateRiskReturnFromFunds(lastFilteredFunds);
   });

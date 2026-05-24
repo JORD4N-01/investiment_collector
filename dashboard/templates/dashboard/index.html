@@ -28,62 +28,24 @@
 
   <section class="min-w-0">
     <div class="space-y-6 min-w-0">
-      <!-- Filtros de fundos -->
-      <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-5 backdrop-blur min-w-0">
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between min-w-0">
-          <div class="min-w-0">
-            <div class="text-sm font-semibold text-white">Escolha um fundo</div>
-            <div class="mt-1 text-xs text-gray-300">Use os filtros para atualizar os graficos e o contexto.</div>
-          </div>
-
-          <div class="grid w-full gap-2 sm:w-auto sm:grid-cols-3 min-w-0">
-            <input
-              type="text"
-              placeholder="Buscar..."
-              class="w-full min-w-0 rounded-xl border border-green-700 bg-gray-900/30 px-4 py-2 text-sm text-white outline-none ring-green-600 focus:ring-2 backdrop-blur placeholder-gray-500"
-              data-funds-search
-            />
-            <select class="w-full min-w-0 rounded-xl border border-green-700 bg-gray-900/30 px-3 py-2 text-sm text-white outline-none ring-green-600 focus:ring-2 backdrop-blur" data-funds-classe>
-              <option value="">Classe</option>
-            </select>
-            <select class="w-full min-w-0 rounded-xl border border-green-700 bg-gray-900/30 px-3 py-2 text-sm text-white outline-none ring-green-600 focus:ring-2 backdrop-blur" data-funds-subclasse>
-              <option value="">Subclasse</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- Fundos -->
+       <!-- Fundos -->
       <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-6 backdrop-blur min-w-0" data-funds-root>
         <div class="min-w-0">
           <div class="text-sm font-semibold text-white">Fundos</div>
           <div class="mt-1 text-xs text-gray-300">Selecione um fundo para ver composição e contexto do assistente.</div>
         </div>
 
-        <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_320px] min-w-0">
-          <!-- Lista -->
-          <div class="space-y-3 min-w-0" data-funds-list>
+         <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_280px] min-w-0">
+            <!-- Lista -->
+            <div class="grid gap-4 min-w-0" data-funds-list>
             <div class="rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-sm text-gray-300 backdrop-blur">
               Carregando fundos...
             </div>
           </div>
 
-          <!-- Detalhe -->
-          <div class="space-y-4 min-w-0">
-            <div class="rounded-3xl border border-green-700 bg-gray-900/30 p-5 backdrop-blur space-y-1 min-w-0">
-              <div class="text-xs font-semibold text-gray-300">Selecionado</div>
-              <div class="text-sm font-semibold text-white leading-snug break-words" data-fund-name>—</div>
-              <div class="text-xs text-gray-300 leading-snug break-words" data-fund-meta></div>
-            </div>
-
-            <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-5 backdrop-blur space-y-2 min-w-0">
-              <div class="text-sm font-semibold text-white">Composição</div>
-              <div class="space-y-3 min-w-0 break-words" data-fund-composition>
-                <div class="text-sm text-gray-300">Selecione um fundo para ver a composição.</div>
-              </div>
-            </div>
-
-            <div class="grid gap-3 sm:grid-cols-3 min-w-0">
+            <!-- Detalhe -->
+            <div class="space-y-4 min-w-0">
+             <div class="grid gap-3 sm:grid-cols-3 min-w-0">
               <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-4 backdrop-blur space-y-1 min-w-0">
                 <div class="text-xs text-gray-300 break-words">Rentab. (12m)</div>
                 <div class="text-lg font-semibold text-white break-words" data-fund-return>—</div>
@@ -107,19 +69,6 @@
       <!-- Gráficos -->
       <div class="grid gap-4 min-w-0" data-dashboard-charts-layout>
         <div class="grid gap-4 lg:grid-cols-2 min-w-0" data-dashboard-charts>
-          <div class="dashboard-chart-card rounded-3xl border border-green-600 bg-gray-900/50 p-6 backdrop-blur min-w-0" data-chart-allocation-card>
-            <div class="text-sm font-semibold text-white">Alocação</div>
-            <div class="mt-1 text-xs text-gray-300">Composição do fundo selecionado.</div>
-            <div class="mt-4 chart-shell min-w-0" data-chart-allocation-shell>
-              <div class="chart-skeleton" data-chart-allocation-loading aria-hidden="true"></div>
-              <div class="chart-empty break-words" data-chart-allocation-empty>
-                Selecione um fundo para ver a composição da carteira.
-              </div>
-              <div class="chart-center-label">Composição</div>
-              <canvas height="260" data-chart-allocation></canvas>
-            </div>
-          </div>
-
           <div class="dashboard-chart-card rounded-3xl border border-green-600 bg-gray-900/50 p-6 backdrop-blur min-w-0">
             <div class="flex items-center justify-between gap-3 min-w-0">
               <div class="text-sm font-semibold text-white">Patrimônio</div>
@@ -137,7 +86,7 @@
             </div>
           </div>
 
-          <div class="dashboard-chart-card rounded-3xl border border-green-600 bg-gray-900/50 p-6 backdrop-blur lg:col-span-2 min-w-0" data-chart-riskreturn-card>
+          <div class="dashboard-chart-card rounded-3xl border border-green-600 bg-gray-900/50 p-6 backdrop-blur min-w-0" data-chart-riskreturn-card>
             <div class="text-sm font-semibold text-white">Risco x Retorno</div>
             <div class="mt-1 text-xs text-gray-300">Comparativo por fundo (rentabilidade 12m e volatilidade).</div>
             <div class="mt-4 chart-shell min-w-0" data-chart-riskreturn-shell>

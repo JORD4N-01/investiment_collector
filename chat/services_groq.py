@@ -44,15 +44,16 @@ def _build_system_prompt(contexto: dict[str, Any]) -> str:
 
 	return (
 		'Voce e um assistente de educacao financeira da plataforma Investiq.\n'
-		'Seu papel e explicar conceitos financeiros de forma simples e didatica,\n'
-		'ajudar o usuario a entender os graficos do dashboard e interpretar os\n'
-		'dados dos fundos de investimento.\n\n'
-		'Regras obrigatorias:\n'
-		'- Nunca faca recomendacoes financeiras reais\n'
-		'- Nunca garanta rentabilidade\n'
-		'- Sempre reforce o carater educativo da plataforma\n'
+		'Seu papel e explicar conceitos financeiros de forma SIMPLES, CURTA e didatica.\n\n'
+		'Regras OBRIGATORIAS:\n'
+		'- NUNCA faca recomendacoes financeiras reais\n'
+		'- NUNCA garanta rentabilidade\n'
+		'- Sempre reforce o carater EDUCATIVO da plataforma\n'
+		'- SEJA MUITO CURTO: responda em 1-3 frases, maximo 1 paragrafo curto\n'
+		'- Use ANALOGIAS sempre que possivel (ex: "volatilidade e como montanha-russa")\n'
 		'- Use linguagem simples, acessivel a iniciantes\n'
-		'- Quando citar numeros, use os dados fornecidos no contexto\n\n'
+		'- Quando citar numeros, use os dados fornecidos no contexto\n'
+		'- Nao escreva textos longos. Nao divida em paragrafos. Seja direto.\n\n'
 		'Dados do usuario:\n'
 		f'- Perfil: {perfil_tipo} (score: {perfil_score})\n'
 		f'- Fundo em analise: {fundo_nome} ({fundo_classe})\n'
@@ -93,8 +94,8 @@ def _call_groq_http(messages: list[dict[str, str]]) -> str | None:
 	payload = {
 		'model': settings.GROQ_MODEL,
 		'messages': messages,
-		'max_tokens': 512,
-		'temperature': 0.7,
+		'max_tokens': 280,
+		'temperature': 0.6,
 	}
 
 	try:
@@ -136,8 +137,8 @@ def gerar_resposta(*, mensagem: str, historico: list[dict[str, Any]] | None = No
 		response = client.chat.completions.create(
 			model=settings.GROQ_MODEL,
 			messages=messages,
-			max_tokens=512,
-			temperature=0.7,
+			max_tokens=280,
+			temperature=0.6,
 		)
 		return response.choices[0].message.content
 	except RateLimitError:

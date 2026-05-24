@@ -36,11 +36,14 @@ def _prefill_from_request(request) -> dict:
 		tipo = 'renda_fixa'
 
 	cnpj_fundo = (request.GET.get('cnpj_fundo') or '').strip()
+	prazo_meses = _get_int('prazo_meses', 12)
 
 	return {
 		'valor_inicial': _get_decimal('valor_inicial', '1000'),
 		'aporte_mensal': _get_decimal('aporte_mensal', '200'),
-		'prazo_meses': _get_int('prazo_meses', 12),
+		'prazo_meses': prazo_meses,
+		'prazo_anos': prazo_meses // 12,
+		'prazo_meses_resto': prazo_meses % 12,
 		'tipo_investimento': tipo,
 		'cnpj_fundo': cnpj_fundo,
 	}
@@ -64,6 +67,8 @@ def _prefill_from_post(request) -> dict:
 		'valor_inicial': valor_inicial,
 		'aporte_mensal': aporte_mensal,
 		'prazo_meses': prazo_meses,
+		'prazo_anos': prazo_meses // 12,
+		'prazo_meses_resto': prazo_meses % 12,
 		'tipo_investimento': tipo,
 		'cnpj_fundo': cnpj_fundo,
 	}
