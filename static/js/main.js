@@ -53,7 +53,6 @@
   function clearSuggestions(chatRoot) {
     if (!chatRoot) return;
     const pillsContainer = chatRoot.querySelector('[data-suggestions-pills]');
-    const label = chatRoot.querySelector('[data-suggestions-label]');
     const suggestionsWrapper = chatRoot.querySelector('[data-chat-suggestions]');
 
     if (pillsContainer) {
@@ -61,7 +60,6 @@
         pillsContainer.removeChild(pillsContainer.firstChild);
       }
     }
-    if (label) label.classList.add('hidden');
     if (suggestionsWrapper) {
       suggestionsWrapper.classList.add('hidden');
       suggestionsWrapper.style.display = 'none';
@@ -74,7 +72,6 @@
     if (!suggestions || !suggestions.length) return;
 
     const pillsContainer = chatRoot.querySelector('[data-suggestions-pills]');
-    const label = chatRoot.querySelector('[data-suggestions-label]');
     const suggestionsWrapper = chatRoot.querySelector('[data-chat-suggestions]');
     const form = chatRoot.querySelector('[data-chat-form]');
 
@@ -86,7 +83,6 @@
       suggestionsWrapper.classList.remove('hidden');
       suggestionsWrapper.style.display = '';
     }
-    if (label) label.classList.remove('hidden');
 
     suggestions.forEach(function (text) {
       const pill = document.createElement('button');

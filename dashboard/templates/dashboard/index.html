@@ -35,35 +35,33 @@
           <div class="mt-1 text-xs text-gray-300">Selecione um fundo para ver composição e contexto do assistente.</div>
         </div>
 
-         <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_280px] min-w-0">
-            <!-- Lista -->
-            <div class="grid gap-4 min-w-0" data-funds-list>
-            <div class="rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-sm text-gray-300 backdrop-blur">
-              Carregando fundos...
-            </div>
-          </div>
+          <div class="mt-6 space-y-4 min-w-0">
+             <!-- Lista -->
+             <div class="grid gap-4 min-w-0" data-funds-list>
+             <div class="rounded-2xl border border-green-700 bg-gray-900/30 p-4 text-sm text-gray-300 backdrop-blur">
+               Carregando fundos...
+             </div>
+           </div>
 
-            <!-- Detalhe -->
-            <div class="space-y-4 min-w-0">
-             <div class="grid gap-3 sm:grid-cols-3 min-w-0">
-              <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-4 backdrop-blur space-y-1 min-w-0">
-                <div class="text-xs text-gray-300 break-words">Rentab. (12m)</div>
-                <div class="text-lg font-semibold text-white break-words" data-fund-return>—</div>
-                <div class="text-xs text-gray-300 break-words" data-fund-return-subtitle>—</div>
-              </div>
-              <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-4 backdrop-blur space-y-1 min-w-0">
-                <div class="text-xs text-gray-300 break-words">Volatilidade</div>
-                <div class="text-lg font-semibold text-white break-words" data-fund-volatility>—</div>
-                <div class="text-xs text-gray-300 break-words" data-fund-volatility-subtitle>—</div>
-              </div>
-              <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-4 backdrop-blur space-y-1 min-w-0">
-                <div class="text-xs text-gray-300 break-words">Prazo</div>
-                <div class="text-lg font-semibold text-white break-words" data-fund-horizon>—</div>
-                <div class="text-xs text-gray-300 break-words">Recomendado para perfil {{ investor_profile }}</div>
-              </div>
-            </div>
-          </div>
-        </div>
+             <!-- Detalhe -->
+              <div class="grid gap-3 sm:grid-cols-3 min-w-0">
+               <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-4 backdrop-blur space-y-1 min-w-0">
+                 <div class="text-xs text-gray-300 break-words">Rentab. (12m)</div>
+                 <div class="text-lg font-semibold text-white break-words" data-fund-return>—</div>
+                 <div class="text-xs text-gray-300 break-words" data-fund-return-subtitle>—</div>
+               </div>
+               <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-4 backdrop-blur space-y-1 min-w-0">
+                 <div class="text-xs text-gray-300 break-words">Volatilidade</div>
+                 <div class="text-lg font-semibold text-white break-words" data-fund-volatility>—</div>
+                 <div class="text-xs text-gray-300 break-words" data-fund-volatility-subtitle>—</div>
+               </div>
+               <div class="rounded-3xl border border-green-600 bg-gray-900/50 p-4 backdrop-blur space-y-1 min-w-0">
+                 <div class="text-xs text-gray-300 break-words">Prazo</div>
+                 <div class="text-lg font-semibold text-white break-words" data-fund-horizon>—</div>
+                 <div class="text-xs text-gray-300 break-words">Recomendado para perfil {{ investor_profile }}</div>
+               </div>
+             </div>
+         </div>
       </div>
 
       <!-- Gráficos -->
