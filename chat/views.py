@@ -50,6 +50,9 @@ class AssistenteAPIView(APIView):
 			payload_fundo = payload_contexto.get('fundo')
 			if payload_fundo and not contexto.get('fundo'):
 				contexto['fundo'] = payload_fundo
+			payload_simulacao = payload_contexto.get('simulacao')
+			if payload_simulacao:
+				contexto['simulacao'] = payload_simulacao
 		resposta = gerar_resposta(
 			mensagem=mensagem,
 			historico=serializer.validated_data.get('historico', []),

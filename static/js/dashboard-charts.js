@@ -18,8 +18,6 @@ export function initCharts(root) {
 
   const chartMutedTextColor = '#94a3b8';
   const chartGridColor = 'rgba(148, 163, 184, 0.2)';
-  const chartPalette = ['#2ecc8a', '#c9a84c', '#4a9eff', '#e05c5c'];
-  const outrosColor = '#6b8078';
   const volatilityColors = {
     Baixa: '#2ecc8a',
     Média: '#c9a84c',
@@ -27,19 +25,13 @@ export function initCharts(root) {
     Indisponível: '#6b8078',
   };
 
-  const allocCanvas = $(root, '[data-chart-allocation]');
-  const allocationShell = $(root, '[data-chart-allocation-shell]');
   const wealthShell = $(root, '[data-chart-wealth-shell]');
   const wealthContainer = $(root, '[data-chart-wealth]');
   const wealthBadge = $(root, '[data-chart-wealth-badge]');
   const wealthTooltip = $(root, '[data-chart-wealth-tooltip]');
   const rrCanvas = $(root, '[data-chart-riskreturn]');
   const riskReturnShell = $(root, '[data-chart-riskreturn-shell]');
-  const chartsGrid = $(root, '[data-dashboard-charts]');
-  const allocationCard = allocCanvas ? allocCanvas.closest('[data-chart-allocation-card]') : null;
-  const riskReturnCard = rrCanvas ? rrCanvas.closest('[data-chart-riskreturn-card]') : null;
 
-  let allocationChart = null;
   let wealthChart = null;
   let wealthSeries = null;
   let wealthResizeObserver = null;
@@ -49,7 +41,6 @@ export function initCharts(root) {
   let lastFilteredFunds = [];
   let selectedFund = null;
 
-  let allocationAbort = null;
   let wealthAbort = null;
 
   function setShellLoading(shell, loading) {
@@ -75,51 +66,6 @@ export function initCharts(root) {
     wealthBadge.hidden = false;
     wealthBadge.classList.toggle('is-positive', variacao >= 0);
     wealthBadge.classList.toggle('is-negative', variacao < 0);
-  }
-
-  function ensureAllocationChart() {
-    if (!allocCanvas || !hasChartJs) return null;
-    if (allocationChart) return allocationChart;
-
-    allocationChart = new Chart(allocCanvas.getContext('2d'), {
-      type: 'doughnut',
-      data: {
-        labels: [],
-        datasets: [{ data: [], backgroundColor: chartPalette, borderColor: '#0b0f14', borderWidth: 2 }],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '65%',
-        plugins: {
-          legend: {
-            position: 'bottom',
-            labels: { color: chartMutedTextColor, font: { size: 11 } },
-          },
-          tooltip: {
-            callbacks: {
-              label: function (ctx) {
-                const label = ctx.label || '';
-                const value = Number(ctx.parsed || 0);
-                return label + ': ' + value.toFixed(2).replace('.', ',') + '%';
-              },
-            },
-          },
-        },
-      },
-    });
-
-    return allocationChart;
-  }
-
-  function setAllocationVisibility(show) {
-    if (!allocationCard || !chartsGrid || !riskReturnCard) return;
-    allocationCard.style.display = show ? '' : 'none';
-    if (show) {
-      chartsGrid.classList.remove('allocation-hidden');
-    } else {
-      chartsGrid.classList.add('allocation-hidden');
-    }
   }
 
   function ensureWealthChart() {
@@ -260,83 +206,6 @@ export function initCharts(root) {
     });
 
     return rrChart;
-  }
-
-  function updateAllocationForFund(fund) {
-    const chart = ensureAllocationChart();
-    if (!chart) return;
-
-    if (!fund || !fund.cnpj) {
-      setAllocationVisibility(true);
-      setShellLoading(allocationShell, false);
-      setShellEmpty(allocationShell, true);
-      chart.data.labels = [];
-      chart.data.datasets[0].data = [];
-      chart.update();
-      return;
-    }
-
-    if (fund.tem_carteira === false) {
-      setShellLoading(allocationShell, false);
-      setShellEmpty(allocationShell, false);
-      setAllocationVisibility(false);
-      chart.data.labels = [];
-      chart.data.datasets[0].data = [];
-      chart.update();
-      return;
-    }
-
-    setAllocationVisibility(true);
-    setShellLoading(allocationShell, true);
-    setShellEmpty(allocationShell, false);
-
-    if (allocationAbort) allocationAbort.abort();
-    allocationAbort = new AbortController();
-
-    fetchJson('/api/fundos/' + encodeURIComponent(fund.cnpj) + '/carteira/', allocationAbort.signal)
-      .then(function (payload) {
-        const itens = (payload && payload.itens) || [];
-        const labels = [];
-        const values = [];
-        (itens || []).forEach(function (row) {
-          const label = row.categoria || row.tipo_ativo || '—';
-          let value = parseLocaleNumber(row.percentual) || 0;
-          if (value > 0 && value < 1) value = value * 100;
-          if (!label) return;
-          if (!Number.isFinite(value) || value <= 0) return;
-          labels.push(label);
-          values.push(value);
-        });
-
-        if (!values.length) {
-          setShellLoading(allocationShell, false);
-          setShellEmpty(allocationShell, false);
-          setAllocationVisibility(false);
-          chart.data.labels = [];
-          chart.data.datasets[0].data = [];
-          chart.update();
-          return;
-        }
-
-        setShellLoading(allocationShell, false);
-        setShellEmpty(allocationShell, false);
-        setAllocationVisibility(true);
-        chart.data.labels = labels;
-        chart.data.datasets[0].data = values;
-        chart.data.datasets[0].backgroundColor = labels.map(function (label, idx) {
-          if (String(label).toLowerCase() === 'outros') return outrosColor;
-          return chartPalette[idx % chartPalette.length];
-        });
-        chart.update();
-      })
-      .catch(function () {
-        setShellLoading(allocationShell, false);
-        setShellEmpty(allocationShell, false);
-        setAllocationVisibility(false);
-        chart.data.labels = [];
-        chart.data.datasets[0].data = [];
-        chart.update();
-      });
   }
 
   function updateWealthForFund(fund) {

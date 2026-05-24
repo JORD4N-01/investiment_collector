@@ -110,11 +110,7 @@
     const page = getCurrentPageContext();
 
     if (page === 'simulation') {
-      if (window._simulationDone) {
-        showSuggestions(chatRoot, 'simulation_done');
-        return;
-      }
-      clearSuggestions(chatRoot);
+      showSuggestions(chatRoot, 'simulation_done');
       return;
     }
 
@@ -219,7 +215,10 @@
       updateSuggestionsByContext(root);
     });
 
-    document.addEventListener('simulation:done', function () {
+    document.addEventListener('simulation:done', function (e) {
+      if (e && e.detail) {
+        window._simulationData = e.detail;
+      }
       window._simulationDone = true;
       updateSuggestionsByContext(root);
     });
@@ -256,10 +255,29 @@
       if (sendBtn) sendBtn.disabled = true;
 
       const ctx = getContext(root);
+      const contexto = {};
+
+      if (ctx.fund) {
+        contexto.fundo = ctx.fund;
+      }
+
+      if (window._simulationData && window._simulationDone) {
+        contexto.simulacao = {
+          valor_inicial: window._simulationData.valor_inicial,
+          aporte_mensal: window._simulationData.aporte_mensal,
+          prazo_meses: window._simulationData.prazo_meses,
+          tipo_investimento: window._simulationData.tipo_investimento,
+          taxa_anual: window._simulationData.taxa_anual,
+          valor_final: window._simulationData.valor_final,
+          juros_acumulados: window._simulationData.juros_acumulados,
+          total_contribuido: window._simulationData.total_contribuido,
+        };
+      }
+
       const payload = {
         mensagem: value,
         historico: buildHistory(messages),
-        contexto: ctx.fund ? { fundo: ctx.fund } : {},
+        contexto: contexto,
       };
 
       fetch('/api/assistente/', {

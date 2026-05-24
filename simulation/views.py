@@ -12,6 +12,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from dashboard.selectors import get_dashboard_context
 from .forms import SimulationSaveForm
 from .models import SimulacaoInvestimento
 from .serializers import SimuladorRequestSerializer, SimuladorResponseSerializer
@@ -81,7 +82,16 @@ def simulation_view(request):
 	A simulação em si é feita no frontend (JS), conforme o documento de TODO.
 	"""
 	prefill = _prefill_from_request(request)
-	return render(request, 'simulation/index.html', {'prefill': prefill})
+	user_context = get_dashboard_context(user=request.user, session=request.session)
+	context = {
+		'prefill': prefill,
+		'user_first_name': user_context['user_first_name'],
+		'investor_profile': user_context['investor_profile'],
+		'investor_profile_type': user_context['investor_profile_type'],
+		'investor_score': user_context['investor_score'],
+		'messages': user_context['messages'],
+	}
+	return render(request, 'simulation/index.html', context)
 
 
 @login_required

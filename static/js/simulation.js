@@ -172,7 +172,21 @@ import Chart from 'chart.js/auto';
       renderChart(series);
       setResults(series);
 
-      document.dispatchEvent(new CustomEvent('simulation:done', { detail: series }));
+      const simulationData = {
+        valor_inicial: Math.max(0, parseNumber(initialInput ? initialInput.value : 0)),
+        aporte_mensal: Math.max(0, parseNumber(monthlyInput ? monthlyInput.value : 0)),
+        prazo_meses: getTotalMonths(),
+        tipo_investimento: (typeSelect && typeSelect.value) || 'renda_fixa',
+        taxa_anual: series.annualRate,
+        valor_final: series.final,
+        juros_acumulados: series.interest,
+        total_contribuido: series.contrib,
+      };
+
+      window._simulationData = simulationData;
+      window._simulationDone = true;
+
+      document.dispatchEvent(new CustomEvent('simulation:done', { detail: simulationData }));
     }
 
     if (simulateBtn) {

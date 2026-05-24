@@ -5,22 +5,27 @@
 {% block title %}Simulação · INVEST IA{% endblock %}
 
 {% block content %}
-  <section data-sim-root>
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 class="text-2xl font-semibold text-white">Simulador</h1>
-        <p class="mt-2 text-sm text-gray-300">Simulação interativa — utilize seus próprios parâmetros ou selecione um fundo real.</p>
-      </div>
+   <section class="mb-6">
+     <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+       <div>
+         <h1 class="text-2xl font-semibold text-white">Simulador</h1>
+         <p class="mt-1 text-sm text-gray-300">
+           Olá, <span class="font-semibold">{{ user_first_name }}</span> · Perfil: <span class="font-semibold">{{ investor_profile }}</span>
+         </p>
+       </div>
 
-      <div class="flex flex-col gap-2 sm:flex-row">
-        <a
-          href="{% url 'simulation:history' %}"
-          class="rounded-xl border border-green-600 bg-gray-900/30 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-gray-800 backdrop-blur"
-        >
-          Ver histórico
-        </a>
-      </div>
-    </div>
+       <div class="flex flex-col gap-2 sm:flex-row">
+         <a
+           href="{% url 'simulation:history' %}"
+           class="rounded-xl border border-green-600 bg-gray-900/30 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-gray-800 backdrop-blur"
+         >
+           Ver histórico
+         </a>
+       </div>
+     </div>
+   </section>
+
+   <section data-sim-root>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
       <!-- Form -->

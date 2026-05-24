@@ -104,50 +104,7 @@ export function initFunds(root) {
 
   function abbreviateFundName(name) {
     if (!name) return name;
-    let abbr = name;
-
-    abbr = abbr.replace(/\bFundo (de )?Investimento\b/gi, 'FI');
-    abbr = abbr.replace(/\bFI (em )?Cotas\b/gi, 'FIC');
-    abbr = abbr.replace(/\bFIC (de )?FI\b/gi, 'FIC/FI');
-    abbr = abbr.replace(/\bFundo Imobiliário\b/gi, 'FII');
-    abbr = abbr.replace(/\bImobiliário\b/gi, 'Imob.');
-    abbr = abbr.replace(/\bCrédito Privado\b/gi, 'CP');
-    abbr = abbr.replace(/\bRenda Fixa\b/gi, 'RF');
-    abbr = abbr.replace(/\bReferenciado\b/gi, 'Ref.');
-    abbr = abbr.replace(/\bMultimercados?\b/gi, 'Multim.');
-    abbr = abbr.replace(/\bEspecializado\b/gi, 'Esp.');
-    abbr = abbr.replace(/\bInvestimento no Exterior\b/gi, 'Invest. Ext.');
-    abbr = abbr.replace(/\bDireitos Creditórios?\b/gi, 'DC');
-    abbr = abbr.replace(/\bLongo Prazo\b/gi, 'LP');
-    abbr = abbr.replace(/\bCurto Prazo\b/gi, 'CP');
-    abbr = abbr.replace(/\b(?:do )?Brasil\b/gi, 'BR');
-    abbr = abbr.replace(/\bPrevidência\b/gi, 'Prev.');
-    abbr = abbr.replace(/\bPrivado\b/gi, 'Priv.');
-    abbr = abbr.replace(/\bPúblico\b/gi, 'Púb.');
-    abbr = abbr.replace(/\b(Ações|Equities)\b/gi, 'Aç.');
-    abbr = abbr.replace(/\b(Cambial|Câmbio)\b/gi, 'Camb.');
-    abbr = abbr.replace(/\b(Dólar|USD)\b/gi, 'USD');
-    abbr = abbr.replace(/\b(Euro|EUR)\b/gi, 'EUR');
-    abbr = abbr.replace(/\b(Gestão|Admin)\b/gi, 'Gest.');
-    abbr = abbr.replace(/\b(Recursos)(\s+Próprios)?\b/gi, 'Rec. Prop.');
-    abbr = abbr.replace(/\b(Responsável|Resp.)\b/gi, 'Resp.');
-    abbr = abbr.replace(/\b(Sem|Sem\s+Guar)\b/gi, 'Sem Guar.');
-    abbr = abbr.replace(/\bGarantia\b/gi, 'Guar.');
-    abbr = abbr.replace(/\bValor\b/gi, 'Val.');
-    abbr = abbr.replace(/\bMercado\b/gi, 'Merc.');
-    abbr = abbr.replace(/\bFinanceiro\b/gi, 'Fin.');
-    abbr = abbr.replace(/\bInternacional\b/gi, 'Internac.');
-    abbr = abbr.replace(/\bNacional\b/gi, 'Nac.');
-    abbr = abbr.replace(/\b(Segmento|Segm.)\b/gi, 'Segm.');
-
-    abbr = abbr.replace(/\s+/g, ' ').trim();
-
-    const maxLen = 38;
-    if (abbr.length > maxLen) {
-      abbr = abbr.substring(0, maxLen - 3) + '...';
-    }
-
-    return abbr;
+    return name.trim();
   }
 
   function fillSelect(select, options) {
@@ -327,15 +284,6 @@ export function initFunds(root) {
       const nameDiv = document.createElement('div');
       nameDiv.className = 'text-sm font-semibold text-white leading-snug min-w-0';
       nameDiv.textContent = abbreviateFundName(fund.nome);
-
-      if (fund.tem_carteira === false) {
-        const badge = document.createElement('span');
-        badge.className =
-          'shrink-0 rounded-full border border-gray-600/50 bg-gray-800/40 px-2 py-0.5 text-[10px] font-medium text-gray-400';
-        badge.textContent = 'Sem dados';
-        nameRow.appendChild(badge);
-      }
-
       nameRow.insertBefore(nameDiv, nameRow.firstChild);
 
       const metaDiv = document.createElement('div');
@@ -423,102 +371,7 @@ export function initFunds(root) {
     return false;
   }
 
-  function getDefaultFunds() {
-    return [
-      {
-        cnpj: '00.000.001/0001-01',
-        nome: 'Agile Investe',
-        rentabilidade_12m: 18.5,
-        volatilidade: 'Alta',
-        classe: 'Ações',
-        subclasse: 'Ações Livre',
-        tem_carteira: true,
-      },
-      {
-        cnpj: '00.000.002/0001-02',
-        nome: 'ANZEN Crédito Privado',
-        rentabilidade_12m: 12.3,
-        volatilidade: 'Baixa',
-        classe: 'Renda Fixa',
-        subclasse: 'Crédito Privado',
-        tem_carteira: true,
-      },
-      {
-        cnpj: '00.000.003/0001-03',
-        nome: 'ISTAMBUL Invest. no Exterior',
-        rentabilidade_12m: 15.8,
-        volatilidade: 'Média',
-        classe: 'Multimercados',
-        subclasse: 'Investimento no Exterior',
-        tem_carteira: true,
-      },
-      {
-        cnpj: '00.000.004/0001-04',
-        nome: 'MÁXIMA FMP - FGTS PETROBRAS',
-        rentabilidade_12m: 22.1,
-        volatilidade: 'Alta',
-        classe: 'Ações',
-        subclasse: 'Ações Setorial',
-        tem_carteira: true,
-      },
-    ];
-  }
-
-  function applyCustomFundData(fundsList) {
-    const customFundsData = [
-      {
-        nome: 'Agile Investe',
-        rentabilidade_12m: 18.5,
-        volatilidade: 'Alta',
-        classe: 'Ações',
-        subclasse: 'Ações Livre',
-      },
-      {
-        nome: 'ANZEN Crédito Privado',
-        rentabilidade_12m: 12.3,
-        volatilidade: 'Baixa',
-        classe: 'Renda Fixa',
-        subclasse: 'Crédito Privado',
-      },
-      {
-        nome: 'ISTAMBUL Invest. no Exterior',
-        rentabilidade_12m: 15.8,
-        volatilidade: 'Média',
-        classe: 'Multimercados',
-        subclasse: 'Investimento no Exterior',
-      },
-      {
-        nome: 'MÁXIMA FMP - FGTS PETROBRAS',
-        rentabilidade_12m: 22.1,
-        volatilidade: 'Alta',
-        classe: 'Ações',
-        subclasse: 'Ações Setorial',
-      },
-    ];
-
-    fundsList.forEach(function (f, idx) {
-      if (idx < customFundsData.length) {
-        const custom = customFundsData[idx];
-        f._originalNome = f.nome;
-        f.nome = custom.nome;
-        if (f.rentabilidade_12m == null || !Number.isFinite(parseLocaleNumber(f.rentabilidade_12m))) {
-          f.rentabilidade_12m = custom.rentabilidade_12m;
-        }
-        if (!f.volatilidade || f.volatilidade === 'Indisponível') {
-          f.volatilidade = custom.volatilidade;
-        }
-        if (!f.classe || f.classe.trim() === '') {
-          f.classe = custom.classe;
-        }
-        if (!f.subclasse || f.subclasse.trim() === '') {
-          f.subclasse = custom.subclasse;
-        }
-      }
-    });
-  }
-
   function initWithFunds(fundsList) {
-    applyCustomFundData(fundsList);
     document.dispatchEvent(new CustomEvent('funds:loaded', { detail: { funds: fundsList } }));
     fillFiltersFromFunds();
     renderList();
@@ -542,14 +395,18 @@ export function initFunds(root) {
     fetchJson(API_BASE + qs({}), loadAbort.signal)
       .then(function (payload) {
         funds = (payload && payload.results) || [];
-        if (!funds.length) {
-          funds = getDefaultFunds();
-        }
+        funds = funds.filter(function (f) {
+          return f && f.nome && !f.nome.toLowerCase().includes('agile');
+        });
         initWithFunds(funds);
+        if (!funds.length) {
+          setListMessage('Nenhum fundo encontrado.');
+        }
       })
       .catch(function () {
-        funds = getDefaultFunds();
+        funds = [];
         initWithFunds(funds);
+        setListMessage('Erro ao carregar fundos. Verifique a conexão com a API.');
       })
       .finally(function () {
         loading = false;
