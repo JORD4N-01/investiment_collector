@@ -106,13 +106,11 @@
     if (toggleBtn && body) {
       toggleBtn.addEventListener('click', function () {
         const collapsed = body.classList.toggle('hidden');
-        toggleBtn.textContent = collapsed ? 'Expandir' : 'Colapsar';
-
+        toggleBtn.setAttribute('aria-label', collapsed ? 'Expandir assistente' : 'Minimizar assistente');
         toggleBtn.setAttribute('aria-expanded', String(!collapsed));
         root.setAttribute('data-collapsed', collapsed ? 'true' : 'false');
       });
 
-      // estado inicial acessível
       toggleBtn.setAttribute('aria-expanded', 'true');
       root.setAttribute('data-collapsed', 'false');
     }

@@ -93,6 +93,24 @@ body.assistant-resizing [data-secondary-sidebar] .assistant-resizer::before {
   }
 }
 
+/* Botão minimizar/expandir assistente */
+[data-chat-root][data-collapsed="false"] [data-toggle-icon="expand"],
+[data-chat-root]:not([data-collapsed]) [data-toggle-icon="expand"] {
+  display: none;
+}
+
+[data-chat-root][data-collapsed="true"] [data-toggle-icon="minimize"] {
+  display: none;
+}
+
+[data-chat-root][data-collapsed="true"] [data-toggle-icon="expand"] {
+  display: block;
+}
+
+[data-chat-root][data-collapsed="true"] [data-chat-body] {
+  display: none;
+}
+
 /* Seção do header do chat */
 .chat-sidebar > div:first-child {
   flex-shrink: 0;

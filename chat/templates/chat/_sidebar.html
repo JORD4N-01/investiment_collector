@@ -20,7 +20,14 @@
           </div>
         </div>
       </div>
-      <div class="text-[11px] uppercase tracking-[0.16em] text-slate-500">IA</div>
+      <button type="button" data-chat-toggle class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200" aria-label="Minimizar assistente">
+        <svg data-toggle-icon="minimize" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+        </svg>
+        <svg data-toggle-icon="expand" class="hidden h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+      </button>
     </div>
 
     <div class="flex min-h-0 flex-1 flex-col overflow-hidden" data-chat-body>
