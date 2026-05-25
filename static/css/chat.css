@@ -4,12 +4,12 @@
   flex-direction: column;
   position: fixed;
   top: var(--header-height, 70px);
-  right: 2rem;
+  right: 0;
+  bottom: var(--footer-height, 80px);
   width: 100%;
   max-width: 20rem;
-  height: calc(100vh - var(--header-height, 70px) - var(--footer-height, 80px) - 1rem);
   z-index: 40;
-  border-radius: 1.5rem;
+  border-radius: 0;
   border: 1px solid #1f2937;
   background-color: #0b0f14;
   box-shadow: 0 20px 40px -24px rgba(15, 23, 42, 0.9);
@@ -93,24 +93,6 @@ body.assistant-resizing [data-secondary-sidebar] .assistant-resizer::before {
   }
 }
 
-/* Botão minimizar/expandir assistente */
-[data-chat-root][data-collapsed="false"] [data-toggle-icon="expand"],
-[data-chat-root]:not([data-collapsed]) [data-toggle-icon="expand"] {
-  display: none;
-}
-
-[data-chat-root][data-collapsed="true"] [data-toggle-icon="minimize"] {
-  display: none;
-}
-
-[data-chat-root][data-collapsed="true"] [data-toggle-icon="expand"] {
-  display: block;
-}
-
-[data-chat-root][data-collapsed="true"] [data-chat-body] {
-  display: none;
-}
-
 /* Seção do header do chat */
 .chat-sidebar > div:first-child {
   flex-shrink: 0;
@@ -162,17 +144,9 @@ body.assistant-resizing [data-secondary-sidebar] .assistant-resizer::before {
   border-top: 1px solid #1f2937;
 }
 
-/* Responsividade em desktop grande */
-@media (min-width: 1536px) {
-  .chat-sidebar {
-    right: calc((100vw - 72rem) / 2 + 2rem);
-  }
-}
-
 /* Responsividade em laptop */
 @media (max-width: 1280px) {
   .chat-sidebar {
-    right: 1.5rem;
     max-width: 18rem;
   }
 }
@@ -183,11 +157,11 @@ body.assistant-resizing [data-secondary-sidebar] .assistant-resizer::before {
     position: fixed;
     top: var(--header-height, 70px);
     right: 0;
-    bottom: 0;
+    bottom: var(--footer-height, 80px);
     width: 100%;
     max-width: 20rem;
     z-index: 40;
-    border-radius: 1.5rem 0 0 1.5rem;
+    border-radius: 0;
     border: 1px solid #1f2937;
     background-color: #0b0f14;
     display: flex;
@@ -195,7 +169,7 @@ body.assistant-resizing [data-secondary-sidebar] .assistant-resizer::before {
   }
 
   .chat-sidebar > div:first-child {
-    border-radius: 1.5rem 0 0 0;
+    border-radius: 0;
   }
 
   [data-secondary-sidebar] {
@@ -215,7 +189,6 @@ body.assistant-resizing [data-secondary-sidebar] .assistant-resizer::before {
 @media (max-width: 768px) {
   .chat-sidebar {
     max-width: none;
-    border-radius: 0;
   }
 
   .chat-sidebar > div:first-child {

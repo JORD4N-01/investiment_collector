@@ -194,8 +194,6 @@
     const form = root.querySelector('[data-chat-form]');
     const messages = root.querySelector('[data-chat-messages]');
     const typing = root.querySelector('[data-chat-typing]');
-    const toggleBtn = root.querySelector('[data-chat-toggle]');
-    const body = root.querySelector('[data-chat-body]');
     const fundLabel = root.querySelector('[data-chat-fund]');
 
     if (!form || !messages) return;
@@ -222,18 +220,6 @@
       window._simulationDone = true;
       updateSuggestionsByContext(root);
     });
-
-    if (toggleBtn && body) {
-      toggleBtn.addEventListener('click', function () {
-        const collapsed = body.classList.toggle('hidden');
-        toggleBtn.setAttribute('aria-label', collapsed ? 'Expandir assistente' : 'Minimizar assistente');
-        toggleBtn.setAttribute('aria-expanded', String(!collapsed));
-        root.setAttribute('data-collapsed', collapsed ? 'true' : 'false');
-      });
-
-      toggleBtn.setAttribute('aria-expanded', 'true');
-      root.setAttribute('data-collapsed', 'false');
-    }
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
