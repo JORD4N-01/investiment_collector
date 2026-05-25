@@ -225,7 +225,41 @@ import Chart from 'chart.js/auto';
     }
   }
 
+  function clearChatContext() {
+    try {
+      localStorage.removeItem('selectedFund');
+      localStorage.removeItem('assistantSidebarWidth');
+    } catch {}
+
+    window._simulationData = null;
+    window._simulationDone = false;
+    window.fundoAtual = null;
+
+    function getCookie(name) {
+      if (!document.cookie) return null;
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i += 1) {
+        const cookie = cookies[i].trim();
+        if (cookie.startsWith(name + '=')) {
+          return decodeURIComponent(cookie.slice(name.length + 1));
+        }
+      }
+      return null;
+    }
+
+    fetch('/chat/reset/', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCookie('csrftoken') || '',
+      },
+      body: JSON.stringify({}),
+    }).catch(function () {});
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    clearChatContext();
     document.querySelectorAll('[data-sim-root]').forEach(initSimulator);
   });
 })();

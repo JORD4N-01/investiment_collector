@@ -12,7 +12,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from dashboard.selectors import get_dashboard_context
+from chat.selectors import get_sidebar_messages
+from dashboard.selectors import get_dashboard_context, get_profile_for_user
 from .forms import SimulationSaveForm
 from .models import SimulacaoInvestimento
 from .serializers import SimuladorRequestSerializer, SimuladorResponseSerializer
@@ -83,13 +84,19 @@ def simulation_view(request):
 	"""
 	prefill = _prefill_from_request(request)
 	user_context = get_dashboard_context(user=request.user, session=request.session)
+	profile = get_profile_for_user(user=request.user, session=request.session)
+	simulador_messages = get_sidebar_messages(
+		user=request.user,
+		profile_label=profile.get_tipo_display(),
+		page_context='simulador',
+	)
 	context = {
 		'prefill': prefill,
 		'user_first_name': user_context['user_first_name'],
 		'investor_profile': user_context['investor_profile'],
 		'investor_profile_type': user_context['investor_profile_type'],
 		'investor_score': user_context['investor_score'],
-		'messages': user_context['messages'],
+		'messages': simulador_messages,
 	}
 	return render(request, 'simulation/index.html', context)
 

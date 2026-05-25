@@ -1,4 +1,5 @@
 from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
 from django.shortcuts import render
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
@@ -22,14 +23,25 @@ def chat_view(request):
 	if request.user.is_authenticated:
 		profile_label = get_profile_for_user(user=request.user, session=request.session).get_tipo_display()
 
+	page_context = request.GET.get('context') or 'default'
+
 	return render(
 		request,
 		'chat/index.html',
 		{
-			'messages': get_sidebar_messages(user=request.user, profile_label=profile_label),
+			'messages': get_sidebar_messages(user=request.user, profile_label=profile_label, page_context=page_context),
 			'profile_label': profile_label,
 		},
 	)
+
+
+@login_required
+def reset_chat_view(request):
+	"""Reseta o histórico do chat do usuário."""
+	if request.method == 'POST':
+		HistoricoChat.objects.filter(usuario=request.user).delete()
+		return JsonResponse({'status': 'ok', 'message': 'Histórico limpo'})
+	return JsonResponse({'status': 'error', 'message': 'Método não permitido'}, status=405)
 
 
 class AssistenteAPIView(APIView):

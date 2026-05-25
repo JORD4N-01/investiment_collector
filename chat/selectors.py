@@ -22,12 +22,28 @@ def get_initial_messages() -> list[dict[str, str]]:
 	]
 
 
-def get_sidebar_messages(*, user: User | None, profile_label: str | None = None, limit: int = 12) -> list[dict[str, str]]:
+def get_sidebar_messages(
+	*,
+	user: User | None,
+	profile_label: str | None = None,
+	page_context: str = 'default',
+	limit: int = 12,
+) -> list[dict[str, str]]:
 	"""Mensagens para o sidebar do chat.
 
 	- Se houver histórico no banco (fixtures), usa-o.
 	- Caso contrário, retorna uma mensagem de boas-vindas contextualizada.
+	- Se page_context for 'simulador', ignora histórico antigo e começa perguntando sobre renda.
 	"""
+	if page_context == 'simulador':
+		label = (profile_label or 'Moderado').strip()
+		return [
+			{
+				'role': 'assistant',
+				'content': f'Olá! Vi que você está no simulador. Para te ajudar melhor, qual é sua renda mensal líquida?',
+			},
+		]
+
 	if user and getattr(user, 'is_authenticated', False):
 		qs = HistoricoChat.objects.filter(usuario=user).order_by('criado_em', 'id')
 		rows = list(qs.values('role', 'conteudo')[:limit])

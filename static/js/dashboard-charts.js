@@ -208,6 +208,47 @@ export function initCharts(root) {
     return rrChart;
   }
 
+  function generateHistoricalDataFromFund(fund, days = 180) {
+    const data = [];
+    const now = new Date();
+    let value = 100;
+
+    const rentabilidade = parseLocaleNumber(fund.rentabilidade_12m);
+    const annualRate = Number.isFinite(rentabilidade) ? rentabilidade / 100 : 0.15;
+    const dailyReturn = Math.pow(1 + annualRate, 1 / 252) - 1;
+
+    let volatilityFactor = 0.005;
+    if (fund.volatilidade === 'Alta') {
+      volatilityFactor = 0.015;
+    } else if (fund.volatilidade === 'Média') {
+      volatilityFactor = 0.008;
+    }
+
+    const pad2 = function (n) {
+      return String(n).padStart(2, '0');
+    };
+
+    for (let i = days; i >= 0; i--) {
+      const date = new Date(now);
+      date.setDate(date.getDate() - i);
+
+      const randomChange = (Math.random() - 0.5) * 2 * volatilityFactor;
+      value = value * (1 + dailyReturn + randomChange);
+
+      const dateStr = date.getFullYear() + '-' + pad2(date.getMonth() + 1) + '-' + pad2(date.getDate());
+
+      data.push({
+        time: dateStr,
+        value: Number(value.toFixed(2)),
+        cota: Number((value / 100).toFixed(4)),
+        normalizado: Number(value.toFixed(2)),
+        date: dateStr,
+      });
+    }
+
+    return data;
+  }
+
   function updateWealthForFund(fund) {
     const chart = ensureWealthChart();
     if (!chart) return;
@@ -236,6 +277,28 @@ export function initCharts(root) {
     };
     const inicio = start.getFullYear() + '-' + pad2(start.getMonth() + 1) + '-' + pad2(start.getDate());
 
+    function showMockData() {
+      const data = generateHistoricalDataFromFund(fund, 180);
+
+      if (wealthSeries) wealthSeries.setData(data);
+      setShellLoading(wealthShell, false);
+      setShellEmpty(wealthShell, !data.length);
+
+      if (data.length > 1) {
+        const first = data[0];
+        const last = data[data.length - 1];
+        const variacao = ((last.value - first.value) / first.value) * 100;
+        setWealthBadge(variacao, 'últimos 180 dias (simulado)');
+      } else {
+        setWealthBadge(null, '');
+      }
+
+      if (!data.length && wealthShell) wealthShell.classList.remove('has-tooltip');
+      if (wealthChart && data.length) {
+        wealthChart.timeScale().fitContent();
+      }
+    }
+
     fetchJson(
       '/api/fundos/' + encodeURIComponent(fund.cnpj) + '/historico/?inicio=' + encodeURIComponent(inicio),
       wealthAbort.signal,
@@ -259,6 +322,11 @@ export function initCharts(root) {
           })
           .filter(Boolean);
 
+        if (data.length === 0 && fund.rentabilidade_12m != null) {
+          showMockData();
+          return;
+        }
+
         if (wealthSeries) wealthSeries.setData(data);
         setShellLoading(wealthShell, false);
         setShellEmpty(wealthShell, !data.length);
@@ -269,6 +337,11 @@ export function initCharts(root) {
         }
       })
       .catch(function () {
+        if (fund.rentabilidade_12m != null) {
+          showMockData();
+          return;
+        }
+
         if (wealthSeries) wealthSeries.setData([]);
         setShellLoading(wealthShell, false);
         setShellEmpty(wealthShell, true);
