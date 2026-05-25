@@ -13,11 +13,11 @@ Documento interno para alinhar o formato dos endpoints JSON entre backend e fron
   - `GET /api/perfil/` ✅
   - `POST /api/simulador/` ✅
   - `POST /api/assistente/` ✅
-- Endpoints de fundos seguem como próximos passos:
-  - `GET /api/fundos/`
-  - `GET /api/fundos/{cnpj}/`
-  - `GET /api/fundos/{cnpj}/historico/`
-  - `GET /api/fundos/{cnpj}/carteira/`
+- Endpoints de fundos **já implementados**:
+  - `GET /api/fundos/` ✅
+  - `GET /api/fundos/{cnpj}/` ✅
+  - `GET /api/fundos/{cnpj}/historico/` ✅
+  - `GET /api/fundos/{cnpj}/carteira/` ✅
 
 ## Convenções
 
@@ -136,17 +136,25 @@ Response:
       "cnpj": "00.000.000/0001-00",
       "nome": "FUNDO EXEMPLO A",
       "classe": "Renda Fixa",
-      "subclasse": "Referenciado DI"
+      "subclasse": "Referenciado DI",
+      "rentabilidade_12m": 10.2,
+      "volatilidade": "Baixa",
+      "tem_carteira": true
     },
     {
       "cnpj": "11.111.111/0001-11",
       "nome": "FUNDO EXEMPLO B",
       "classe": "Ações",
-      "subclasse": "Ações Livre"
+      "subclasse": "Ações Livre",
+      "rentabilidade_12m": 18.4,
+      "volatilidade": "Alta",
+      "tem_carteira": false
     }
   ]
 }
 ```
+
+Status: ✅ Implementado
 
 ---
 
@@ -162,9 +170,12 @@ Response:
   "classe": "Renda Fixa",
   "subclasse": "Referenciado DI",
   "administrador": "ADMIN EXEMPLO",
-  "gestor": "GESTOR EXEMPLO"
+  "gestor": "GESTOR EXEMPLO",
+  "rentabilidade_12m": 10.2
 }
 ```
+
+Status: ✅ Implementado
 
 ---
 
@@ -180,14 +191,16 @@ Response:
 ```json
 {
   "cnpj": "00.000.000/0001-00",
-  "inicio": "2026-01-01",
-  "fim": "2026-01-10",
+  "variacao_total": 2.35,
+  "periodo": "Jan-Fev 2026",
   "series": [
-    {"data": "2026-01-01", "valor_cota": 1.2345, "patrimonio_liquido": 1234567.89},
-    {"data": "2026-01-02", "valor_cota": 1.2350, "patrimonio_liquido": 1239999.01}
+    {"data": "2026-01-01", "valor_cota": 1.2345, "normalizado": 100.0},
+    {"data": "2026-01-02", "valor_cota": 1.2350, "normalizado": 100.04}
   ]
 }
 ```
+
+Status: ✅ Implementado
 
 ---
 
@@ -210,6 +223,8 @@ Response:
   ]
 }
 ```
+
+Status: ✅ Implementado
 
 ---
 

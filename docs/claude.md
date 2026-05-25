@@ -7,20 +7,20 @@ Sistema educacional para:
 - calcular perfil de investidor via questionário
 - exibir dashboard (cards/gráficos placeholder)
 - simular investimentos (educativo)
-- oferecer chat “assistente” **simulado (mock)**
+- oferecer chat “assistente” com Groq opcional
 
 Importante: **não é recomendação financeira**.
 
 ## Decisões registradas
-- **2026-04-15**: Integração com LLM (Anthropic/Claude) **adiada**. O assistente deve funcionar com **mock data / respostas mock** por enquanto.
-- **2026-05-05**: Plano de integração de IA documentado em `docs/IA.md`, mas a execução segue **adiada**; o assistente continua mock.
+- **2026-04-15**: Integração com LLM (Anthropic/Claude) **adiada** (decisão inicial, depois substituída por Groq).
+- **2026-05-05**: Integração LLM ativada via Groq (ver `chat/services_groq.py`).
 - **2026-04-15**: Banco padrão definido como **PostgreSQL** (dev e produção) via `DATABASE_URL`.
 - **2026-04-15**: Criado `contrato.md` para alinhar formatos JSON entre backend e frontend.
 - **2026-04-15**: Documentação automática de API habilitada via **DRF + drf-spectacular** (Swagger/OpenAPI).
 - **2026-04-17**: Fixtures (mock data) padronizadas e centralizadas em `database/mock/fixtures/` com seed unificado (`seed_mock_data`) e 3 usuários de teste (conservador/moderado/arrojado).
 - **2026-04-17**: Driver PostgreSQL ajustado para `psycopg` (v3) e sanitização de `DATABASE_URL` (URL-encoding da senha) para evitar erros de encoding.
 - **2026-04-18**: Implementado fluxo de telas do MVP (login/cadastro → questionário wizard → resultado → dashboard → simulador/histórico) com templates + JS.
-- **2026-04-18**: Dashboard e simulador usam **Chart.js via CDN** e dados mockados (CVM-like) no frontend, além de contexto seedado no banco.
+- **2026-04-18**: Dashboard e simulador usam **Chart.js via npm/Vite** e dados CVM (ou seed/mock) no frontend.
 - **2026-04-18**: Para rodar localmente sem Postgres, suportado `DATABASE_URL=sqlite:///db.sqlite3` (via `.env`).
 - **2026-04-18**: Corrigido erro 500 no dashboard causado por fallback de variável em include de template e ajustado `STATIC_URL` para servir estáticos no dev server.
 - **2026-04-21**: Criado `database.md` com documentação completa do schema. Confirmadas 9 entidades principais do projeto: `HistoricoChat`, `Fundo`, `FundoInformeDiario`, `FundoCarteira`, `PerfilInvestidor`, `Pergunta`, `Opcao`, `RespostaQuestionario`, `SimulacaoInvestimento`. Verificado que SQLite local (`db.sqlite3`) contém todas as tabelas; PostgreSQL não pode ser validado a partir do repositório (sem dump/schema exportado em `database/postgres/`).
@@ -34,7 +34,7 @@ Importante: **não é recomendação financeira**.
 - `users`: autenticação mínima (login/cadastro)
 - `questionnaire`: questionário e cálculo de perfil
 - `dashboard`: painel principal (inclui sidebar do chat)
-- `chat`: UI do chat (simulado)
+- `chat`: UI do chat (Groq opcional)
 - `simulation`: simulador (educativo; valores fictícios no MVP)
 
 ## Convenções de arquitetura
@@ -43,17 +43,11 @@ Padrão: **views finas** + camadas:
 - `services.py`: regras e cálculos
 - `selectors.py`: leitura/montagem de dados (queries/contexto)
 
-## Assistente (mock)
+## Assistente (Groq opcional)
 Escopo atual:
-- Sem chamadas a APIs externas de IA.
-- Respostas com:
-  - FAQ simples (ex.: “o que é CDI?”)
-  - regras/heurísticas leves
-  - texto educativo e genérico
-  - sem recomendações financeiras
-
-Plano futuro:
-- O roteiro de integração (Groq + RAG) está descrito em `docs/IA.md`, mas **não** está ativo no MVP atual.
+- Usa Groq quando `GROQ_API_KEY` está configurada.
+- Em caso de falta de chave ou erro, retorna mensagem de indisponibilidade.
+- Respostas curtas, educativas e sem recomendações financeiras.
 
 Contrato (definido):
 - `POST /api/assistente/`
@@ -91,7 +85,9 @@ Motor:
 Windows (PowerShell):
 - ativar venv: `\.venv\Scripts\Activate.ps1`
 - instalar deps: `pip install -r requirements.txt`
+- instalar deps frontend: `npm install`
 - migrar: `python manage.py migrate`
+- build assets: `npm run build`
 - seed (mock data): `python manage.py seed_mock_data --reset`
 - rodar: `python manage.py runserver 127.0.0.1:8000`
 
@@ -119,7 +115,7 @@ Futuro (quando autenticação social entrar):
 - retornos JSON padronizados quando for endpoint
 - atualizar `contrato.md` quando mudar request/response
 - não adicionar dependências externas sem necessidade
-- manter o assistente como **mock** até decisão contrária
+- manter o assistente com linguagem educativa e sem recomendações
 
 ## Próximas atualizações deste arquivo
 Sempre que houver:

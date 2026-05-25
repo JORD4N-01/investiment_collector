@@ -2,7 +2,7 @@
 
 Base (MVP) de um sistema web para identificar perfil de investidor, exibir um dashboard com cards/gráficos e permitir simulação de investimentos.
 
-> Importante: este projeto é educacional e **não representa recomendação financeira**. A “IA” pode estar **simulada** no MVP atual, mas os dados podem vir de fontes públicas.
+> Importante: este projeto é educacional e **não representa recomendação financeira**. A IA é **opcional** (Groq) e, sem `GROQ_API_KEY`, o assistente retorna uma mensagem de indisponibilidade.
 
 ---
 
@@ -34,8 +34,8 @@ Este projeto vai utilizar **Dados Abertos da Comissão de Valores Mobiliários (
 - API: **Django REST Framework (DRF)**
 - Documentação de API: **drf-spectacular (OpenAPI/Swagger)**
 - Frontend: **Django Templates + HTML + CSS + JavaScript**
-- Estilo: **Tailwind via CDN** (fase inicial)
-- Gráficos (MVP): **Chart.js via CDN**
+- Estilo: **Tailwind via CLI (build local)**
+- Gráficos (MVP): **Chart.js + Lightweight Charts (via npm/Vite)**
 - Dados: **CVM (Dados Abertos)** (no MVP inicial: mocks CVM-like)
 
 ---
@@ -46,7 +46,7 @@ Este projeto vai utilizar **Dados Abertos da Comissão de Valores Mobiliários (
 - `users`: autenticação mínima (login/cadastro) para usar usuários seedados
 - `questionnaire`: questionário para calcular e persistir perfil
 - `dashboard`: painel principal (cards + placeholders de gráficos + sidebar do chat)
-- `chat`: interface do chat com IA (simulado)
+- `chat`: interface do chat com IA (Groq opcional, com fallback quando não configurado)
 - `simulation`: simulador (valores fictícios)
 - `api`: roteamento central da API REST e padronização de exceções
 
@@ -82,6 +82,10 @@ API REST implementada (fase atual):
 - `GET /api/perfil/`
 - `POST /api/simulador/`
 - `POST /api/assistente/`
+- `GET /api/fundos/`
+- `GET /api/fundos/{cnpj}/`
+- `GET /api/fundos/{cnpj}/historico/`
+- `GET /api/fundos/{cnpj}/carteira/`
 
 Formato padrão de erro da API:
 - `{"error": {"code": "validation_error", "message": "...", "fields": {}}}`
@@ -93,7 +97,7 @@ Formato padrão de erro da API:
 1. Faça login em `/login/` (ou crie conta em `/registro/`).
 2. Responda o **Questionário** em `/questionario/`.
 3. Veja o **Resultado** em `/resultado/`.
-4. Acesse o **Dashboard** em `/dashboard/` (gráficos + seleção de fundos mock + assistente).
+4. Acesse o **Dashboard** em `/dashboard/` (gráficos + seleção de fundos via API + assistente).
 5. Use o **Simulador** em `/simulador/` e salve simulações.
 6. Veja o **Histórico** em `/historico/` e re-simule com os mesmos parâmetros.
 
@@ -118,7 +122,13 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 2.1) Configurar `.env`
+### 2.1) Instalar dependências do frontend
+
+```powershell
+npm install
+```
+
+### 2.2) Configurar `.env`
 
 Copie `.env.example` para `.env` e escolha um banco:
 
@@ -139,7 +149,13 @@ Obs.: para Postgres, garanta que o serviço está rodando e que usuário/senha e
 python manage.py migrate
 ```
 
-### 3.1) Carregar mock data (seed)
+### 3.1) Build de assets (CSS/JS)
+
+```powershell
+npm run build
+```
+
+### 3.2) Carregar mock data (seed)
 
 O projeto inclui fixtures centralizadas e um comando de seed para deixar o banco pronto para testes.
 
@@ -166,13 +182,13 @@ Para parar o servidor no Windows: **CTRL+BREAK**.
 
 ## 🎨 UI / Tailwind
 
-Nesta fase, o Tailwind é carregado via CDN no template base (`templates/base.html`).
+O Tailwind é gerado via CLI e incluído no template base (`templates/base.html`).
 
-- CSS global mínimo: `static/css/styles.css`
+- CSS base (gerado): `static/css/tailwind.css` (fonte: `static/css/tailwind.src.css`)
+- CSS global: `static/css/styles.css` + `static/css/charts.css` + `static/css/chat.css` + `static/css/dark-mode.css`
 - JS global (chat + scroll reveal): `static/js/main.js`
-- Dashboard: `static/js/dashboard.js` + `static/js/mock-data.js`
+- Entradas Vite: `static/js/dashboard.js` e `static/js/simulation.js` → build em `static/dist/` com manifest
 - Questionário: `static/js/questionnaire.js`
-- Simulador: `static/js/simulation.js`
 
 ---
 
@@ -189,15 +205,10 @@ Nesta fase, o Tailwind é carregado via CDN no template base (`templates/base.ht
 
 ## 🚧 Próximos passos sugeridos (sem sair do escopo)
 
-- Implementar endpoints restantes do contrato em `docs/contrato.md`:
-	- `GET /api/fundos/`
-	- `GET /api/fundos/{cnpj}/`
-	- `GET /api/fundos/{cnpj}/historico/`
-	- `GET /api/fundos/{cnpj}/carteira/`
-- Trocar placeholders de gráficos por uma lib simples (ex.: Chart.js) alimentada pelo **INF_DIARIO_FI**.
-- Incluir classificação por **classe/subclasse de cotas** na listagem e no dashboard.
-- Usar **CARTEIRA_FI** para explicar composição, diversificação e risco de forma educativa.
-- Organizar Tailwind com build (opcional) quando o projeto crescer.
+- Garantir dados reais (CVM) para histórico e carteira na UI.
+- Evoluir o dashboard com filtros avançados de classe/subclasse.
+- Completar testes do frontend (Vitest/Cypress).
+- Refinar mensagens do assistente com mais contexto e limites de segurança.
 
 ---
 

@@ -23,7 +23,7 @@
 ## 🟡 Arquitetura JS
 
 - [x] **Modularizar `dashboard.js` (963 linhas)** — Dividir em `dashboard-charts.js` e `dashboard-funds.js`.
-- [x] **Remover duplicação** — `safeLoadSelectedFund` consolidado em `dashboard-helpers.js` e importado por `dashboard-funds.js` e `simulation.js`.
+- [x] **Remover duplicação** — `safeLoadSelectedFund` consolidado em `dashboard-helpers.js` e importado por `dashboard-funds.js`.
 - [x] **Substituir `innerHTML` por `document.createElement`** — Mitiga risco XSS e é mais performático.
 - [x] **Adicionar `AbortController`** — Requests concorrentes no dashboard (troca rápida de fundos) não têm cancelamento.
 - [x] **Adotar um bundler leve** — Vite configurado com code splitting e manifest.

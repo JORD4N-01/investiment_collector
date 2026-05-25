@@ -11,7 +11,7 @@ Cada domínio do sistema fica em um app separado:
 - `users`: autenticação mínima (login/cadastro) para rodar o MVP e usar usuários seedados
 - `questionnaire`: questionário e cálculo/persistência do perfil
 - `dashboard`: painel (cards/gráficos) + seleção de fundos mock + sidebar do chat
-- `chat`: UI do assistente (mensagens seedadas + resposta simulada no frontend; mock no MVP)
+- `chat`: UI do assistente (Groq opcional via API; fallback quando não configurado)
 - `simulation`: simulador educativo + histórico de simulações
 - `api`: camada REST (roteamento central, handlers de exceção e documentação OpenAPI)
 
@@ -65,9 +65,13 @@ Endpoints já implementados:
 - `GET /api/perfil/`
 - `POST /api/simulador/`
 - `POST /api/assistente/`
+- `GET /api/fundos/`
+- `GET /api/fundos/{cnpj}/`
+- `GET /api/fundos/{cnpj}/historico/`
+- `GET /api/fundos/{cnpj}/carteira/`
 
 Observação:
-- O endpoint `/api/assistente/` retorna respostas mock no MVP. O plano de integração com IA real esta documentado em `docs/IA.md`.
+- O endpoint `/api/assistente/` usa Groq quando `GROQ_API_KEY` está configurada; caso contrário, retorna mensagem de indisponibilidade.
 
 Padronização de erros:
 
