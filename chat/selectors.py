@@ -54,11 +54,11 @@ def get_sidebar_messages(
 			},
 			{
 				'role': 'assistant',
-				'content': '📈 Gráfico de Patrimônio: mostra a evolução do valor do investimento ao longo do tempo (se sobe ou desce).',
+				'content': 'Gráfico de Patrimônio: mostra a evolução do valor do investimento ao longo do tempo (se sobe ou desce).',
 			},
 			{
 				'role': 'assistant',
-				'content': '⚖️ Risco x Retorno: compara os fundos — barras maiores = maior retorno; cor verde=baixo risco, amarelo=médio, vermelho=alto risco.',
+				'content': 'Risco x Retorno: compara os fundos — barras maiores = maior retorno; cor verde=baixo risco, amarelo=médio, vermelho=alto risco.',
 			},
 		]
 

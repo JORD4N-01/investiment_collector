@@ -86,9 +86,9 @@ export function initFunds(root) {
   }
 
   function volatilitySubtitle(label) {
-    if (label === 'Baixa') return '🛡️ Baixa';
-    if (label === 'Média') return '⚖️ Média';
-    if (label === 'Alta') return '⚡ Alta';
+    if (label === 'Baixa') return 'Baixa';
+    if (label === 'Média') return 'Média';
+    if (label === 'Alta') return 'Alta';
     return '—';
   }
 

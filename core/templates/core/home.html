@@ -101,7 +101,11 @@
     <div class="grid gap-6 md:grid-cols-2">
       <!-- Card Funcionalidades -->
       <a href="{% url 'core:funcionalidades' %}" class="group rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur hover:bg-gray-900/70 transition cursor-pointer">
-        <div class="text-3xl mb-4">🎯</div>
+        <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-green-600/20">
+          <svg class="h-6 w-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </div>
         <h3 class="text-xl font-semibold text-white dark:text-white group-hover:text-green-400 transition">Funcionalidades</h3>
         <p class="mt-3 text-white dark:text-gray-300">
           Descubra todos os recursos disponíveis: questionário, dashboard, simulação e chat com IA.
@@ -113,7 +117,11 @@
 
       <!-- Card Acesso -->
       <a href="{% url 'users:login' %}" class="group rounded-3xl border border-green-600 bg-gray-900/50 p-8 backdrop-blur hover:bg-gray-900/70 transition cursor-pointer">
-        <div class="text-3xl mb-4">🔐</div>
+        <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-green-600/20">
+          <svg class="h-6 w-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+          </svg>
+        </div>
         <h3 class="text-xl font-semibold text-white dark:text-white group-hover:text-green-400 transition">Login e Cadastro</h3>
         <p class="mt-3 text-white dark:text-gray-300">
           Acesse sua conta ou crie um cadastro para responder o questionario e desbloquear as telas.
