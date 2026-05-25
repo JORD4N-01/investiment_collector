@@ -34,5 +34,9 @@ def get_dashboard_context(*, user, session) -> dict:
 		'investor_profile': profile.get_tipo_display(),
 		'investor_profile_type': profile.tipo,
 		'investor_score': profile.score,
-		'messages': get_sidebar_messages(user=user, profile_label=profile.get_tipo_display()),
+		'messages': get_sidebar_messages(
+			user=user,
+			profile_label=profile.get_tipo_display(),
+			page_context='dashboard',
+		),
 	}

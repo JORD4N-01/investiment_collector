@@ -34,6 +34,7 @@ def get_sidebar_messages(
 	- Se houver histórico no banco (fixtures), usa-o.
 	- Caso contrário, retorna uma mensagem de boas-vindas contextualizada.
 	- Se page_context for 'simulador', ignora histórico antigo e começa perguntando sobre renda.
+	- Se page_context for 'dashboard', explica os gráficos.
 	"""
 	if page_context == 'simulador':
 		label = (profile_label or 'Moderado').strip()
@@ -41,6 +42,23 @@ def get_sidebar_messages(
 			{
 				'role': 'assistant',
 				'content': f'Olá! Vi que você está no simulador. Para te ajudar melhor, qual é sua renda mensal líquida?',
+			},
+		]
+
+	if page_context == 'dashboard':
+		label = (profile_label or 'Moderado').strip()
+		return [
+			{
+				'role': 'assistant',
+				'content': f'Olá! Seu perfil é {label}. Veja o que os gráficos significam:',
+			},
+			{
+				'role': 'assistant',
+				'content': '📈 Gráfico de Patrimônio: mostra a evolução do valor do investimento ao longo do tempo (se sobe ou desce).',
+			},
+			{
+				'role': 'assistant',
+				'content': '⚖️ Risco x Retorno: compara os fundos — barras maiores = maior retorno; cor verde=baixo risco, amarelo=médio, vermelho=alto risco.',
 			},
 		]
 
